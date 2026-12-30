@@ -10,7 +10,6 @@
 >
 > **Known problems**
 >
-> - The preview in the lift customisation screen is empty
 > - Depot-bound driver keys lose their link when a 1.20.4 world is upgraded
 >
 > The port builds on Gabor Wnuk's port to Minecraft 26.1.

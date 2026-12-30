@@ -17,9 +17,12 @@ import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
+import org.mtr.model.LiftModel;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.render.RenderLifts;
 import org.mtr.resource.LiftResource;
+import org.mtr.tool.Drawing;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.*;
@@ -34,9 +37,9 @@ public final class LiftCustomizationScreen extends WindowBase {
 	private Direction liftDirection;
 	private final Lift lift;
 
-	private final NumberInputComponent dimensionXInputComponent;
-	private final NumberInputComponent dimensionYInputComponent;
-	private final NumberInputComponent dimensionZInputComponent;
+	private final NumberInputComponent widthInputComponent;
+	private final NumberInputComponent heightInputComponent;
+	private final NumberInputComponent depthInputComponent;
 	private final NumberInputComponent offsetXInputComponent;
 	private final NumberInputComponent offsetYInputComponent;
 	private final NumberInputComponent offsetZInputComponent;
@@ -46,6 +49,8 @@ public final class LiftCustomizationScreen extends WindowBase {
 	private static final int MAX_DIMENSION = 16;
 	private static final int MAX_OFFSET = 16;
 	private static final int LEFT_WIDTH = 96;
+	private static final double PREVIEW_SIZE = 8;
+	private static final double MAX_PREVIEW_SCALE = 1.75;
 
 	public LiftCustomizationScreen(Lift lift) {
 		this.lift = lift;
@@ -77,9 +82,9 @@ public final class LiftCustomizationScreen extends WindowBase {
 			.setHeight(new RelativeConstraint());
 
 		GuiHelper.createLabel(scrollComponent, TranslationProvider.GUI_MTR_DIMENSIONS.getString());
-		dimensionXInputComponent = createNumberInput(scrollComponent, "X", lift.getHeight(), MIN_DIMENSION, MAX_DIMENSION);
-		dimensionYInputComponent = createNumberInput(scrollComponent, "Y", lift.getWidth(), MIN_DIMENSION, MAX_DIMENSION);
-		dimensionZInputComponent = createNumberInput(scrollComponent, "Z", lift.getDepth(), MIN_DIMENSION, MAX_DIMENSION);
+		widthInputComponent = createNumberInput(scrollComponent, "X", lift.getWidth(), MIN_DIMENSION, MAX_DIMENSION);
+		heightInputComponent = createNumberInput(scrollComponent, "Y", lift.getHeight(), MIN_DIMENSION, MAX_DIMENSION);
+		depthInputComponent = createNumberInput(scrollComponent, "Z", lift.getDepth(), MIN_DIMENSION, MAX_DIMENSION);
 
 		GuiHelper.createSpacing(scrollComponent);
 		GuiHelper.createLabel(scrollComponent, TranslationProvider.GUI_MTR_OFFSET.getString());
@@ -93,6 +98,7 @@ public final class LiftCustomizationScreen extends WindowBase {
 			.setY(new SiblingConstraint(GuiHelper.DEFAULT_PADDING))
 			.setWidth(new RelativeConstraint());
 
+		isDoubleSidedCheckboxComponent.setChecked(lift.getIsDoubleSided());
 		isDoubleSidedCheckboxComponent.setText(TranslationProvider.GUI_MTR_LIFT_IS_DOUBLE_SIDED.getString());
 		isDoubleSidedCheckboxComponent.onClick(() -> lift.setIsDoubleSided(isDoubleSidedCheckboxComponent.isChecked()));
 
@@ -132,9 +138,9 @@ public final class LiftCustomizationScreen extends WindowBase {
 	@Override
 	public void onScreenClose() {
 		lift.setDimensions(
-			Utilities.clampSafe(dimensionXInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
-			Utilities.clampSafe(dimensionYInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
-			Utilities.clampSafe(dimensionZInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
+			Utilities.clampSafe(heightInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
+			Utilities.clampSafe(widthInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
+			Utilities.clampSafe(depthInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
 			Utilities.clampSafe(offsetXInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET),
 			Utilities.clampSafe(offsetYInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET),
 			Utilities.clampSafe(offsetZInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET)
@@ -146,7 +152,20 @@ public final class LiftCustomizationScreen extends WindowBase {
 	}
 
 	private void onDrawPreview(PoseStack matrixStack) {
-		// TODO lift preview
+		// The numbers are only written to the lift when closing, so take them from the inputs
+		final double height = Utilities.clampSafe(heightInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION);
+		final double width = Utilities.clampSafe(widthInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION);
+		final double depth = Utilities.clampSafe(depthInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION);
+		// Large lifts are made smaller to fit, and small ones a little bigger
+		final float scale = (float) Math.min(MAX_PREVIEW_SCALE, PREVIEW_SIZE / Math.sqrt(height * height + width * width + depth * depth));
+
+		matrixStack.pushPose();
+		matrixStack.scale(scale, scale, scale);
+		// The same way around as in the world
+		Drawing.rotateYRadians(matrixStack, (float) (Math.PI / 2 - lift.getAngle().angleRadians));
+		matrixStack.translate(0, -height / 2, 0);
+		LiftModel.get(height, width, depth, isDoubleSidedCheckboxComponent.isChecked(), RenderLifts.getLiftResource(lift.getStyle()).getTexture()).renderPreview(matrixStack);
+		matrixStack.popPose();
 	}
 
 	private LiftStyleSelectorScreen createLiftStyleSelectorScreen() {

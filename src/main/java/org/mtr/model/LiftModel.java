@@ -1,6 +1,8 @@
 package org.mtr.model;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import gg.essential.universal.UMatrixStack;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -9,11 +11,15 @@ import net.minecraft.resources.Identifier;
 import org.mtr.core.data.Lift;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import org.mtr.registry.UConverters;
+import org.mtr.render.GuiBufferSource;
 import org.mtr.render.MainRenderer;
 import org.mtr.render.StoredMatrixTransformations;
 import org.mtr.resource.RenderStage;
 import org.mtr.tool.Drawing;
+import org.mtr.tool.ReleasedDynamicTextureRegistry;
 
+import java.awt.*;
 import java.util.function.Consumer;
 
 /**
@@ -34,8 +40,10 @@ public final class LiftModel {
 
 	private final Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> car;
 	private final ObjectArrayList<DoorLeaf> doorLeaves = new ObjectArrayList<>();
+	private final ObjectArrayList<NewOptimizedModelGroup> previewGroups = new ObjectArrayList<>();
 
 	private static final Object2ObjectOpenHashMap<Key, LiftModel> CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, ReleasedDynamicTextureRegistry.Holder> PREVIEW_TEXTURES = new Object2ObjectOpenHashMap<>();
 	private static final int TEXTURE_SIZE = 128;
 	private static final int PIXELS_PER_BLOCK = 16;
 	private static final int HALF_BLOCK = PIXELS_PER_BLOCK / 2;
@@ -146,6 +154,7 @@ public final class LiftModel {
 		add(carGroup, RenderStage.INTERIOR, key.texture, builder -> addCar(builder, INTERIOR, key), key);
 		add(carGroup, RenderStage.EXTERIOR, key.texture, builder -> addCar(builder, EXTERIOR, key), key);
 		car = carGroup.build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
+		previewGroups.add(carGroup);
 
 		final int doorZ = (key.depth - 1) * HALF_BLOCK;
 		// The front is turned around, so its left leaf is on the other side
@@ -161,11 +170,18 @@ public final class LiftModel {
 	 * Get the model for a lift, building it if this is the first lift with its dimensions and texture.
 	 */
 	public static LiftModel get(Lift lift, Identifier texture) {
+		return get(lift.getHeight(), lift.getWidth(), lift.getDepth(), lift.getIsDoubleSided(), texture);
+	}
+
+	/**
+	 * Get the model for the given dimensions, building it if this is the first time they are used.
+	 */
+	public static LiftModel get(double height, double width, double depth, boolean isDoubleSided, Identifier texture) {
 		return CACHE.computeIfAbsent(new Key(
-			(int) Math.round(lift.getHeight() * 2),
-			(int) Math.round(lift.getWidth()),
-			(int) Math.round(lift.getDepth()),
-			lift.getIsDoubleSided(),
+			(int) Math.round(height * 2),
+			(int) Math.round(width),
+			(int) Math.round(depth),
+			isDoubleSided,
 			texture
 		), LiftModel::new);
 	}
@@ -192,10 +208,43 @@ public final class LiftModel {
 		});
 	}
 
+	/**
+	 * Draw the lift car into a menu straight away, with its doors closed. The origin is the middle of
+	 * the floor. Models in the world are drawn from the GPU at the end of the frame, which is not
+	 * possible in a menu, so the vertices are written out instead.
+	 */
+	public void renderPreview(PoseStack matrixStack) {
+		final UMatrixStack uMatrixStack = UConverters.convert(matrixStack);
+		previewGroups.forEach(previewGroup -> previewGroup.forEach((renderStage, texture, storedVertexDataList) -> GuiBufferSource.draw(
+			PREVIEW_TEXTURES.computeIfAbsent(texture, ReleasedDynamicTextureRegistry.INSTANCE::create).get().getGpuTextureView(),
+			GuiBufferSource.NEAREST_SAMPLER,
+			vertexConsumer -> storedVertexDataList.forEach(storedVertexData -> {
+				final float brightness = renderStage == RenderStage.LIGHT ? 1 : getPreviewBrightness(storedVertexData);
+				vertexConsumer
+					.pos(uMatrixStack, storedVertexData.x(), storedVertexData.y(), storedVertexData.z())
+					.tex(storedVertexData.u(), storedVertexData.v())
+					.color(new Color(brightness, brightness, brightness))
+					.endVertex();
+			})
+		)));
+	}
+
+	/**
+	 * Shade each side differently, like blocks in the world, so that the shape can be made out.
+	 */
+	private static float getPreviewBrightness(StoredVertexData storedVertexData) {
+		if (Math.abs(storedVertexData.normalY()) > 0.5F) {
+			return storedVertexData.normalY() > 0 ? 1 : 0.5F;
+		} else {
+			return Math.abs(storedVertexData.normalZ()) > 0.5F ? 0.8F : 0.6F;
+		}
+	}
+
 	private void addDoorLeaf(Key key, boolean isLeft, int z, float rotation, boolean isFront, int direction) {
 		final NewOptimizedModelGroup doorGroup = new NewOptimizedModelGroup();
 		add(doorGroup, RenderStage.INTERIOR, key.texture, builder -> builder.add(isLeft ? INTERIOR.doorLeft : INTERIOR.doorRight, 0, 0, z, rotation), key);
 		add(doorGroup, RenderStage.EXTERIOR, key.texture, builder -> builder.add(isLeft ? EXTERIOR.doorLeft : EXTERIOR.doorRight, 0, 0, z, rotation), key);
+		previewGroups.add(doorGroup);
 		doorLeaves.add(new DoorLeaf(doorGroup.build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS), isFront, direction));
 	}
 

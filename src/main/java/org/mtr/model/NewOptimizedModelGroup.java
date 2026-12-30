@@ -49,6 +49,13 @@ public final class NewOptimizedModelGroup {
 		return newOptimizedModels;
 	}
 
+	/**
+	 * Visit the vertices that have been added, for drawing them without uploading a model.
+	 */
+	public void forEach(VertexDataConsumer consumer) {
+		storedVertexConsumersForRenderStageAndTexture.forEach((renderStage, storedVertexConsumerForTexture) -> storedVertexConsumerForTexture.forEach((texture, storedVertexDataList) -> consumer.accept(renderStage, texture, storedVertexDataList)));
+	}
+
 	public void merge(NewOptimizedModelGroup newOptimizedModelGroup, RenderStage defaultRenderStage, double translateX, double translateY, double translateZ, boolean flip) {
 		newOptimizedModelGroup.storedVertexConsumersForRenderStageAndTexture.forEach((renderStage, storedVertexConsumerForTexture) -> {
 			final RenderStage newRenderStage = renderStage == null ? defaultRenderStage : renderStage;
@@ -60,5 +67,10 @@ public final class NewOptimizedModelGroup {
 				)
 			);
 		});
+	}
+
+	@FunctionalInterface
+	public interface VertexDataConsumer {
+		void accept(@Nullable RenderStage renderStage, Identifier texture, ObjectArrayList<StoredVertexData> storedVertexDataList);
 	}
 }
