@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"mtr:signal_connector_light_blue",
+		"minecraft:lava_bucket"
+	],
+	"result": {
+		"id": "mtr:advanced_signal_remover_light_blue"
+	}
+}

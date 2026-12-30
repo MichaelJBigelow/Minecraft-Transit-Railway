@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:match_block",
+						"blocks": "mtr:tactile_map",
+						"state": {
+							"half": "lower"
+						}
+					},
+					"name": "mtr:tactile_map"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}

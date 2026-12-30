@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:match_block",
+						"blocks": "mtr:glass_fence_ckt",
+						"state": {
+							"half": "lower"
+						}
+					},
+					"name": "mtr:glass_fence_ckt"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}

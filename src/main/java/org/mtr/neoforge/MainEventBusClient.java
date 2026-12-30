@@ -1,0 +1,111 @@
+package org.mtr.neoforge;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.mtr.render.MainRenderer;
+import org.mtr.render.SubmitBufferSource;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.mtr.MTR;
+import org.mtr.MTRClient;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+@EventBusSubscriber(modid = MTR.MOD_ID, value = Dist.CLIENT)
+public final class MainEventBusClient {
+
+	public static Runnable startClientTickRunnable = null;
+	public static Runnable endClientTickRunnable = null;
+	public static Runnable clientJoinRunnable = null;
+	public static Runnable clientDisconnectRunnable = null;
+	public static Consumer<ClientLevel> startWorldTickRunnable = null;
+	public static Consumer<ClientLevel> endWorldTickRunnable = null;
+	public static MTRClient.WorldRenderCallback worldRenderCallback = null;
+	public static Consumer<GuiGraphicsExtractor> hudLayerRenderCallback = null;
+
+	@SubscribeEvent
+	public static void clientTickStart(ClientTickEvent.Pre event) {
+		if (startClientTickRunnable != null) {
+			startClientTickRunnable.run();
+		}
+	}
+
+	@SubscribeEvent
+	public static void clientTickEnd(ClientTickEvent.Post event) {
+		if (endClientTickRunnable != null) {
+			endClientTickRunnable.run();
+		}
+	}
+
+	@SubscribeEvent
+	public static void worldTickStart(LevelTickEvent.Pre event) {
+		if (startWorldTickRunnable != null && event.getLevel() instanceof ClientLevel clientWorld) {
+			startWorldTickRunnable.accept(clientWorld);
+		}
+	}
+
+	@SubscribeEvent
+	public static void worldTickEnd(LevelTickEvent.Post event) {
+		if (endWorldTickRunnable != null && event.getLevel() instanceof ClientLevel clientWorld) {
+			endWorldTickRunnable.accept(clientWorld);
+		}
+	}
+
+	@SubscribeEvent
+	public static void clientJoin(ClientPlayerNetworkEvent.LoggingIn event) {
+		if (clientJoinRunnable != null) {
+			clientJoinRunnable.run();
+		}
+	}
+
+	@SubscribeEvent
+	public static void clientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
+		if (clientDisconnectRunnable != null) {
+			clientDisconnectRunnable.run();
+		}
+	}
+
+	@SubscribeEvent
+	public static void worldRendering(SubmitCustomGeometryEvent event) {
+		if (worldRenderCallback != null) {
+			final CameraRenderState cameraRenderState = event.getLevelRenderState().cameraRenderState;
+			SubmitBufferSource.use(event.getSubmitNodeCollector(), cameraRenderState, submitBufferSource -> worldRenderCallback.accept(event.getPoseStack(), submitBufferSource, cameraRenderState.pos));
+		}
+	}
+
+	// The models are uploaded once rather than submitted every frame, so they are drawn here, into the
+	// pass the game already has open. Only one of the last two events is fired, depending on whether
+	// the improved transparency option is on.
+	@SubscribeEvent
+	public static void solidModelRendering(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+		MainRenderer.drawModels(event.getRenderPass(), null, false);
+	}
+
+	@SubscribeEvent
+	public static void translucentModelRendering(RenderLevelStageEvent.AfterTranslucentFeatures event) {
+		MainRenderer.drawModels(event.getRenderPass(), null, true);
+	}
+
+	@SubscribeEvent
+	public static void translucentModelRendering(RenderLevelStageEvent.OitTranslucent event) {
+		MainRenderer.drawModels(event.getRenderPass(), event.getOitStage(), true);
+	}
+
+	@SubscribeEvent
+	public static void guiRendering(RenderHudEvent.Pre event) {
+		if (hudLayerRenderCallback != null) {
+			hudLayerRenderCallback.accept(event.getGuiGraphics());
+		}
+	}
+}

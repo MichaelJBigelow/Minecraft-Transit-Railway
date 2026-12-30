@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:any_of",
+						"terms": [
+							{
+								"type": "minecraft:match_block",
+								"blocks": "mtr:pids_single_arrival_1",
+								"state": {
+									"half": "lower"
+								}
+							}
+						]
+					},
+					"name": "mtr:pids_single_arrival_1"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}

@@ -1,0 +1,36 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:any_of",
+						"terms": [
+							{
+								"type": "minecraft:match_block",
+								"blocks": "mtr:railway_sign_3_odd",
+								"state": {
+									"facing": "north"
+								}
+							},
+							{
+								"type": "minecraft:match_block",
+								"blocks": "mtr:railway_sign_3_odd",
+								"state": {
+									"facing": "east"
+								}
+							}
+						]
+					},
+					"name": "mtr:railway_sign_3_odd"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}
