@@ -1,10 +1,8 @@
 package org.mtr.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
-//? if >= 26.1 {
-/*import net.minecraft.client.input.MouseButtonEvent;
-*///? }
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
@@ -59,7 +57,7 @@ public final class ColorSelectorWidget extends PopupWidgetBase {
 	}
 
 	@Override
-	protected void render(GuiGraphics context, int mouseX, int mouseY) {
+	protected void render(GuiGraphicsExtractor context, int mouseX, int mouseY) {
 		visible = colorCallback != null;
 
 		final int controlsX = getX() + width - GuiHelper.DEFAULT_PADDING - CONTROLS_SIZE;
@@ -138,27 +136,19 @@ public final class ColorSelectorWidget extends PopupWidgetBase {
 		drawing.setVerticesWH(selectedSaturationPosition, selectedBrightnessPosition, 1, 1).setColor(GuiHelper.WHITE_COLOR).draw();
 
 		// Render text fields
-		colorTextField.renderWidget(context, mouseX, mouseY, 0);
-		redTextField.renderWidget(context, mouseX, mouseY, 0);
-		greenTextField.renderWidget(context, mouseX, mouseY, 0);
-		blueTextField.renderWidget(context, mouseX, mouseY, 0);
+		colorTextField.extractWidgetRenderState(context);
+		redTextField.extractWidgetRenderState(context);
+		greenTextField.extractWidgetRenderState(context);
+		blueTextField.extractWidgetRenderState(context);
 	}
 
 	@Override
-//? if >= 26.1 {
-	/*public void onClick(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-*///? } else {
-	public void onClick(double mouseX, double mouseY) {
-//? }
+	public void onClick(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
 		draggingMouseZone = hoverMouseZone;
 	}
 
 	@Override
-//? if >= 26.1 {
-	/*public void onRelease(MouseButtonEvent mouseButtonEvent) {
-*///? } else {
-	public void onRelease(double mouseX, double mouseY) {
-//? }
+	public void onRelease(MouseButtonEvent mouseButtonEvent) {
 		draggingMouseZone = MouseZone.NONE;
 	}
 

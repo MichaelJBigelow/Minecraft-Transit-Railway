@@ -4,27 +4,19 @@
 
 ## Build artifacts
 
-This project uses **Stonecutter** to configure multi-platform (Fabric/NeoForge) and multi-version (1.21.4) builds.
-
-A full build creates loader-specific jars under `build/release/`:
-
-- `MTR-fabric-<modVersion>+<minecraftVersion>.jar`
-- `MTR-neoforge-<modVersion>+<minecraftVersion>.jar`
-
-Both variants use official **Mojang mappings** (not Fabric Yarn).
+`buildAndCollect` creates `build/release/MTR-neoforge-<mod.version>+<minecraft.version>.jar`.
 
 See [BUILD.md](BUILD.md) for build commands and prerequisites.
 
 ## Installing a development build
 
 1. Build the project with Gradle.
-2. Pick the jar matching your loader (`fabric` or `neoforge`).
+2. Take the jar from `build/release/`.
 3. Copy the jar into the target Minecraft instance `mods` directory.
-4. Start Minecraft with matching loader and game version.
+4. Start Minecraft 26.4.1 with NeoForge 26.4.1.5-beta.
 
 ## Dedicated server considerations
 
-- Use the server-compatible loader/runtime for your selected platform.
 - Keep mod, loader, and Minecraft versions aligned with `gradle.properties`.
 - If the transport backend becomes unresponsive, the mod currently logs an error and can stop the server to avoid desynchronised state.
 

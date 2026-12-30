@@ -28,7 +28,7 @@ public final class PacketSetRouteIdHasDisabledAnnouncements extends PacketHandle
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayerEntity) {
-		final PersistentStateData persistentStateData = PersistentStateData.get(serverPlayerEntity.serverLevel());
+		final PersistentStateData persistentStateData = PersistentStateData.get(serverPlayerEntity.level());
 		persistentStateData.setRouteIdHasDisabledAnnouncements(routeId, isDisabled);
 	}
 }

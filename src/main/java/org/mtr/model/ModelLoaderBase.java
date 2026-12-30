@@ -1,7 +1,7 @@
 package org.mtr.model;
 
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p><b>Threading:</b> {@link #addModel(String, NewOptimizedModelGroup)} and
  * {@link #addModelDisplayParts(String, ObjectArrayList)} may be called from any thread.
  * The {@code get(...)} methods must run on the render thread because they upload vertex
- * buffers via {@link NewOptimizedModelGroup#build(com.mojang.blaze3d.vertex.VertexFormat.Mode)}.</p>
+ * buffers via {@link NewOptimizedModelGroup#build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology)}.</p>
  */
 public abstract class ModelLoaderBase {
 
@@ -97,13 +97,13 @@ public abstract class ModelLoaderBase {
 	@Nullable
 	private Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> builtModel2;
 
-	protected final ResourceLocation defaultTexture;
-	private final VertexFormat.Mode drawMode;
+	protected final Identifier defaultTexture;
+	private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode;
 
 	private final ConcurrentHashMap<String, NewOptimizedModelGroup> nameToNewOptimizedModelGroup = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<String, ObjectArrayList<ObjectObjectImmutablePair<StoredMatrixTransformations, IntIntImmutablePair>>> nameToRawModelDisplayParts = new ConcurrentHashMap<>();
 
-	protected ModelLoaderBase(ResourceLocation defaultTexture, VertexFormat.Mode drawMode) {
+	protected ModelLoaderBase(Identifier defaultTexture, com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode) {
 		this.defaultTexture = defaultTexture;
 		this.drawMode = drawMode;
 	}

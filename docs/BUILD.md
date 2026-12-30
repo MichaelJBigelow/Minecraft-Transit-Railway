@@ -6,11 +6,10 @@
 
 | Tool        | Version / notes                                                                                                                     |
 |-------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| JDK         | **25** required to run the Gradle build. Stonecutter raised its floor to JVM 25, so Gradle itself refuses to start on Java 21.      |
+| JDK         | **25** required to run the Gradle build. Minecraft 26.4.1 runs on it as well.      |
 | Node.js     | Current LTS recommended for `website/` development tasks.                                                                           |
 | npm         | Bundled with Node.js.                                                                                                               |
 | Gradle      | Use the wrapper scripts in this repo (`gradlew` / `gradlew.bat`).                                                                   |
-| Stonecutter | Integrated into Gradle build; no separate installation required. Manages multi-platform (Fabric/NeoForge) and multi-version builds. |
 
 ### Transport Simulation Core
 
@@ -25,12 +24,11 @@ Angular dependencies only. Rebuilding the same version can still change bundled 
 libraries because upstream uses dynamic dependency versions; validate a replacement
 artifact separately rather than assuming the version number guarantees identical contents.
 
-Both loader builds register expanded mod metadata as resource-task inputs, so changing
+The build registers expanded mod metadata as resource-task inputs, so changing
 `mod.version` regenerates the embedded version even in an incremental build.
 
 Both are published to GitHub Packages, which requires an access token for reads **even though the
-repository is public**. Continuous integration is unaffected, because GitHub Actions injects
-`GITHUB_TOKEN` automatically. Local development has two options.
+repository is public**. There are two options.
 
 #### Option 1: build it from source (no credentials)
 
@@ -66,9 +64,19 @@ Gradle also accepts the `GITHUB_TOKEN` environment variable. The GitHub Packages
 declared when one of these is present, so a checkout without credentials falls back to Option 1
 instead of failing during configuration.
 
-## First-time setup
+### UniversalCraft
 
-This project uses **Stonecutter** to manage multi-platform (Fabric/NeoForge) and multi-version (1.21.1, 1.21.4) builds from a single codebase. Platform-specific code is guarded with Stonecutter directives (e.g., `//? if fabric {` and `//? if neoforge {`). The active version is set in `stonecutter.gradle.kts` (default: `1.21.4-fabric`); the VCS base version is `1.21.1-fabric`.
+`gg.essential:universalcraft-26.4-neoforge:555+mtr.1` has to be in the local Maven repository. Upstream
+publishes version 555 for Minecraft 26.4 on Fabric only, so the NeoForge build is made from the sources of
+that release (`universalcraft-26.4-fabric:555:sources`) with one change: the
+`@Suppress("UNNECESSARY_SAFE_CALL")` line in `UMinecraft.kt` is switched on. Without it the build stops
+with `Could not find gg.essential:universalcraft-26.4-neoforge`. Switch to upstream's own NeoForge build
+once there is one.
+
+UniversalCraft is licensed under the LGPL-3.0. Anyone who distributes a mod file that contains this build
+must also offer its source.
+
+## First-time setup
 
 From the repository root:
 
@@ -89,67 +97,14 @@ What these tasks do:
 
 ## Build outputs
 
-This project uses **Stonecutter** for multi-platform (Fabric + NeoForge) and multi-version builds.
-All supported version/loader combinations are listed in `settings.gradle.kts`:
-
-| Minecraft version | Loader   | Stonecutter project ID |
-|-------------------|----------|------------------------|
-| 1.21.1            | Fabric   | `1.21.1-fabric`        |
-| 1.21.1            | NeoForge | `1.21.1-neoforge`      |
-| 1.21.4            | Fabric   | `1.21.4-fabric`        |
-| 1.21.4            | NeoForge | `1.21.4-neoforge`      |
-| 26.1.2            | Fabric   | `26.1.2-fabric`        |
-| 26.1.2            | NeoForge | `26.1.2-neoforge`      |
-
-The 26.1.2 nodes are a port in progress and do not compile yet. See
-[`MIGRATIONS.md`](MIGRATIONS.md) for what remains.
-
-Active versions are configured in the `versions/` directory.
-
-### Build current active version
-
 ```powershell
-.\gradlew.bat build
+.\gradlew.bat buildAndCollect
 ```
 
-Expected outputs:
+This builds the mod, runs the tests and writes `build/release/MTR-neoforge-<mod.version>+<minecraft.version>.jar`.
+The versions come from `gradle.properties`.
 
-- `build/release/MTR-fabric-<modVersion>+<minecraftVersion>.jar`
-- `build/release/MTR-neoforge-<modVersion>+<minecraftVersion>.jar`
-
-The version values come from `gradle.properties` (`modVersion` and `minecraftVersion`).
-
-### Build specific version and loader
-
-To build a specific Minecraft version for a specific loader:
-
-```powershell
-# 1.21.4 — Fabric
-.\gradlew.bat "Set active project to 1.21.4-fabric"
-.\gradlew.bat 1.21.4-fabric:build
-
-# 1.21.4 — NeoForge
-.\gradlew.bat "Set active project to 1.21.4-neoforge"
-.\gradlew.bat 1.21.4-neoforge:build
-
-# 1.21.1 — Fabric
-.\gradlew.bat "Set active project to 1.21.1-fabric"
-.\gradlew.bat 1.21.1-fabric:build
-
-# 1.21.1 — NeoForge
-.\gradlew.bat "Set active project to 1.21.1-neoforge"
-.\gradlew.bat 1.21.1-neoforge:build
-```
-
-Available versions are in `versions/` (e.g., `versions/1.21.4-fabric/`, `versions/1.21.1-neoforge/`).
-
-## Useful module tasks
-
-```powershell
-.\gradlew.bat :common:build
-.\gradlew.bat :fabric:build
-.\gradlew.bat :neoforge:build
-```
+To start the game or a server from the source tree, use `runClient` or `runServer`.
 
 ## Website development
 
@@ -168,28 +123,22 @@ npm run build
 
 ## Test and verification
 
-Run Java tests declared in `common/`:
+Run the Java tests:
 
 ```powershell
-.\gradlew.bat :common:test
+.\gradlew.bat test
 ```
 
-If you only changed docs or comments, a full build is optional, but a quick `:common:test` run is still recommended before release branches.
+If you only changed docs or comments, a full build is optional, but a quick `test` run is still recommended before release branches.
 
 ## Common failures
 
-- **`Dependency requires at least JVM runtime version 21`**
-	- Gradle is running on Java 17 (or older). Point `JAVA_HOME` to a JDK 21 installation.
+- **`Dependency requires at least JVM runtime version ...`**
+	- Gradle is running on an older Java. Point `JAVA_HOME` to a JDK 25 installation.
 - **Generated files missing after checkout**
 	- Re-run `setupFiles` and `setupWebsiteFiles`.
 - **Website model type errors after schema edits**
 	- Re-run `setupWebsiteFiles` and rebuild the website.
-- **Build fails with platform/version mismatch**
-	- Ensure you've set the active project before running build tasks (e.g., `"Set active project to 1.21.4-fabric"`).
-	- Verify the version directory exists in `versions/` matching your target.
-- **IDE shows compilation errors after checkout**
-	- Stonecutter directives (e.g., `//? if fabric {`) may not be recognized by your IDE's language server.
-	- Run Gradle tasks to generate the correct variant, or configure IDE to understand Stonecutter syntax.
 
 ## Related docs
 

@@ -5,13 +5,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import org.mtr.render.SubmitBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LightLayer;
@@ -59,18 +59,18 @@ import java.util.function.BooleanSupplier;
 
 public final class RenderRails implements IGui {
 
-	private static final ResourceLocation IRON_BLOCK_TEXTURE = ResourceLocation.parse("textures/block/iron_block.png");
-	private static final ResourceLocation METAL_TEXTURE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/metal.png");
-	private static final ResourceLocation RAIL_PREVIEW_TEXTURE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/rail_preview.png");
-	private static final ResourceLocation RAIL_TEXTURE = ResourceLocation.parse("textures/block/rail.png");
-	private static final ResourceLocation WOOL_TEXTURE = ResourceLocation.parse("textures/block/white_wool.png");
-	private static final ResourceLocation ONE_WAY_RAIL_ARROW_TEXTURE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/one_way_rail_arrow.png");
+	private static final Identifier IRON_BLOCK_TEXTURE = Identifier.parse("textures/block/iron_block.png");
+	private static final Identifier METAL_TEXTURE = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/metal.png");
+	private static final Identifier RAIL_PREVIEW_TEXTURE = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/rail_preview.png");
+	private static final Identifier RAIL_TEXTURE = Identifier.parse("textures/block/rail.png");
+	private static final Identifier WOOL_TEXTURE = Identifier.parse("textures/block/white_wool.png");
+	private static final Identifier ONE_WAY_RAIL_ARROW_TEXTURE = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/one_way_rail_arrow.png");
 	private static final int INVALID_NODE_CHECK_RADIUS = 16;
 	private static final double LIGHT_REFERENCE_OFFSET = 0.1;
 	private static final int SIGNAL_DOTTED_LINE_SCALE = 4;
 	private static final float SIGNAL_LINE_WIDTH = 1F / 16;
 
-	public static void render(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, Vec3 offset) {
+	public static void render(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, Vec3 offset) {
 		final Minecraft minecraftClient = Minecraft.getInstance();
 		final ClientLevel clientWorld = minecraftClient.level;
 		final LocalPlayer clientPlayerEntity = minecraftClient.player;
@@ -91,7 +91,7 @@ public final class RenderRails implements IGui {
 		//   2. We skip the railMath walk entirely for off-screen rails, dropping the
 		//      per-segment matrix maths and StoredMatrixTransformations allocations.
 		// See docs/PERFORMANCE.md §3.10 for the analysis.
-		final double renderDistance = minecraftClient.levelRenderer.getLastViewDistance() * 16;
+		final double renderDistance = minecraftClient.levelExtractor.lastViewDistance() * 16;
 		final ObjectArrayList<Rail> railsToRender = new ObjectArrayList<>();
 		MinecraftClientData.getInstance().railWrapperList.values().forEach(railWrapper -> {
 			final Rail rail = railWrapper.getRail();
@@ -255,7 +255,7 @@ public final class RenderRails implements IGui {
 		renderRailStandard(clientWorld, rail, 0.065625F, renderState, railWidth, renderState.hasColor ? RAIL_PREVIEW_TEXTURE : RAIL_TEXTURE, -1, -1, -1, -1);
 	}
 
-	private static void renderRailStandard(ClientLevel clientWorld, Rail rail, float yOffset, RenderState renderState, float railWidth, ResourceLocation defaultTexture, float u1, float v1, float u2, float v2) {
+	private static void renderRailStandard(ClientLevel clientWorld, Rail rail, float yOffset, RenderState renderState, float railWidth, Identifier defaultTexture, float u1, float v1, float u2, float v2) {
 		// Render rail models
 		final boolean[] renderType = {false, false}; // render default rail, rendered something
 		for (final String style : rail.getStyles()) {
@@ -292,10 +292,10 @@ public final class RenderRails implements IGui {
 		if (renderType[0] || renderState.hasColor) {
 			final int color = renderState.hasColor ? renderState == RenderState.FLASHING ? MainRenderer.getFlashingColor(RailType.getRailColor(rail), 1) : RailType.getRailColor(rail) : ARGB_WHITE;
 
-			final ResourceLocation texture = renderType[1] && !renderType[0] ? IRON_BLOCK_TEXTURE : defaultTexture;
+			final Identifier texture = renderType[1] && !renderType[0] ? IRON_BLOCK_TEXTURE : defaultTexture;
 			renderWithinRenderDistance(rail, (blockPos, x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, tiltAngle) -> {
 				final float textureOffset = (((int) (x1 + z1)) % 4) * 0.25F;
-				final int light = renderState == RenderState.FLASHING || renderState == RenderState.COLORED ? DEFAULT_LIGHT : LightTexture.pack(clientWorld.getBrightness(LightLayer.BLOCK, blockPos), clientWorld.getBrightness(LightLayer.SKY, blockPos));
+				final int light = renderState == RenderState.FLASHING || renderState == RenderState.COLORED ? DEFAULT_LIGHT : LightCoordsUtil.pack(clientWorld.getBrightness(LightLayer.BLOCK, blockPos), clientWorld.getBrightness(LightLayer.SKY, blockPos));
 				MainRenderer.scheduleRender(texture, false, QueuedRenderLayer.EXTERIOR, (matrixStack, vertexConsumer, offset) -> {
 					IDrawing.drawTexture(matrixStack, vertexConsumer, x4, y4 + yOffset + SMALL_OFFSET, z4, x1, y1 + yOffset, z1, x2, y2 + yOffset + SMALL_OFFSET, z2, x3, y3 + yOffset, z3, offset, u1 < 0 ? 0 : u1, v1 < 0 ? 0.1875F + textureOffset : v1, u2 < 0 ? 1 : u2, v2 < 0 ? 0.3125F + textureOffset : v2, Direction.UP, color, light);
 					IDrawing.drawTexture(matrixStack, vertexConsumer, x3, y3 + yOffset, z3, x2, y2 + yOffset + SMALL_OFFSET, z2, x1, y1 + yOffset, z1, x4, y4 + yOffset + SMALL_OFFSET, z4, offset, u1 < 0 ? 0 : u1, v1 < 0 ? 0.1875F + textureOffset : v1, u2 < 0 ? 1 : u2, v2 < 0 ? 0.3125F + textureOffset : v2, Direction.UP, color, light);
@@ -324,7 +324,7 @@ public final class RenderRails implements IGui {
 				final boolean alternate = (rawColor & ARGB_BLACK) != 0 && (index[0] % 2) == 0;
 				final float v1 = (float) Math.floorMod(index[0], SIGNAL_DOTTED_LINE_SCALE) / SIGNAL_DOTTED_LINE_SCALE;
 				final float v2 = (float) Math.floorMod(index[0] + 1, SIGNAL_DOTTED_LINE_SCALE) / SIGNAL_DOTTED_LINE_SCALE;
-				final int light = shouldFlash ? DEFAULT_LIGHT : LightTexture.pack(clientWorld.getBrightness(LightLayer.BLOCK, blockPos), clientWorld.getBrightness(LightLayer.SKY, blockPos));
+				final int light = shouldFlash ? DEFAULT_LIGHT : LightCoordsUtil.pack(clientWorld.getBrightness(LightLayer.BLOCK, blockPos), clientWorld.getBrightness(LightLayer.SKY, blockPos));
 				MainRenderer.scheduleRender(WOOL_TEXTURE, false, shouldFlash ? QueuedRenderLayer.EXTERIOR : QueuedRenderLayer.LIGHT, (matrixStack, vertexConsumer, offset) -> {
 					IDrawing.drawTexture(matrixStack, vertexConsumer, x4, y4 + 0.125 + SMALL_OFFSET, z4, x1, y1 + 0.125, z1, x2, y2 + 0.125 + SMALL_OFFSET, z2, x3, y3 + 0.125, z3, offset, u1, v1, u2, v2, Direction.UP, alternate ? 0 : color, light);
 					IDrawing.drawTexture(matrixStack, vertexConsumer, x1, y1 + 0.125, z1, x4, y4 + 0.125 + SMALL_OFFSET, z4, x3, y3 + 0.125, z3, x2, y2 + 0.125 + SMALL_OFFSET, z2, offset, u1, v1, u2, v2, Direction.UP, alternate ? 0 : color, light);
@@ -358,7 +358,7 @@ public final class RenderRails implements IGui {
 				matrixStack.scale(4, 0.5F, 0.5F);
 				matrixStack.translate(-0.5, 0, -0.5);
 			});
-			MainRenderer.scheduleRender(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png"), false, QueuedRenderLayer.LIGHT, (matrixStack, vertexConsumer, offset) -> {
+			MainRenderer.scheduleRender(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png"), false, QueuedRenderLayer.LIGHT, (matrixStack, vertexConsumer, offset) -> {
 				storedMatrixTransformations.transform(matrixStack, offset);
 				RenderPSDAPGDoor.MODEL_SMALL_CUBE.render(matrixStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY);
 				matrixStack.popPose();
@@ -366,7 +366,7 @@ public final class RenderRails implements IGui {
 		}
 	}
 
-	private static void renderRailStats(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, Vec3 offset, BlockPos renderPos, @Nullable BlockPos otherPos, double railLength, double closerRadius, double otherRadius) {
+	private static void renderRailStats(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, Vec3 offset, BlockPos renderPos, @Nullable BlockPos otherPos, double railLength, double closerRadius, double otherRadius) {
 		if (railLength > 0) {
 			final String textXYZOffsetLabel = otherPos == null ? null : TranslationProvider.GUI_MTR_RAIL_XYZ_OFFSET.getString();
 			final String textXYZOffset = otherPos == null ? null : String.format("(%s, %s, %s)", renderPos.getX() - otherPos.getX(), renderPos.getY() - otherPos.getY(), renderPos.getZ() - otherPos.getZ());
@@ -410,7 +410,7 @@ public final class RenderRails implements IGui {
 		}
 	}
 
-	private static int renderRailStat(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, String title, String data, int line) {
+	private static int renderRailStat(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, String title, String data, int line) {
 		int newLine = line - 9;
 		final Font textRenderer = Minecraft.getInstance().font;
 		FontRenderHelper.drawInWorld(matrixStack, vertexConsumerProvider, Component.literal(data).getVisualOrderText(), -textRenderer.width(data) / 2F, newLine, ARGB_WHITE, true, DEFAULT_LIGHT);

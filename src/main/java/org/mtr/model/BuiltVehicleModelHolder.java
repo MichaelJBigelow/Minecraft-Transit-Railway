@@ -17,7 +17,7 @@ public final class BuiltVehicleModelHolder {
 	public final ModelProperties modelProperties;
 	private final Object2ObjectOpenHashMap<PartCondition, Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>>> builtModels;
 	private final ObjectArrayList<ModelPropertiesPart.RawDoorModelDetails> rawDoorModelDetailsList;
-	private final VertexFormat.Mode drawMode;
+	private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode;
 	private final ObjectArrayList<BuiltDoorModelDetails> builtDoorModelDetailsList = new ObjectArrayList<>();
 	private final Object2ObjectOpenHashMap<PartCondition, ObjectArrayList<ModelDisplayPart>> displays;
 	public final ObjectArrayList<AABB> floors;
@@ -27,7 +27,7 @@ public final class BuiltVehicleModelHolder {
 		ModelProperties modelProperties,
 		Object2ObjectOpenHashMap<PartCondition, Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>>> builtModels,
 		ObjectArrayList<ModelPropertiesPart.RawDoorModelDetails> rawDoorModelDetailsList,
-		VertexFormat.Mode drawMode,
+		com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode,
 		Object2ObjectOpenHashMap<PartCondition, ObjectArrayList<ModelDisplayPart>> displays,
 		ObjectArrayList<AABB> floors,
 		ObjectArrayList<AABB> doorways

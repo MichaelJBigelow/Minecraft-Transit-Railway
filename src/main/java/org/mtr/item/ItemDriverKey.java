@@ -5,9 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-//? if >= 26.1 {
-/*import net.minecraft.world.item.component.TooltipDisplay;
-*///? }
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.mtr.generated.lang.TranslationProvider;
 
 import java.util.List;
@@ -29,12 +27,7 @@ public abstract class ItemDriverKey extends Item {
 	}
 
 	@Override
-//? if >= 26.1 {
-/*	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
-*///? } else {
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipList, TooltipFlag type) {
-		final Consumer<Component> tooltip = tooltipList::add;
-//? }
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
 		if (canBoardAnyVehicle) {
 			tooltip.accept(TranslationProvider.TOOLTIP_MTR_CAN_BOARD_ANY_VEHICLE_TRUE.getMutableText().withStyle(ChatFormatting.GOLD));
 		}

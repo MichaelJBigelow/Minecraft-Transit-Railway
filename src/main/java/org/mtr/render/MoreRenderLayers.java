@@ -1,10 +1,8 @@
 package org.mtr.render;
 
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-//? if >= 26.1 {
-/*import net.minecraft.client.renderer.rendertype.RenderTypes;
-*///? }
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.mtr.MTR;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.resource.RenderStage;
@@ -14,18 +12,16 @@ import java.util.function.Supplier;
 
 public class MoreRenderLayers {
 
-//? if >= 26.4 {
-	/*private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png");
-*///? }
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> LIGHT_CACHE = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> LIGHT_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> LIGHT_2_CACHE = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> INTERIOR_CACHE = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> INTERIOR_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> EXTERIOR_CACHE = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> EXTERIOR_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Identifier WHITE_TEXTURE = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png");
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> LIGHT_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> LIGHT_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> LIGHT_2_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> INTERIOR_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> INTERIOR_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> EXTERIOR_CACHE = new Object2ObjectOpenHashMap<>();
+	private static final Object2ObjectOpenHashMap<Identifier, RenderType> EXTERIOR_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
 
-	public static void removeFromCache(ResourceLocation identifier) {
+	public static void removeFromCache(Identifier identifier) {
 		LIGHT_CACHE.remove(identifier);
 		LIGHT_TRANSLUCENT_CACHE.remove(identifier);
 		LIGHT_2_CACHE.remove(identifier);
@@ -43,7 +39,7 @@ public class MoreRenderLayers {
 	 * packed in the format of the layer that will draw it. Both callers have to agree, so they ask
 	 * the same question.</p>
 	 */
-	public static RenderType get(RenderStage renderStage, ResourceLocation texture) {
+	public static RenderType get(RenderStage renderStage, Identifier texture) {
 		return switch (renderStage) {
 			case LIGHT -> getLight(texture, false);
 			case ALWAYS_ON_LIGHT -> getLight(texture, true);
@@ -53,28 +49,28 @@ public class MoreRenderLayers {
 		};
 	}
 
-	public static RenderType getLight(ResourceLocation texture, boolean isTranslucent) {
-		return checkCache(texture, () -> RenderType.beaconBeam(texture, isTranslucent), isTranslucent ? LIGHT_TRANSLUCENT_CACHE : LIGHT_CACHE);
+	public static RenderType getLight(Identifier texture, boolean isTranslucent) {
+		return checkCache(texture, () -> RenderTypes.beaconBeam(texture, isTranslucent), isTranslucent ? LIGHT_TRANSLUCENT_CACHE : LIGHT_CACHE);
 	}
 
-	public static RenderType getLight2(ResourceLocation texture) {
-		return checkCache(texture, () -> RenderType.text(texture), LIGHT_2_CACHE);
+	public static RenderType getLight2(Identifier texture) {
+		return checkCache(texture, () -> RenderTypes.text(texture), LIGHT_2_CACHE);
 	}
 
-	public static RenderType getInterior(ResourceLocation texture) {
-		return checkCache(texture, () -> RenderType.entityCutout(texture), INTERIOR_CACHE);
+	public static RenderType getInterior(Identifier texture) {
+		return checkCache(texture, () -> RenderTypes.entityCutout(texture), INTERIOR_CACHE);
 	}
 
-	public static RenderType getInteriorTranslucent(ResourceLocation texture) {
-		return checkCache(texture, () -> RenderType.itemEntityTranslucentCull(texture), INTERIOR_TRANSLUCENT_CACHE);
+	public static RenderType getInteriorTranslucent(Identifier texture) {
+		return checkCache(texture, () -> RenderTypes.entityTranslucentCull(texture), INTERIOR_TRANSLUCENT_CACHE);
 	}
 
-	public static RenderType getExterior(ResourceLocation texture) {
-		return checkCache(texture, () -> RenderType.entityCutout(texture), EXTERIOR_CACHE);
+	public static RenderType getExterior(Identifier texture) {
+		return checkCache(texture, () -> RenderTypes.entityCutout(texture), EXTERIOR_CACHE);
 	}
 
-	public static RenderType getExteriorTranslucent(ResourceLocation texture) {
-		return checkCache(texture, () -> RenderType.itemEntityTranslucentCull(texture), EXTERIOR_TRANSLUCENT_CACHE);
+	public static RenderType getExteriorTranslucent(Identifier texture) {
+		return checkCache(texture, () -> RenderTypes.entityTranslucentCull(texture), EXTERIOR_TRANSLUCENT_CACHE);
 	}
 
 	/**
@@ -84,22 +80,14 @@ public class MoreRenderLayers {
 	 * layers are used instead, which look the same.
 	 */
 	public static RenderType getSignBackground() {
-//? if >= 26.4 {
-		/*return getLight(WHITE_TEXTURE, false);
-*///? } else {
-		return GuiHelper.getGuiRenderType();
-//? }
+		return getLight(WHITE_TEXTURE, false);
 	}
 
-	public static RenderType getSignTexture(ResourceLocation texture) {
-//? if >= 26.4 {
-		/*return getLight(texture, true);
-*///? } else {
-		return GuiHelper.getGuiTexturedRenderType(texture);
-//? }
+	public static RenderType getSignTexture(Identifier texture) {
+		return getLight(texture, true);
 	}
 
-	private static RenderType checkCache(ResourceLocation identifier, Supplier<RenderType> supplier, Object2ObjectOpenHashMap<ResourceLocation, RenderType> cache) {
+	private static RenderType checkCache(Identifier identifier, Supplier<RenderType> supplier, Object2ObjectOpenHashMap<Identifier, RenderType> cache) {
 		if (cache.containsKey(identifier)) {
 			return cache.get(identifier);
 		} else {

@@ -46,8 +46,8 @@ public final class ButtonComponent extends StitchedImageComponent {
 	}
 
 	@Override
-	public void beforeDraw(UMatrixStack matrixStack) {
-		super.beforeDraw(matrixStack);
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		super.extractComponent(extractor);
 		final float newTextWidth = getWidth() - TEXT_PADDING;
 
 		if (textLabel != null && newTextWidth != availableTextWidth) {

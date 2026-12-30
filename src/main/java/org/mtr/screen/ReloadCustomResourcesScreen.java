@@ -1,7 +1,7 @@
 package org.mtr.screen;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.mtr.data.IGui;
 import org.mtr.generated.lang.TranslationProvider;
 
@@ -17,19 +17,17 @@ public class ReloadCustomResourcesScreen extends ScreenBase implements IGui {
 	}
 
 	@Override
-	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-//? if < 26.1 {
-		// The game has already drawn the background from 26.1, and refuses to blur what is behind it twice
-		renderBackground(context, mouseX, mouseY, delta);
-//? }
-		context.drawCenteredString(Minecraft.getInstance().font, resourceReloadingInProgressText, width / 2, height / 2 - TEXT_HEIGHT / 2, ARGB_WHITE);
-		super.render(context, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
+		context.centeredText(Minecraft.getInstance().font, resourceReloadingInProgressText, width / 2, height / 2 - TEXT_HEIGHT / 2, ARGB_WHITE);
+		super.extractRenderState(context);
 
 		if (i > 10) {
 			i = -1;
 			task.run();
 		} else if (i < 0) {
-			Minecraft.getInstance().setScreen(null);
+			Minecraft.getInstance().gui.setScreen(null);
 		} else {
 			i++;
 		}

@@ -34,7 +34,7 @@ public class BlockTrainScheduleSensor extends BlockTrainPoweredSensorBase {
 	@Nullable
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
-		return type == BlockEntityTypes.TRAIN_SCHEDULE_SENSOR.get() && world.isClientSide ? (world1, pos, state1, blockEntity) -> MTRClient.findClosePlatform(pos.above(), 5, platform -> {
+		return type == BlockEntityTypes.TRAIN_SCHEDULE_SENSOR.get() && world.isClientSide() ? (world1, pos, state1, blockEntity) -> MTRClient.findClosePlatform(pos.above(), 5, platform -> {
 			final ObjectArrayList<ArrivalResponse> arrivalResponseList = ArrivalsCacheClient.INSTANCE.requestArrivals(LongArrayList.of(platform.getId()));
 			for (final ArrivalResponse arrival : arrivalResponseList) {
 				if ((!((TrainScheduleSensorBlockEntity) blockEntity).realtimeOnly || arrival.getRealtime()) && BlockTrainSensorBase.matchesFilter(world1, pos, arrival.getRouteId(), 1) && (arrival.getArrival() - ArrivalsCacheClient.INSTANCE.getMillisOffset() - System.currentTimeMillis()) / 1000 == ((TrainScheduleSensorBlockEntity) blockEntity).seconds) {
@@ -60,13 +60,8 @@ public class BlockTrainScheduleSensor extends BlockTrainPoweredSensorBase {
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
 			super.readNbt(nbtCompound);
-//? if >= 26.1 {
-/*			seconds = nbtCompound.getIntOr(KEY_SECONDS, 0);
+			seconds = nbtCompound.getIntOr(KEY_SECONDS, 0);
 			realtimeOnly = nbtCompound.getBooleanOr(KEY_REALTIME_ONLY, false);
-*///? } else {
-			seconds = nbtCompound.getInt(KEY_SECONDS);
-			realtimeOnly = nbtCompound.getBoolean(KEY_REALTIME_ONLY);
-//? }
 		}
 
 		@Override

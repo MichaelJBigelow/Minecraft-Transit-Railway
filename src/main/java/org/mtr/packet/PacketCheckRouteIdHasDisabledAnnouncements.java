@@ -47,7 +47,7 @@ public final class PacketCheckRouteIdHasDisabledAnnouncements extends PacketHand
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayerEntity) {
-		final PersistentStateData persistentStateData = PersistentStateData.get(serverPlayerEntity.serverLevel());
+		final PersistentStateData persistentStateData = PersistentStateData.get(serverPlayerEntity.level());
 		RegistryServer.sendPacketToClient(serverPlayerEntity, new PacketCheckRouteIdHasDisabledAnnouncements(routeId, persistentStateData.getRouteIdHasDisabledAnnouncements(routeId), callbackId));
 	}
 

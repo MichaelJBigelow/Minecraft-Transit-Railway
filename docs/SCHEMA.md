@@ -33,13 +33,12 @@ Authoring files live in:
 From repository root:
 
 ```powershell
-.\gradlew.bat :common:setupFiles
-.\gradlew.bat :common:setupWebsiteFiles
+.\gradlew.bat setupFiles
+.\gradlew.bat setupWebsiteFiles
 ```
 
 `setupFiles` performs Java generation and import fix-ups used by this repository's shaded package layout.
-These tasks are module-scoped (`common`) and do not require setting a Stonecutter active version first — they are loader-independent.
-If you also need to rebuild the full platform-specific JAR after regenerating, see [BUILD.md](BUILD.md) for the Stonecutter build commands.
+To rebuild the mod after regenerating, see [BUILD.md](BUILD.md).
 
 ## Rules
 

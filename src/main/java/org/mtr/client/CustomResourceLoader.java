@@ -1,7 +1,7 @@
 package org.mtr.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.jspecify.annotations.Nullable;
 import org.mtr.Keys;
@@ -70,12 +70,12 @@ public class CustomResourceLoader {
 	private static final ConcurrentMap<String, String> RESOURCE_CACHE = new ConcurrentHashMap<>();
 	private static final ResourceProvider RESOURCE_PROVIDER = new ResourceProvider() {
 		@Override
-		public String get(ResourceLocation identifier) {
+		public String get(Identifier identifier) {
 			return readResource(identifier);
 		}
 
 		@Override
-		public byte[] getBytes(ResourceLocation identifier) {
+		public byte[] getBytes(Identifier identifier) {
 			return readResourceBytes(identifier);
 		}
 	};
@@ -133,7 +133,7 @@ public class CustomResourceLoader {
 		RAILS.add(defaultRailResource);
 		RAILS_CACHE.put(DEFAULT_RAIL_ID, defaultRailResource);
 
-		ResourceManagerHelper.readAllResources(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, CUSTOM_RESOURCES_ID + ".json"), inputStream -> {
+		ResourceManagerHelper.readAllResources(Identifier.fromNamespaceAndPath(MTR.MOD_ID, CUSTOM_RESOURCES_ID + ".json"), inputStream -> {
 			try {
 				final CustomResources customResources = CustomResourcesConverter.convert(Config.readResource(inputStream).getAsJsonObject(), RESOURCE_PROVIDER);
 				customResources.iterateVehicles(vehicleResource -> registerVehicle(vehicleResource, false));
@@ -163,7 +163,7 @@ public class CustomResourceLoader {
 		});
 
 		// TODO temporary code for loading models pending migration
-		ResourceManagerHelper.readAllResources(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, CUSTOM_RESOURCES_PENDING_MIGRATION_ID + ".json"), inputStream -> {
+		ResourceManagerHelper.readAllResources(Identifier.fromNamespaceAndPath(MTR.MOD_ID, CUSTOM_RESOURCES_PENDING_MIGRATION_ID + ".json"), inputStream -> {
 			try {
 				CustomResourcesConverter.convert(Config.readResource(inputStream).getAsJsonObject(), RESOURCE_PROVIDER).iterateVehicles(vehicleResource -> registerVehicle(vehicleResource, false));
 			} catch (Exception e) {
@@ -403,7 +403,7 @@ public class CustomResourceLoader {
 		}
 	}
 
-	private static String readResource(ResourceLocation identifier) {
+	private static String readResource(Identifier identifier) {
 		final String identifierString = identifier.toString();
 		// computeIfAbsent guarantees a single resource fetch per key even when multiple
 		// worker threads request the same file concurrently (e.g. several vehicles sharing
@@ -425,7 +425,7 @@ public class CustomResourceLoader {
 	/**
 	 * Read a resource that is not text. Not cached, because each one is only read by a single model.
 	 */
-	private static byte[] readResourceBytes(ResourceLocation identifier) {
+	private static byte[] readResourceBytes(Identifier identifier) {
 		if (Keys.DEBUG) {
 			try {
 				return Files.readAllBytes(Minecraft.getInstance().gameDirectory.toPath().resolve("../src/main/resources/assets").resolve(identifier.getNamespace()).resolve(identifier.getPath()));

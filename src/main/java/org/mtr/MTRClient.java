@@ -5,8 +5,8 @@ import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import org.mtr.render.SubmitBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
@@ -351,7 +351,7 @@ public final class MTRClient {
 			// If player is moving, send a request every 0.5 seconds to the server to fetch any new nearby data
 			final LocalPlayer clientPlayerEntity = Minecraft.getInstance().player;
 			if (clientPlayerEntity != null && lastUpdatePacketMillis > 0 && getGameMillis() > lastUpdatePacketMillis) {
-				final DataRequest dataRequest = new DataRequest(clientPlayerEntity.getUUID(), MTR.blockPosToPosition(Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition()), (int) Minecraft.getInstance().levelRenderer.getLastViewDistance() * 16L);
+				final DataRequest dataRequest = new DataRequest(clientPlayerEntity.getUUID(), MTR.blockPosToPosition(Minecraft.getInstance().gameRenderer.mainCamera().blockPosition()), (int) Minecraft.getInstance().levelExtractor.lastViewDistance() * 16L);
 				dataRequest.writeExistingIds(MinecraftClientData.getInstance());
 				RegistryClient.sendPacketToServer(new PacketRequestData(dataRequest));
 				lastUpdatePacketMillis = 0;
@@ -437,7 +437,7 @@ public final class MTRClient {
 	}
 
 	public static void transformToFacePlayer(PoseStack matrixStack, double x, double y, double z) {
-		final Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+		final Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		final double differenceX = cameraPosition.x - x;
 		final double differenceY = cameraPosition.y - y;
 		final double differenceZ = cameraPosition.z - z;
@@ -454,12 +454,7 @@ public final class MTRClient {
 	}
 
 	public static float getGameTimeDeltaTicks() {
-//? if >= 1.21.4 {
 		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
-//? } else {
-		/*return Minecraft.getInstance().getTimer().getGameTimeDeltaTicks();
-//
-*///? }
 	}
 
 	public static void processUniqueWorldId(String uniqueWorldId) {
@@ -484,7 +479,7 @@ public final class MTRClient {
 
 	@FunctionalInterface
 	public interface WorldRenderCallback {
-		void accept(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, Vec3 offset);
+		void accept(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, Vec3 offset);
 	}
 
 	private static class ResourcePackCreatorWebServlet extends WebServlet {

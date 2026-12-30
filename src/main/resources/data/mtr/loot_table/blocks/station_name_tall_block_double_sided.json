@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:match_block",
+						"blocks": "mtr:station_name_tall_block_double_sided",
+						"state": {
+							"third": "lower"
+						}
+					},
+					"name": "mtr:station_name_tall_block_double_sided"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}

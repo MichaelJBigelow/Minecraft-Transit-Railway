@@ -5,9 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-//? if >= 26.1 {
-/*import net.minecraft.world.item.component.TooltipDisplay;
-*///? }
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.mtr.core.data.Depot;
 import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
@@ -24,12 +22,7 @@ public final class ItemDepotDriverKey extends ItemDriverKey {
 	}
 
 	@Override
-//? if >= 26.1 {
-/*	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
-*///? } else {
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipList, TooltipFlag type) {
-		final Consumer<Component> tooltip = tooltipList::add;
-//? }
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
 		if (isUsable(stack)) {
 			final long timeout = (getExpiryTime(stack) - System.currentTimeMillis()) / Utilities.MILLIS_PER_SECOND;
 			final long hours = timeout / 3600;
@@ -39,11 +32,7 @@ public final class ItemDepotDriverKey extends ItemDriverKey {
 		} else {
 			tooltip.accept(TranslationProvider.TOOLTIP_MTR_EXPIRED.getMutableText().withStyle(ChatFormatting.RED));
 		}
-//? if >= 26.1 {
-/*		super.appendHoverText(stack, context, tooltipDisplay, tooltip, type);
-*///? } else {
-		super.appendHoverText(stack, context, tooltipList, type);
-//? }
+		super.appendHoverText(stack, context, tooltipDisplay, tooltip, type);
 	}
 
 	public static void setData(ItemStack itemStack, Depot depot, long timeout) {

@@ -11,10 +11,8 @@ import gg.essential.universal.vertex.UBufferBuilder;
 import gg.essential.universal.vertex.UBuiltBuffer;
 import gg.essential.universal.vertex.UVertexConsumer;
 import kotlin.Unit;
-//? if >= 26.4 {
-/*import gg.essential.universal.render.UGpuSampler;
+import gg.essential.universal.render.UGpuSampler;
 import org.mtr.render.GuiBufferSource;
-*///? }
 import lombok.Setter;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -36,11 +34,6 @@ public abstract class ImageComponentBase extends UIComponent {
 	private int activeTextureIndex;
 	private final ReleasedDynamicTexture[] releasedDynamicTextures;
 
-//? if < 26.4 {
-	private static final URenderPipeline COLOR_QUAD_PIPELINE = createRenderPipeline("mtr:color_quad", UGraphics.CommonVertexFormats.POSITION_COLOR, false);
-	private static final URenderPipeline COLOR_QUAD_PIPELINE_ALPHA = createRenderPipeline("mtr:color_quad", UGraphics.CommonVertexFormats.POSITION_COLOR, true);
-	private static final URenderPipeline TEXTURE_COLOR_QUAD_PIPELINE = createRenderPipeline("mtr:texture_color_quad", UGraphics.CommonVertexFormats.POSITION_TEXTURE_COLOR, false);
-//? }
 	private static final int CYLINDER_EDGES = 16;
 
 	public ImageComponentBase(ReleasedDynamicTexture... releasedDynamicTextures) {
@@ -48,9 +41,9 @@ public abstract class ImageComponentBase extends UIComponent {
 	}
 
 	@Override
-	public void draw(UMatrixStack matrixStack) {
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack matrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
 		// Apply effects
-		beforeDrawCompat(matrixStack);
 
 		// Draw colors
 		if (backgroundColor != null) {
@@ -75,7 +68,7 @@ public abstract class ImageComponentBase extends UIComponent {
 			matrixStack.pop();
 		}
 
-		super.draw(matrixStack);
+		super.extractComponent(extractor);
 	}
 
 	public final void setActiveTexture(int activeTextureIndex) {
@@ -84,8 +77,7 @@ public abstract class ImageComponentBase extends UIComponent {
 
 	public abstract void renderTexture(UMatrixStack matrixStack, UVertexConsumer vertexConsumer);
 
-//? if >= 26.4 {
-	/*// The sampler that dynamic textures use on the other versions
+	// The sampler that dynamic textures use on the other versions
 	private static final UGpuSampler DYNAMIC_TEXTURE_SAMPLER = UGpuSampler.Companion.get(UGpuSampler.AddressMode.REPEAT, UGpuSampler.AddressMode.REPEAT, UGpuSampler.FilterMode.LINEAR, UGpuSampler.FilterMode.NEAREST, true);
 
 	// Everything is blended now, which makes no difference to colors that are opaque
@@ -96,46 +88,6 @@ public abstract class ImageComponentBase extends UIComponent {
 	public static void drawTexture(ReleasedDynamicTexture releasedDynamicTexture, Consumer<UVertexConsumer> consumer) {
 		GuiBufferSource.draw(releasedDynamicTexture.getGpuTextureView(), DYNAMIC_TEXTURE_SAMPLER, consumer);
 	}
-*///? } else {
-	public static void drawRectangle(Consumer<UVertexConsumer> consumer, boolean hasAlpha) {
-		final UBufferBuilder bufferBuilder = UBufferBuilder.create(UGraphics.DrawMode.QUADS, UGraphics.CommonVertexFormats.POSITION_COLOR);
-		consumer.accept(bufferBuilder);
-
-		try (final UBuiltBuffer builtBuffer = bufferBuilder.build()) {
-			if (builtBuffer != null) {
-				builtBuffer.drawAndClose(hasAlpha ? COLOR_QUAD_PIPELINE_ALPHA : COLOR_QUAD_PIPELINE, drawCallBuilder -> Unit.INSTANCE);
-			}
-		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
-		}
-	}
-
-	public static void drawTexture(ReleasedDynamicTexture releasedDynamicTexture, Consumer<UVertexConsumer> consumer) {
-		drawTexture(releasedDynamicTexture::getDynamicGlId, consumer);
-	}
-
-	public static void drawTexture(IntSupplier glIdSupplier, Consumer<UVertexConsumer> consumer) {
-		final UBufferBuilder bufferBuilder = UBufferBuilder.create(UGraphics.DrawMode.QUADS, UGraphics.CommonVertexFormats.POSITION_TEXTURE_COLOR);
-		consumer.accept(bufferBuilder);
-
-		try (final UBuiltBuffer builtBuffer = bufferBuilder.build()) {
-			if (builtBuffer != null) {
-				// The identifier is resolved before the draw rather than inside it. These suppliers
-				// upload the texture the first time they are asked for it, and from 26.1 an upload is a
-				// command that cannot be issued while a render pass is open, which is exactly where the
-				// draw call builder runs. Asking here keeps the upload outside the pass, and still only
-				// happens when there is something to draw.
-				final int glId = glIdSupplier.getAsInt();
-				builtBuffer.drawAndClose(TEXTURE_COLOR_QUAD_PIPELINE, drawCallBuilder -> {
-					drawCallBuilder.texture(0, glId);
-					return Unit.INSTANCE;
-				});
-			}
-		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
-		}
-	}
-//? }
 
 	public static void drawShadedQuad(UMatrixStack matrixStack, UVertexConsumer vertexConsumer, double x1, double y1, double z1, double x2, double y2, double z2, double x3, double y3, double z3, double x4, double y4, double z4, Color color) {
 		final Vec3 v1 = new Vec3(x2 - x1, y2 - y1, z2 - z1);
@@ -224,16 +176,4 @@ public abstract class ImageComponentBase extends UIComponent {
 			previousTopVectorRotated = topVectorRotated;
 		}
 	}
-
-//? if < 26.4 {
-	private static URenderPipeline createRenderPipeline(String id, UGraphics.CommonVertexFormats commonVertexFormats, boolean hasAlpha) {
-		final URenderPipeline.Builder builder = URenderPipeline.Companion.builderWithDefaultShader(id, UGraphics.DrawMode.QUADS, commonVertexFormats);
-		builder.setDepthTest(URenderPipeline.DepthTest.LessOrEqual);
-		builder.setCulling(true);
-		if (hasAlpha) {
-			builder.setBlendState(BlendState.ALPHA);
-		}
-		return builder.build();
-	}
-//? }
 }

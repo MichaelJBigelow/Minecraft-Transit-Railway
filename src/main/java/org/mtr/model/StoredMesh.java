@@ -10,38 +10,26 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
-//? if >= 26.1 {
-/*import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-*///? } else {
-import com.mojang.blaze3d.vertex.VertexBuffer;
-//? }
 
 /**
  * A mesh uploaded to the GPU once and drawn many times, with no texture of its own.
  *
- * <p>This exists because the two versions hold that mesh differently. Before 26.1 a
- * {@code VertexBuffer} carried both the data and the vertex count; from 26.1 the data lives in a
- * {@code GpuBuffer} and the count has to be kept alongside it. Wrapping the pair here keeps the
- * difference in one place, so the map tile code that uses it reads the same on every version.</p>
+ * <p>The data lives in a {@code GpuBuffer} and the number of indices has to be kept alongside it,
+ * so the pair is wrapped here.</p>
  */
 public final class StoredMesh {
 
-//? if >= 26.1 {
-	/*@Nullable
+	@Nullable
 	private final GpuBuffer buffer;
 	private final int indexCount;
-	private final VertexFormat.Mode drawMode;
-*///? } else {
-	@Nullable
-	private final VertexBuffer vertexBuffer;
-//? }
+	private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode;
 
-	private StoredMesh(VertexFormat.Mode drawMode, VertexFormat vertexFormat, Consumer<VertexConsumer> callback) {
-//? if >= 26.1 {
-		/*GpuBuffer builtBuffer = null;
+	private StoredMesh(com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode, VertexFormat vertexFormat, Consumer<VertexConsumer> callback) {
+		GpuBuffer builtBuffer = null;
 		int builtIndexCount = 0;
 
 		// An allocator of its own rather than the shared tesselator, for the reason given where the
@@ -62,12 +50,9 @@ public final class StoredMesh {
 		this.buffer = builtBuffer;
 		this.indexCount = builtIndexCount;
 		this.drawMode = drawMode;
-*///? } else {
-		vertexBuffer = NewOptimizedModel.createVertexBuffer(drawMode, vertexFormat, callback);
-//? }
 	}
 
-	public static StoredMesh create(VertexFormat.Mode drawMode, VertexFormat vertexFormat, Consumer<VertexConsumer> callback) {
+	public static StoredMesh create(com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode, VertexFormat vertexFormat, Consumer<VertexConsumer> callback) {
 		return new StoredMesh(drawMode, vertexFormat, callback);
 	}
 
@@ -75,44 +60,23 @@ public final class StoredMesh {
 	 * Releases the GPU resources backing this mesh.
 	 */
 	public void close() {
-//? if >= 26.1 {
-		/*if (buffer != null) {
+		if (buffer != null) {
 			buffer.close();
 		}
-*///? } else {
-		if (vertexBuffer != null) {
-			vertexBuffer.close();
-		}
-//? }
 	}
 
-//? if >= 26.1 {
-	/*// Bind this mesh into a pass that already has its pipeline set, then draw it once with a
+	// Bind this mesh into a pass that already has its pipeline set, then draw it once with a
 	// transform that has already been written. The transform arrives as a slice rather than as
 	// matrices, because writing one maps a buffer and that cannot be done while a pass is open;
 	// the caller writes the whole batch beforehand. The colour travels inside it, the global shader
 	// colour the older code set no longer existing.
 	public void draw(RenderPass renderPass, GpuBufferSlice transform) {
 		if (buffer != null) {
-//? if >= 26.4 {
 			renderPass.setVertexBuffer(0, buffer.slice());
-//? } else {
-			renderPass.setVertexBuffer(0, buffer);
-//? }
 			final RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(drawMode);
 			renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(indexCount), autoStorageIndexBuffer.type());
 			renderPass.setUniform("DynamicTransforms", transform);
-//? if >= 26.4 {
 			renderPass.drawIndexed(indexCount, 1, 0, 0, 0);
-//? } else {
-			renderPass.drawIndexed(0, 0, indexCount, 1);
-//? }
 		}
 	}
-*///? } else {
-	@Nullable
-	public VertexBuffer getVertexBuffer() {
-		return vertexBuffer;
-	}
-//? }
 }

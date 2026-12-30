@@ -7,42 +7,26 @@
 
 | Module      | Purpose                                                                                                                                                |
 |-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `common/`   | Shared mod logic used by all loaders: gameplay objects, packets, rendering helpers, servlets, registry abstractions, generated resource/config models. |
-| `fabric/`   | Fabric-specific bootstrap and adapter code. Produces the Fabric mod jar.                                                                               |
-| `neoforge/` | NeoForge-specific bootstrap and adapter code. Produces the NeoForge mod jar.                                                                           |
-| `versions/` | **Stonecutter-managed** per-version/per-platform configurations: `1.21.1-fabric`, `1.21.1-neoforge`, `1.21.4-fabric`, `1.21.4-neoforge`.               |
+| `src/main/` | The mod: gameplay objects, packets, rendering, servlets, registry abstractions and resources. NeoForge bootstrap code is in `org.mtr.neoforge`.          |
+| `src/test/` | Java tests.                                                                                                                                            |
 | `buildSrc/` | Build utilities, schema generator integration, translation/resource preparation tasks, and import-fix utilities used during build.                     |
 | `website/`  | Angular web application and generated TypeScript entities used for map and data views.                                                                 |
 | `docs/`     | Project documentation for architecture, build flow, runtime, API surface, and schema generation.                                                       |
 
-## Source code management: Stonecutter
+## Target version
 
-This project uses **Stonecutter** to manage platform-specific and version-specific code from a unified codebase. The active version is set in `stonecutter.gradle.kts` (`stonecutter active "1.21.4-fabric"`). Platform conditionals appear as comments in the source:
-
-- `//? if fabric {` ... `//? }` — Fabric-only code blocks
-- `//? if neoforge {` ... `//? }` — NeoForge-only code blocks
-
-Supported combinations (defined in `settings.gradle.kts`):
-
-| Version | Loader    |
-|---------|-----------|
-| 1.21.1  | Fabric    |
-| 1.21.1  | NeoForge  |
-| 1.21.4  | Fabric    |
-| 1.21.4  | NeoForge  |
-
-All variants use **official Mojang mappings** (not Fabric Yarn). During Gradle build, Stonecutter processes these directives to generate platform/version-specific JAR artifacts.
-For build commands and workflow, see [BUILD.md](BUILD.md).
+The code targets Minecraft 26.4.1 on NeoForge 26.4.1.5-beta only, set in `gradle.properties`, and uses the
+game's own names. For build commands, see [BUILD.md](BUILD.md).
 
 ## Runtime model
 
 MTR runtime behaviour is split into three cooperating layers:
 
-1. **Minecraft loader/runtime layer** (`fabric/`, `neoforge/`)
-   - Initialises the mod for the selected loader.
-   - Delegates gameplay logic into shared code in `common/`.
+1. **Minecraft loader/runtime layer** (`org.mtr.neoforge`)
+   - Initialises the mod.
+   - Delegates gameplay logic into the rest of the mod.
 
-2. **Shared mod layer** (`common/`)
+2. **Mod layer** (the rest of `org.mtr`)
    - Owns blocks, items, entities, packets, rendering support, and player-world interactions.
    - Bridges selected requests to the transport backend via message passing.
    - Hosts local servlet endpoints used by in-game tools such as the resource pack creator.
@@ -57,7 +41,7 @@ render-thread GPU upload, and frame render-queue draining, see
 
 ## Message and data flow
 
-- Player/client interactions trigger shared mod handlers in `common/`.
+- Player/client interactions trigger handlers in the mod.
 - Packet flows route Minecraft client/server requests via classes in `common/src/main/java/org/mtr/packet/`.
 - Operation responses are post-processed in `common/src/main/java/org/mtr/servlet/MinecraftOperationProcessor.java` and fan out to players as needed.
 - Persistent Minecraft-only settings are stored in `common/src/main/java/org/mtr/data/PersistentStateData.java`.
@@ -83,6 +67,6 @@ The endpoint matrix and method/path behaviour are documented in [API.md](API.md)
 
 ## Extension points
 
-- Add new shared gameplay systems in `common/` first, then wire loader-specific hooks in `fabric/` and `neoforge/` only when required.
+- Keep NeoForge hooks in `org.mtr.neoforge` and the `org.mtr.registry` classes, away from the gameplay code.
 - For new wire formats or content models, update schema definitions first, then regenerate classes.
-- Keep Minecraft-only concerns in `common/`, and simulation-core-only concerns in the backend dependency.
+- Keep Minecraft-only concerns in the mod, and simulation-core-only concerns in the backend dependency.

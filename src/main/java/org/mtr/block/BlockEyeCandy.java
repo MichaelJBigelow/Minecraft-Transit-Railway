@@ -43,12 +43,7 @@ public class BlockEyeCandy extends BlockWaterloggable implements EntityBlock {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected VoxelShape getOcclusionShape(BlockState state) {
-//? } else {
-	/*protected VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-//
-*///? }
 		// Prevents culling optimization mods from culling our fully transparent block
 		return Shapes.empty();
 	}
@@ -107,8 +102,7 @@ public class BlockEyeCandy extends BlockWaterloggable implements EntityBlock {
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
-//? if >= 26.1 {
-/*			modelId = nbtCompound.getStringOr(KEY_MODEL_ID, "");
+			modelId = nbtCompound.getStringOr(KEY_MODEL_ID, "");
 			translateX = nbtCompound.getFloatOr(KEY_TRANSLATE_X, 0);
 			translateY = nbtCompound.getFloatOr(KEY_TRANSLATE_Y, 0);
 			translateZ = nbtCompound.getFloatOr(KEY_TRANSLATE_Z, 0);
@@ -116,16 +110,6 @@ public class BlockEyeCandy extends BlockWaterloggable implements EntityBlock {
 			rotateY = nbtCompound.getFloatOr(KEY_ROTATE_Y, 0);
 			rotateZ = nbtCompound.getFloatOr(KEY_ROTATE_Z, 0);
 			fullBrightness = nbtCompound.getBooleanOr(KEY_FULL_BRIGHTNESS, false);
-*///? } else {
-			modelId = nbtCompound.getString(KEY_MODEL_ID);
-			translateX = nbtCompound.getFloat(KEY_TRANSLATE_X);
-			translateY = nbtCompound.getFloat(KEY_TRANSLATE_Y);
-			translateZ = nbtCompound.getFloat(KEY_TRANSLATE_Z);
-			rotateX = nbtCompound.getFloat(KEY_ROTATE_X);
-			rotateY = nbtCompound.getFloat(KEY_ROTATE_Y);
-			rotateZ = nbtCompound.getFloat(KEY_ROTATE_Z);
-			fullBrightness = nbtCompound.getBoolean(KEY_FULL_BRIGHTNESS);
-//? }
 		}
 
 		@Override

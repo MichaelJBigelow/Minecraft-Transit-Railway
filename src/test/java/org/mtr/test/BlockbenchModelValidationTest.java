@@ -13,7 +13,7 @@ public final class BlockbenchModelValidationTest {
 
 	@Test
 	public void validate() throws IOException {
-		try (final DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(System.getProperty("user.dir")).resolve("../../src/main/resources/assets/mtr/models/vehicle"))) {
+		try (final DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(System.getProperty("user.dir")).resolve("src/main/resources/assets/mtr/models/vehicle"))) {
 			stream.forEach(path -> {
 				final String id = path.getFileName().toString().split("\\.")[0];
 				System.out.println("Validating " + id);

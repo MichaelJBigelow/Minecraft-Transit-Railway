@@ -1,7 +1,6 @@
 package org.mtr.render;
 
-//? if >= 26.4 {
-/*import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.commands.RenderPass;
@@ -113,4 +112,3 @@ public final class IrisShadows {
 		}
 	}
 }
-*///? }

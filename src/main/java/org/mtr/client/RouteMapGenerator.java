@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
@@ -580,21 +580,11 @@ public class RouteMapGenerator implements IGui {
 	}
 
 	public static int getPixel(NativeImage nativeImage, int x, int y) {
-//? if >= 1.21.4 {
 		return nativeImage.getPixel(x, y);
-//? } else {
-		/*return convertNativeImageColor(nativeImage.getPixelRGBA(x, y));
-//
-*///? }
 	}
 
 	public static void setPixel(NativeImage nativeImage, int x, int y, int color) {
-//? if >= 1.21.4 {
 		nativeImage.setPixel(x, y, color);
-//? } else {
-		/*nativeImage.setPixelRGBA(x, y, convertNativeImageColor(color));
-//
-*///? }
 	}
 
 	private static int convertNativeImageColor(int color) {
@@ -792,9 +782,9 @@ public class RouteMapGenerator implements IGui {
 	}
 
 	private static void drawResource(NativeImage nativeImage, String resource, int x, int y, int width, int height, boolean flipX, float v1, float v2, int color, boolean useActualColor) {
-		ResourceManagerHelper.readResource(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, resource), inputStream -> {
+		ResourceManagerHelper.readResource(Identifier.fromNamespaceAndPath(MTR.MOD_ID, resource), inputStream -> {
 			try {
-				final NativeImage nativeImageResource = NativeImage.read(NativeImage.Format.RGBA, inputStream);
+				final NativeImage nativeImageResource = NativeImage.read(inputStream);
 				final int resourceWidth = nativeImageResource.getWidth();
 				final int resourceHeight = nativeImageResource.getHeight();
 				for (int drawX = 0; drawX < width; drawX++) {

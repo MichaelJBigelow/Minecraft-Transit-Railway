@@ -3,13 +3,9 @@ package org.mtr.tool;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-//? if >= 26.1 {
-/*import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-//? if >= 26.4 {
 import org.mtr.render.SubmitBufferSource;
-//? }
-*///? }
 
 /**
  * Draws a whole entity from inside the mod's own render queue. Both the passengers sitting in a
@@ -36,29 +32,11 @@ public final class EntityRendererHelper {
 	 */
 	public static void render(Entity entity, PoseStack matrixStack, int light) {
 		final Minecraft minecraftClient = Minecraft.getInstance();
-//? if >= 26.1 {
-		/*final EntityRenderDispatcher entityRenderDispatcher = minecraftClient.getEntityRenderDispatcher();
+		final EntityRenderDispatcher entityRenderDispatcher = minecraftClient.getEntityRenderDispatcher();
 		final EntityRenderState entityRenderState = entityRenderDispatcher.extractEntity(entity, minecraftClient.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		entityRenderState.lightCoords = light;
-//? if >= 26.4 {
 		final SubmitBufferSource submitBufferSource = SubmitBufferSource.getCurrent();
 		entityRenderDispatcher.submit(entityRenderState, submitBufferSource.cameraRenderState, 0, 0, 0, matrixStack, submitBufferSource.submitNodeCollector);
-//? } else {
-		entityRenderDispatcher.submit(
-			entityRenderState,
-			minecraftClient.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState,
-			0,
-			0,
-			0,
-			matrixStack,
-			minecraftClient.gameRenderer.getFeatureRenderDispatcher().getSubmitNodeStorage()
-		);
-//? }
-*///? } else if >= 1.21.4 {
-		minecraftClient.getEntityRenderDispatcher().render(entity, 0, 0, 0, 0, matrixStack, minecraftClient.renderBuffers().bufferSource(), light);
-//? } else {
-		/*minecraftClient.getEntityRenderDispatcher().render(entity, 0, 0, 0, 0, 0, matrixStack, minecraftClient.renderBuffers().bufferSource(), light);
-*///? }
 	}
 
 	private EntityRendererHelper() {

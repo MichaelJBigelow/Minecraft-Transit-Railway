@@ -1,6 +1,6 @@
 package org.mtr.resource;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
@@ -34,7 +34,7 @@ public interface StoredModelResourceBase {
 	default Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> load(String modelResource, String textureResource, boolean flipTextureV, double modelYOffset, ResourceProvider resourceProvider) {
 		final boolean isBlockbench = modelResource.endsWith(".bbmodel");
 		final boolean isObj = ModelResourceLoader.isSupportedModelResource(modelResource);
-		final ResourceLocation defaultTexture = CustomResourceTools.formatIdentifierWithDefault(textureResource, "png");
+		final Identifier defaultTexture = CustomResourceTools.formatIdentifierWithDefault(textureResource, "png");
 		final Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> models;
 
 		if (isBlockbench) {

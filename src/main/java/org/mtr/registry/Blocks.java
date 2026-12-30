@@ -294,7 +294,7 @@ public final class Blocks {
 	}
 
 	private static BlockBehaviour.Properties createDefaultBlockSettings(BlockBehaviour.Properties settings, boolean blockPiston) {
-		return settings.pushReaction(blockPiston ? PushReaction.BLOCK : PushReaction.NORMAL).strength(3);
+		return settings.pushReaction(blockPiston ? PushReaction.IMMOVEABLE : PushReaction.PUSH_PULL).strength(3);
 	}
 
 	private static ObjectHolder<Block> registerBlock(String registryName, Function<BlockBehaviour.Properties, Block> factory) {
@@ -312,9 +312,7 @@ public final class Blocks {
 		RegistryServer.registerItem(registryName, settings -> {
 			final Block block = objectHolder.get();
 			return blockItemFactory.apply(block, settings
-//? if >= 1.21.4 {
 					.overrideDescription(formatBlockItemTranslationKey(block, registryName))
-//? }
 			);
 		}, itemGroupRegistryName);
 		return objectHolder;

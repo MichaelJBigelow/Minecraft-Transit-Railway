@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:match_block",
+						"blocks": "mtr:psd_door_2",
+						"state": {
+							"half": "lower",
+							"side": "left"
+						}
+					},
+					"name": "mtr:psd_door_2"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}

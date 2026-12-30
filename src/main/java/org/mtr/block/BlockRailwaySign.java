@@ -43,11 +43,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
 
 public class BlockRailwaySign extends Block implements IBlock, EntityBlock {
 
@@ -78,12 +74,7 @@ public class BlockRailwaySign extends Block implements IBlock, EntityBlock {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		final Direction facing = IBlock.getStatePropertySafe(state, BlockStateProperties.HORIZONTAL_FACING);
 		final boolean isNext = direction == facing.getClockWise() || isRailwaySignMiddle(state) && direction == facing.getCounterClockWise();
 		if (isNext && !(neighborState.getBlock() instanceof BlockRailwaySign)) {
@@ -123,7 +114,7 @@ public class BlockRailwaySign extends Block implements IBlock, EntityBlock {
 				}
 			}
 			world.setBlock(pos.relative(facing.getClockWise(), getMiddleLength() + 1), defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing.getOpposite()), 3);
-			world.blockUpdated(pos, Blocks.AIR);
+			world.updateNeighborsAt(pos, Blocks.AIR, null);
 			state.updateNeighbourShapes(world, pos, 3);
 		}
 	}
@@ -140,14 +131,6 @@ public class BlockRailwaySign extends Block implements IBlock, EntityBlock {
 			return Shapes.or(main, pole);
 		}
 	}
-
-//? if <26.1 {
-	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag options) {
-		tooltip.add(TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_LENGTH.getMutableText(length).withStyle(ChatFormatting.GRAY));
-		tooltip.add((isOdd ? TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_ODD : TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_EVEN).getMutableText().withStyle(ChatFormatting.GRAY));
-	}
-//? }
 
 	@Nullable
 	@Override
@@ -226,26 +209,14 @@ public class BlockRailwaySign extends Block implements IBlock, EntityBlock {
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
 			final LongAVLTreeSet legacySelectedIds = new LongAVLTreeSet();
-//? if >= 26.1 {
-/*			Arrays.stream(nbtCompound.getLongArray(KEY_SELECTED_IDS).orElse(new long[0])).forEach(legacySelectedIds::add);
-*///? } else {
-			Arrays.stream(nbtCompound.getLongArray(KEY_SELECTED_IDS)).forEach(legacySelectedIds::add);
-//? }
+			Arrays.stream(nbtCompound.getLongArray(KEY_SELECTED_IDS).orElse(new long[0])).forEach(legacySelectedIds::add);
 
 			for (int i = 0; i < signIds.length; i++) {
 				selectedIds[i].clear();
 				selectedIds[i].addAll(legacySelectedIds);
-//? if >= 26.1 {
-/*				Arrays.stream(nbtCompound.getLongArray(KEY_SELECTED_IDS + i).orElse(new long[0])).forEach(selectedIds[i]::add);
-*///? } else {
-				Arrays.stream(nbtCompound.getLongArray(KEY_SELECTED_IDS + i)).forEach(selectedIds[i]::add);
-//? }
+				Arrays.stream(nbtCompound.getLongArray(KEY_SELECTED_IDS + i).orElse(new long[0])).forEach(selectedIds[i]::add);
 
-//? if >= 26.1 {
-/*				final String signId = nbtCompound.getStringOr(KEY_SIGN_LENGTH + i, "");
-*///? } else {
-				final String signId = nbtCompound.getString(KEY_SIGN_LENGTH + i);
-//? }
+				final String signId = nbtCompound.getStringOr(KEY_SIGN_LENGTH + i, "");
 				signIds[i] = signId.isEmpty() ? null : (Arrays.asList(LEGACY_SIGNS).contains(signId) ? signId.toLowerCase(Locale.ENGLISH) : signId);
 			}
 		}
@@ -253,7 +224,7 @@ public class BlockRailwaySign extends Block implements IBlock, EntityBlock {
 		@Override
 		protected void writeNbt(CompoundTag nbtCompound) {
 			for (int i = 0; i < signIds.length; i++) {
-				nbtCompound.putLongArray(KEY_SELECTED_IDS + i, new ArrayList<>(selectedIds[i]));
+				nbtCompound.putLongArray(KEY_SELECTED_IDS + i, selectedIds[i].toLongArray());
 				nbtCompound.putString(KEY_SIGN_LENGTH + i, signIds[i] == null ? "" : signIds[i]);
 			}
 		}

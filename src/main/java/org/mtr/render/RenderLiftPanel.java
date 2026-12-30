@@ -3,10 +3,10 @@ package org.mtr.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.mtr.render.SubmitBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,7 +37,7 @@ public class RenderLiftPanel<T extends BlockLiftPanelBase.BlockEntityBase> exten
 	private final boolean isOdd;
 	private final boolean isFlat;
 
-	private static final ResourceLocation ARROW_TEXTURE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/lift_arrow.png");
+	private static final Identifier ARROW_TEXTURE = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/lift_arrow.png");
 	private static final float ARROW_SPEED = 0.04F;
 	private static final int SLIDE_TIME = 5;
 	private static final int SLIDE_INTERVAL = 50;
@@ -49,7 +49,7 @@ public class RenderLiftPanel<T extends BlockLiftPanelBase.BlockEntityBase> exten
 	}
 
 	@Override
-	public void render(T blockEntity, PoseStack matrixStack2, MultiBufferSource vertexConsumerProvider, ClientLevel world, LocalPlayer player, float tickDelta, int light, int overlay) {
+	public void render(T blockEntity, PoseStack matrixStack2, SubmitBufferSource vertexConsumerProvider, ClientLevel world, LocalPlayer player, float tickDelta, int light, int overlay) {
 		final BlockPos trackPosition = blockEntity.getTrackPosition();
 		if (trackPosition == null || !(world.getBlockState(trackPosition).getBlock() instanceof BlockLiftTrackFloor)) {
 			return;

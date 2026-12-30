@@ -145,16 +145,6 @@ public class BlockNode extends BlockWaterloggable implements SimpleWaterloggedBl
 			this.isStation = isStation;
 		}
 
-//? if <26.1 {
-	@Override
-		public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag options) {
-			final String[] strings = (isStation ? TranslationProvider.TOOLTIP_MTR_CABLE_CAR_NODE_STATION : TranslationProvider.TOOLTIP_MTR_CABLE_CAR_NODE).getString().split("\n");
-			for (final String string : strings) {
-				tooltip.add(Component.literal(string).withStyle(ChatFormatting.GRAY));
-			}
-		}
-//? }
-
 		@Override
 		double getShapeY1() {
 			return upper ? 8 : SHAPE_PADDING;

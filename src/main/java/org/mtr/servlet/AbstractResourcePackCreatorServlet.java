@@ -3,7 +3,7 @@ package org.mtr.servlet;
 import com.mojang.blaze3d.platform.NativeImage;
 import gg.essential.universal.UMinecraft;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.client.CustomResourceLoader;
@@ -36,13 +36,13 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 	 */
 	protected static final ResourceProvider RESOURCE_PROVIDER = new ResourceProvider() {
 		@Override
-		public String get(ResourceLocation identifier) {
+		public String get(Identifier identifier) {
 			final String modelString = MODELS.get(identifier.toString());
 			return modelString == null ? ResourceManagerHelper.readResource(identifier) : modelString;
 		}
 
 		@Override
-		public byte[] getBytes(ResourceLocation identifier) {
+		public byte[] getBytes(Identifier identifier) {
 			final byte[] modelBytes = MODEL_BYTES.get(identifier.toString());
 			return modelBytes == null ? ResourceManagerHelper.readResourceBytes(identifier) : modelBytes;
 		}
@@ -81,7 +81,7 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 				resourceWrapper.addTextureResource(name);
 				TEXTURES.put(name, bytes);
 				try {
-					final ResourceLocation identifier = ResourceLocation.parse(name);
+					final Identifier identifier = Identifier.parse(name);
 					final ByteBuffer byteBuffer = ByteBuffer.allocateDirect(bytes.length);
 					byteBuffer.put(bytes);
 					byteBuffer.rewind();

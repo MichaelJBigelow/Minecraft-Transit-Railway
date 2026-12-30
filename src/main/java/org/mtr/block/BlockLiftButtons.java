@@ -49,11 +49,7 @@ public class BlockLiftButtons extends BlockWaterloggable implements EntityBlock 
 		final InteractionResult result = IBlock.checkHoldingBrush(world, player, () -> {
 			final boolean unlocked = !IBlock.getStatePropertySafe(state, UNLOCKED);
 			world.setBlockAndUpdate(pos, state.setValue(UNLOCKED, unlocked));
-//? if >= 26.1 {
-/*			player.sendOverlayMessage((unlocked ? TranslationProvider.GUI_MTR_LIFT_BUTTONS_UNLOCKED : TranslationProvider.GUI_MTR_LIFT_BUTTONS_LOCKED).getText());
-*///? } else {
-			player.displayClientMessage((unlocked ? TranslationProvider.GUI_MTR_LIFT_BUTTONS_UNLOCKED : TranslationProvider.GUI_MTR_LIFT_BUTTONS_LOCKED).getText(), true);
-//? }
+			player.sendOverlayMessage((unlocked ? TranslationProvider.GUI_MTR_LIFT_BUTTONS_UNLOCKED : TranslationProvider.GUI_MTR_LIFT_BUTTONS_LOCKED).getText());
 		});
 
 		if (result == InteractionResult.SUCCESS) {
@@ -156,11 +152,7 @@ public class BlockLiftButtons extends BlockWaterloggable implements EntityBlock 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
 			trackPositions.clear();
-//? if >= 26.1 {
-/*			for (final long position : nbtCompound.getLongArray(KEY_TRACK_FLOOR_POS).orElse(new long[0])) {
-*///? } else {
-			for (final long position : nbtCompound.getLongArray(KEY_TRACK_FLOOR_POS)) {
-//? }
+			for (final long position : nbtCompound.getLongArray(KEY_TRACK_FLOOR_POS).orElse(new long[0])) {
 				trackPositions.add(BlockPos.of(position));
 			}
 		}
@@ -169,7 +161,7 @@ public class BlockLiftButtons extends BlockWaterloggable implements EntityBlock 
 		protected void writeNbt(CompoundTag nbtCompound) {
 			final List<Long> trackPositionsList = new ArrayList<>();
 			trackPositions.forEach(position -> trackPositionsList.add(position.asLong()));
-			nbtCompound.putLongArray(KEY_TRACK_FLOOR_POS, trackPositionsList);
+			nbtCompound.putLongArray(KEY_TRACK_FLOOR_POS, trackPositionsList.stream().mapToLong(Long::longValue).toArray());
 		}
 
 		public void registerFloor(BlockPos pos, boolean isAdd) {

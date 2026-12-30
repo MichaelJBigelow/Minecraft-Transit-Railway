@@ -49,11 +49,7 @@ public class ItemLiftRefresher extends Item {
 
 			final ObjectArrayList<LiftFloor> liftFloors1 = new ObjectArrayList<>();
 			if (!findPath(world, blockPos, null, liftFloors1, new ObjectArrayList<>(), blacklistedBlockPos, true, false)) {
-//? if >= 26.1 {
-/*				playerEntity.sendOverlayMessage(TranslationProvider.GUI_MTR_LIFT_TRACK_REQUIRED.getText());
-*///? } else {
-				playerEntity.displayClientMessage(TranslationProvider.GUI_MTR_LIFT_TRACK_REQUIRED.getText(), true);
-//? }
+				playerEntity.sendOverlayMessage(TranslationProvider.GUI_MTR_LIFT_TRACK_REQUIRED.getText());
 				return InteractionResult.FAIL;
 			}
 
@@ -70,11 +66,7 @@ public class ItemLiftRefresher extends Item {
 			liftFloors.addAll(liftFloors2);
 
 			if (liftFloors.size() == 1) {
-//? if >= 26.1 {
-/*				playerEntity.sendOverlayMessage(TranslationProvider.GUI_MTR_LIFT_MIN_FLOORS_REQUIRED.getText());
-*///? } else {
-				playerEntity.displayClientMessage(TranslationProvider.GUI_MTR_LIFT_MIN_FLOORS_REQUIRED.getText(), true);
-//? }
+				playerEntity.sendOverlayMessage(TranslationProvider.GUI_MTR_LIFT_MIN_FLOORS_REQUIRED.getText());
 				return InteractionResult.FAIL;
 			}
 

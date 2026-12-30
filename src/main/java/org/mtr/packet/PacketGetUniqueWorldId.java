@@ -30,7 +30,7 @@ public final class PacketGetUniqueWorldId extends PacketHandler {
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayerEntity) {
-		final PersistentStateData persistentStateData = PersistentStateData.get(serverPlayerEntity.serverLevel());
+		final PersistentStateData persistentStateData = PersistentStateData.get(serverPlayerEntity.level());
 		RegistryServer.sendPacketToClient(serverPlayerEntity, new PacketGetUniqueWorldId(persistentStateData.getUniqueWorldId()));
 	}
 

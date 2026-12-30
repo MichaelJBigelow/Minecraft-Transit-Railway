@@ -6,11 +6,9 @@ import gg.essential.elementa.constraints.*;
 import gg.essential.universal.UMatrixStack;
 import gg.essential.universal.vertex.UVertexConsumer;
 import org.jspecify.annotations.Nullable;
-//? if >= 26.4 {
-/*import gg.essential.elementa.effects.Effect;
+import gg.essential.elementa.effects.Effect;
 import gg.essential.elementa.renderer.ElementaExtractor;
 import org.mtr.render.GuiBufferSource;
-*///? }
 import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.tool.GuiHelper;
@@ -142,16 +140,14 @@ public final class ColorInputComponent extends UIContainer {
 		redInputComponent = addColorInputComponents(rgbContainer, value -> setSelectedColor((int) value, null, null));
 		greenInputComponent = addColorInputComponents(rgbContainer, value -> setSelectedColor(null, (int) value, null));
 		blueInputComponent = addColorInputComponents(rgbContainer, value -> setSelectedColor(null, null, (int) value));
-//? if >= 26.4 {
 
-		/*// A component is only asked to draw before its children now, whereas an effect can also follow them
+		// A component is only asked to draw before its children now, whereas an effect can also follow them
 		enableEffect(new Effect() {
 			@Override
 			public void extractAfter(ElementaExtractor extractor) {
 				drawSlots(GuiBufferSource.begin(extractor));
 			}
 		});
-*///? }
 	}
 
 	/**
@@ -168,14 +164,6 @@ public final class ColorInputComponent extends UIContainer {
 			inputSourceCooldown++;
 		}
 	}
-
-//? if < 26.4 {
-	@Override
-	public void draw(UMatrixStack matrixStack) {
-		super.draw(matrixStack);
-		drawSlots(matrixStack);
-	}
-//? }
 
 	public Color getSelectedColor() {
 		return new Color(Color.HSBtoRGB(hue, saturation, brightness));

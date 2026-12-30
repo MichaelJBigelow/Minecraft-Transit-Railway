@@ -2,7 +2,7 @@ package org.mtr.widget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
@@ -25,14 +25,14 @@ public final class DeleteConfirmationWidget extends PopupWidgetBase {
 	}
 
 	@Override
-	protected void render(GuiGraphics context, int mouseX, int mouseY) {
+	protected void render(GuiGraphicsExtractor context, int mouseX, int mouseY) {
 		visible = deleteCallback != null;
 
 		// Draw main text
 		final Font textRenderer = Minecraft.getInstance().font;
 		for (int i = 0; i < mainTextLines.size(); i++) {
 			final ObjectIntImmutablePair<FormattedCharSequence> lineDetails = mainTextLines.get(i);
-			context.drawString(textRenderer, lineDetails.left(), getX() + width / 2 - lineDetails.rightInt() / 2, getY() + GuiHelper.DEFAULT_PADDING + i * GuiHelper.MINECRAFT_TEXT_LINE_HEIGHT, GuiHelper.WHITE_COLOR, false);
+			context.text(textRenderer, lineDetails.left(), getX() + width / 2 - lineDetails.rightInt() / 2, getY() + GuiHelper.DEFAULT_PADDING + i * GuiHelper.MINECRAFT_TEXT_LINE_HEIGHT, GuiHelper.WHITE_COLOR, false);
 		}
 	}
 

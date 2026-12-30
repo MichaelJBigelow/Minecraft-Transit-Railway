@@ -1,10 +1,8 @@
 package org.mtr.tool;
 
-//? if >= 26.1 {
-
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.mtr.mixin.GuiRenderStateAccessor;
 
@@ -24,8 +22,8 @@ import org.mtr.mixin.GuiRenderStateAccessor;
 // the caller says up front which it will be rather than this guessing from what arrives.
 public class GuiQuadRecorder implements VertexConsumer {
 
-	private final GuiGraphics context;
-	private final RenderPipeline pipeline;
+	private final GuiGraphicsExtractor context;
+	private final net.minecraft.client.gui.GuiPipeline pipeline;
 	private final TextureSetup textureSetup;
 	private final boolean textured;
 
@@ -34,7 +32,7 @@ public class GuiQuadRecorder implements VertexConsumer {
 	private final float[] uvs = new float[8];
 	private int vertexCount;
 
-	public GuiQuadRecorder(GuiGraphics context, RenderPipeline pipeline, TextureSetup textureSetup, boolean textured) {
+	public GuiQuadRecorder(GuiGraphicsExtractor context, net.minecraft.client.gui.GuiPipeline pipeline, TextureSetup textureSetup, boolean textured) {
 		this.context = context;
 		this.pipeline = pipeline;
 		this.textureSetup = textureSetup;
@@ -101,12 +99,10 @@ public class GuiQuadRecorder implements VertexConsumer {
 		return this;
 	}
 
-//? if >= 26.4 {
 	@Override
 	public VertexConsumer setUv3(float u, float v) {
 		return this;
 	}
-//? }
 
 	@Override
 	public VertexConsumer setNormal(float x, float y, float z) {
@@ -118,5 +114,3 @@ public class GuiQuadRecorder implements VertexConsumer {
 		return this;
 	}
 }
-
-*///? }

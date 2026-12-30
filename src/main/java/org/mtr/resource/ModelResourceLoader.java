@@ -2,7 +2,7 @@ package org.mtr.resource;
 
 import de.javagl.obj.ObjReader;
 import de.javagl.obj.ObjSplitting;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
@@ -36,9 +36,9 @@ public final class ModelResourceLoader {
 	 * @param modelResource  a resource for which {@link #isSupportedModelResource} is {@code true}
 	 * @param defaultTexture the texture for materials that ask for {@code default.png}
 	 */
-	public static ObjModelLoader loadModel(String modelResource, ResourceLocation defaultTexture, boolean flipTextureV, ResourceProvider resourceProvider) {
+	public static ObjModelLoader loadModel(String modelResource, Identifier defaultTexture, boolean flipTextureV, ResourceProvider resourceProvider) {
 		final ObjModelLoader objModelLoader = new ObjModelLoader(defaultTexture);
-		final Function<String, ResourceLocation> textureResolver = textureString -> StringUtils.isEmpty(textureString) ? ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png") : StringUtils.equals(textureString, "default.png") ? defaultTexture : CustomResourceTools.getResourceFromSamePath(modelResource, textureString, "png");
+		final Function<String, Identifier> textureResolver = textureString -> StringUtils.isEmpty(textureString) ? Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png") : StringUtils.equals(textureString, "default.png") ? defaultTexture : CustomResourceTools.getResourceFromSamePath(modelResource, textureString, "png");
 
 		if (isMqo(modelResource)) {
 			// The OBJ content is always read before the MTL content, on the same thread

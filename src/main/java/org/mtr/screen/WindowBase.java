@@ -7,9 +7,7 @@ import gg.essential.universal.UMinecraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
-//? if >= 26.4 {
-/*import org.mtr.render.GuiBufferSource;
-*///? }
+import org.mtr.render.GuiBufferSource;
 
 public abstract class WindowBase extends WindowScreen {
 
@@ -53,8 +51,7 @@ public abstract class WindowBase extends WindowScreen {
 		}
 	}
 
-//? if >= 26.4 {
-	/*@Override
+	@Override
 	public RenderState uExtractRenderState(int mouseX, int mouseY, float partialTicks) {
 		try {
 			return super.uExtractRenderState(mouseX, mouseY, partialTicks);
@@ -62,14 +59,13 @@ public abstract class WindowBase extends WindowScreen {
 			GuiBufferSource.end();
 		}
 	}
-*///? }
 
 	@Override
 	public void onTick() {
 		super.onTick();
 		if (closeScreen) {
 			if (previousScreen == null) {
-				Minecraft.getInstance().setScreen(previousScreenLegacy);
+				Minecraft.getInstance().gui.setScreen(previousScreenLegacy);
 			} else {
 				UMinecraft.setCurrentScreenObj(previousScreen);
 			}

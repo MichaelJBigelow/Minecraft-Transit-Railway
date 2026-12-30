@@ -1,15 +1,13 @@
 package org.mtr.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-//? if >= 26.1 {
-/*import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-*///? }
 import org.mtr.core.tool.Utilities;
 import org.mtr.tool.GuiHelper;
 
@@ -25,20 +23,18 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 	}
 
 	@Override
-//? if >= 26.1 {
-	/*public final void onClick(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+	public final void onClick(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
 		final double mouseX = mouseButtonEvent.x();
 		final double mouseY = mouseButtonEvent.y();
-*///? } else {
-	public final void onClick(double mouseX, double mouseY) {
-//? }
 		if (!clickedScrollbar(mouseX, mouseY)) {
 			onClickNew(mouseX, mouseY);
 		}
 	}
 
 	@Override
-	protected final void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+	protected final void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
 		final int h = height;
 		scrollAmount = Math.clamp(scrollAmount, 0, Math.max(0, contentHeight() - h));
 		GuiHelper.enableGuiScissor(context, getX(), getY(), getX() + width, getY() + h);
@@ -48,49 +44,35 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected final boolean isValidClickButton(int button) {
-		return active && visible && super.isValidClickButton(button);
+	protected final boolean isValidClickButton(MouseButtonInfo mouseButtonInfo) {
+		return active && visible && super.isValidClickButton(mouseButtonInfo);
 	}
 
-//? if >= 26.1 {
-	/*// The handlers take the event itself now. It is unpacked here so the body below reads the same
+	// The handlers take the event itself now. It is unpacked here so the body below reads the same
 	// on both versions.
 	@Override
 	public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
 		final double mouseX = mouseButtonEvent.x();
 		final double mouseY = mouseButtonEvent.y();
 		final int button = mouseButtonEvent.button();
-*///? } else {
-	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-//? }
-		if (isValidClickButton(button)) {
+		if (isValidClickButton(mouseButtonEvent.buttonInfo())) {
 			if (clickedScrollbar(mouseX, mouseY)) {
 				scrolling = true;
 				return true;
 			}
 			if (isMouseOver(mouseX, mouseY)) {
 				playDownSound(Minecraft.getInstance().getSoundManager());
-//? if >= 26.1 {
-				/*onClick(mouseButtonEvent, doubleClick);
-*///? } else {
-				onClick(mouseX, mouseY);
-//? }
+				onClick(mouseButtonEvent, doubleClick);
 				return true;
 			}
 		}
 		return false;
 	}
 
-//? if >= 26.1 {
-	/*@Override
+	@Override
 	public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double deltaX, double deltaY) {
 		final double mouseY = mouseButtonEvent.y();
 		final int button = mouseButtonEvent.button();
-*///? } else {
-	@Override
-	public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-//? }
 		if (scrolling && button == InputConstants.MOUSE_BUTTON_LEFT) {
 			final int h = height - scrollerHeight();
 			if (h > 0) {
@@ -98,11 +80,7 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 			}
 			return true;
 		}
-//? if >= 26.1 {
-		/*return super.mouseDragged(mouseButtonEvent, deltaX, deltaY);
-*///? } else {
-		return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-//? }
+		return super.mouseDragged(mouseButtonEvent, deltaX, deltaY);
 	}
 
 	@Override
@@ -119,19 +97,15 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 	}
 
 	protected void onClickNew(double mouseX, double mouseY) {
-//? if >= 26.1 {
-		/*// The widget's own click hook takes the event now and has an empty body, so there is nothing
+		// The widget's own click hook takes the event now and has an empty body, so there is nothing
 		// to pass up to from here, where only the coordinates are known.
-*///? } else {
-		super.onClick(mouseX, mouseY);
-//? }
 	}
 
 	protected final int getScrollbarWidth() {
 		return scrollbarVisible() ? SCROLLBAR_WIDTH : 0;
 	}
 
-	protected abstract void render(GuiGraphics context, int mouseX, int mouseY);
+	protected abstract void render(GuiGraphicsExtractor context, int mouseX, int mouseY);
 
 	protected abstract int contentHeight();
 
@@ -168,7 +142,7 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 		return scrollbarVisible() && Utilities.isBetween(mouseX, scrollBarX(), scrollBarX() + SCROLLBAR_WIDTH) && Utilities.isBetween(mouseY, getY(), getY() + height);
 	}
 
-	private void drawScrollbar(GuiGraphics context, int mouseX, int mouseY) {
+	private void drawScrollbar(GuiGraphicsExtractor context, int mouseX, int mouseY) {
 		if (scrollbarVisible()) {
 			final int x1 = scrollBarX();
 			final int y1 = scrollBarY();

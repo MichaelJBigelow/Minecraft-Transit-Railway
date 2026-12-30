@@ -37,9 +37,7 @@ import org.mtr.packet.PacketOpenBlockEntityScreen;
 import org.mtr.registry.BlockEntityTypes;
 import org.mtr.registry.Items;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.redstone.Orientation;
-//? }
 
 public class BlockDriverKeyDispenser extends BlockWaterloggable implements EntityBlock {
 
@@ -60,12 +58,7 @@ public class BlockDriverKeyDispenser extends BlockWaterloggable implements Entit
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, @Nullable Orientation wireOrientation, boolean notify) {
-//? } else {
-  /*public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-//
-*///? }
 		final boolean hasPower = isReceivingRedstonePower(world, pos) || isReceivingRedstonePower(world, pos.above());
 		final boolean isTriggered = state.getValue(TRIGGERED);
 		if (hasPower && !isTriggered) {
@@ -133,17 +126,10 @@ public class BlockDriverKeyDispenser extends BlockWaterloggable implements Entit
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
-//? if >= 26.1 {
-/*			dispenseBasicDriverKey = nbtCompound.getBooleanOr(KEY_DISPENSE_BASIC_DRIVER_KEY, false);
+			dispenseBasicDriverKey = nbtCompound.getBooleanOr(KEY_DISPENSE_BASIC_DRIVER_KEY, false);
 			dispenseAdvancedDriverKey = nbtCompound.getBooleanOr(KEY_DISPENSE_ADVANCED_DRIVER_KEY, false);
 			dispenseGuardKey = nbtCompound.getBooleanOr(KEY_DISPENSE_GUARD_KEY, false);
 			timeout = nbtCompound.getLongOr(KEY_TIMEOUT, 0);
-*///? } else {
-			dispenseBasicDriverKey = nbtCompound.getBoolean(KEY_DISPENSE_BASIC_DRIVER_KEY);
-			dispenseAdvancedDriverKey = nbtCompound.getBoolean(KEY_DISPENSE_ADVANCED_DRIVER_KEY);
-			dispenseGuardKey = nbtCompound.getBoolean(KEY_DISPENSE_GUARD_KEY);
-			timeout = nbtCompound.getLong(KEY_TIMEOUT);
-//? }
 		}
 
 		@Override

@@ -1,46 +1,19 @@
 > [!IMPORTANT]
-> ## Work in progress: Minecraft 26.1.2
+> ## Minecraft 26.4.1 on NeoForge
 >
-> This is a fork that ports Minecraft Transit Railway to Minecraft 26.1.2 on Fabric and NeoForge.
-> **It is unfinished.** Only the subset listed below has been confirmed to work, and only on
-> **26.1.2**: in singleplayer and on a dedicated server, on both NeoForge and Fabric.
-> Everything else in this README describes the upstream mod and has not been tested against
-> 26.1.2. Treat it as a testing build and back up any world you open with it.
+> This fork targets **Minecraft 26.4.1 with NeoForge 26.4.1.5-beta** and nothing else. It is a
+> testing build of a beta loader version: back up any world you open with it. Everything below this
+> note describes the upstream mod.
 >
-> **Confirmed working**
+> **Checked in game:** worlds from older versions, a dedicated server, multiplayer, and Iris shader
+> pack shadows with one small test pack.
 >
-> - Loading a world, and laying every type of rail
-> - Building tunnels, tunnel walls and bridges, including choosing their materials
-> - The Rail Dashboard, including the world map, across a variety of biomes
-> - Creating stations, depots and routes, and recalculating them
-> - Browsing and selecting vehicles and cars in a depot
-> - Trains generating and running a route, rendering correctly while they move
-> - Crafting: every recipe loads, so the mod's blocks and items can be crafted in survival
-> - Upgrading a 1.21.4 world: block entity data such as PIDS platform links survives the
->   upgrade and is written back correctly by 26.1.2
-> - Signalling: signals and decorative signal lights, with trains holding for an occupied section
->   until it clears
-> - PIDS: a variety of them configured and showing arrivals, though not yet every kind
-> - Cable cars, end to end on a NeoForge server and client: stations, depot and route
->   configuration, and the cars running
-> - Boats, end to end the same way, in multiplayer
-> - Escalators, in singleplayer and multiplayer
-> - Planes
-> - Iris shader packs, including switching a pack on or off while in the world
-> - Multiplayer: two players on a NeoForge server, both building the same elements and riding the
->   trains, with nothing out of place
-> - Running the mod on a dedicated server, NeoForge and Fabric alike
-> - The vehicle selector's warning marker for a car that no longer fits the siding
-> - The same singleplayer gameplay on Fabric: the world loads, rails and the dashboard work, and
->   trains run their routes
-> - Two weeks of multiplayer play on 26.1.2, with the mod behaving as expected throughout
+> **Known problems**
 >
-> **Known gaps**
+> - The preview in the lift customisation screen is empty
+> - Depot-bound driver keys lose their link when a 1.20.4 world is upgraded
 >
-> - Lifts, the remaining PIDS kinds, and anything else not listed above have not been confirmed
->   one by one
->
-> For the current state of the port in detail, see [Migrations](docs/MIGRATIONS.md).
+> The port builds on Gabor Wnuk's port to Minecraft 26.1.
 
 # Minecraft Transit Railway 4.0.0
 
@@ -120,7 +93,7 @@ You can create a free account to start translating.
 
 ### Building
 
-To build the mod, this project uses **Stonecutter** for managing multi-platform (Fabric + NeoForge) and multi-version builds.
+The project builds one mod file, for Minecraft 26.4.1 on NeoForge. It needs **Java 25** and a locally built UniversalCraft library; see [docs/BUILD.md](docs/BUILD.md).
 
 The build resolves `org.mtr:transport-simulation-core:+` from GitHub Packages. For local development, create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with at least the `read:packages` scope, then add your credentials to your Gradle user-home properties file:
 
@@ -137,21 +110,16 @@ From the repository root:
 
 ```powershell
 # Setup files (one-time)
-.\gradlew.bat setupFiles -PcrowdinApiKey="<key>" -PpatreonApiKey="<key>"
+.\gradlew.bat setupFiles
 
-# Set active version and build Fabric
-.\gradlew.bat "Set active project to 1.21.4-fabric"
-.\gradlew.bat 1.21.4-fabric:build
-
-# Set active version and build NeoForge
-.\gradlew.bat "Set active project to 1.21.4-neoforge"
-.\gradlew.bat 1.21.4-neoforge:build
+# Build
+.\gradlew.bat buildAndCollect
 ```
 
 The mod JAR files should be generated in the following directory:
 
 ```
-<root>/build/release/MTR-<fabric|neoforge>-<mod_version>+<minecraft_version>.jar
+<root>/build/release/MTR-neoforge-<mod_version>+<minecraft_version>.jar
 ```
 
 For full build instructions, see [docs/BUILD.md](docs/BUILD.md).

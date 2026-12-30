@@ -4,30 +4,25 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.mtr.render.SubmitBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-//? if neoforge {
-/*import net.minecraft.world.phys.AABB;
-*///? }
-//? if >= 26.1 {
-/*import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-*///? }
 
 /**
  * This implementation of a {@link BlockEntityRenderer} provides pre-transformed matrices and other helpful parameters.
  *
  * @param <T> the block entity type
  */
-//? if >= 26.1 {
-/*public abstract class BlockEntityRendererExtension<T extends BlockEntity> implements BlockEntityRenderer<T, BlockEntityRendererExtension.ExtendedRenderState<T>> {
+public abstract class BlockEntityRendererExtension<T extends BlockEntity> implements BlockEntityRenderer<T, BlockEntityRendererExtension.ExtendedRenderState<T>> {
 
 	@Override
 	public ExtendedRenderState<T> createRenderState() {
@@ -55,11 +50,7 @@ import org.jspecify.annotations.Nullable;
 		if (world instanceof ClientLevel clientWorld && clientPlayerEntity != null) {
 			matrixStack.pushPose();
 			matrixStack.translate(0.5, 0, 0.5);
-//? if >= 26.4 {
-			MultiBufferSource.use(submitNodeCollector, cameraRenderState, vertexConsumerProvider -> render(blockEntity, matrixStack, vertexConsumerProvider, clientWorld, clientPlayerEntity, renderState.tickDelta, renderState.lightCoords, OverlayTexture.NO_OVERLAY));
-//? } else {
-			render(blockEntity, matrixStack, Minecraft.getInstance().renderBuffers().bufferSource(), clientWorld, clientPlayerEntity, renderState.tickDelta, renderState.lightCoords, OverlayTexture.NO_OVERLAY);
-//? }
+			SubmitBufferSource.use(submitNodeCollector, cameraRenderState, vertexConsumerProvider -> render(blockEntity, matrixStack, vertexConsumerProvider, clientWorld, clientPlayerEntity, renderState.tickDelta, renderState.lightCoords, OverlayTexture.NO_OVERLAY));
 			matrixStack.popPose();
 		}
 	}
@@ -75,47 +66,26 @@ import org.jspecify.annotations.Nullable;
 		private T blockEntity;
 		private float tickDelta;
 	}
-*///? } else {
-public abstract class BlockEntityRendererExtension<T extends BlockEntity> implements BlockEntityRenderer<T> {
-
-	@Override
-	public final void render(T blockEntity, float tickDelta, PoseStack matrixStack, MultiBufferSource vertexConsumers, int light, int overlay) {
-		final Level world = blockEntity.getLevel();
-		final LocalPlayer clientPlayerEntity = Minecraft.getInstance().player;
-		if (world instanceof ClientLevel clientWorld && clientPlayerEntity != null) {
-			matrixStack.pushPose();
-			matrixStack.translate(0.5, 0, 0.5);
-			render(blockEntity, matrixStack, vertexConsumers, clientWorld, clientPlayerEntity, tickDelta, light, overlay);
-			matrixStack.popPose();
-		}
-	}
-//? }
 
 	/**
 	 * A better implementation of the render method with helpful parameters.
 	 *
 	 * @param blockEntity            the {@link BlockEntity}
 	 * @param matrixStack            a pre-transformed {@link PoseStack} centred at (0.5, 0, 0.5) of the block
-	 * @param vertexConsumerProvider the provided {@link MultiBufferSource}
+	 * @param vertexConsumerProvider the provided {@link SubmitBufferSource}
 	 * @param clientWorld            the {@link ClientLevel} guaranteed to be non-null
 	 * @param clientPlayerEntity     the {@link LocalPlayer} guaranteed to be non-null
 	 * @param tickDelta              the number of ticks elapsed
 	 * @param light                  the light level of the block
 	 * @param overlay                the texture overlay
 	 */
-	public abstract void render(T blockEntity, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, ClientLevel clientWorld, LocalPlayer clientPlayerEntity, float tickDelta, int light, int overlay);
+	public abstract void render(T blockEntity, PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, ClientLevel clientWorld, LocalPlayer clientPlayerEntity, float tickDelta, int light, int overlay);
 
-//? if neoforge {
-/*	// NeoForge leaves out anything whose bounding box is out of view, which is a single block unless
+	// NeoForge leaves out anything whose bounding box is out of view, which is a single block unless
 	// stated otherwise, even if the renderer has asked to be drawn while its block is off screen.
 	@Override
 	public AABB getRenderBoundingBox(T blockEntity) {
-//? if >= 26.1 {
 		final boolean shouldRenderOffScreen = shouldRenderOffScreen();
-//? } else {
-		final boolean shouldRenderOffScreen = shouldRenderOffScreen(blockEntity);
-//? }
 		return shouldRenderOffScreen ? AABB.INFINITE : BlockEntityRenderer.super.getRenderBoundingBox(blockEntity);
 	}
-*///? }
 }

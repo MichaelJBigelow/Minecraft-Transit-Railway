@@ -132,8 +132,8 @@ public final class NumberInputComponent extends UIContainer {
 	}
 
 	@Override
-	public void beforeDraw(UMatrixStack matrixStack) {
-		super.beforeDraw(matrixStack);
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		super.extractComponent(extractor);
 		final float newWidth = getWidth();
 
 		if (oldWidth != newWidth) {

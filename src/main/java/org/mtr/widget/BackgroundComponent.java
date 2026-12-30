@@ -59,7 +59,8 @@ public final class BackgroundComponent extends StitchedImageComponent {
 	}
 
 	@Override
-	public void draw(UMatrixStack matrixStack) {
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack matrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
 		matrixStack.push();
 
 		// Deselected tabs
@@ -75,7 +76,7 @@ public final class BackgroundComponent extends StitchedImageComponent {
 		}
 
 		matrixStack.pop();
-		super.draw(matrixStack);
+		super.extractComponent(extractor);
 		matrixStack.push();
 
 		// Selected tab

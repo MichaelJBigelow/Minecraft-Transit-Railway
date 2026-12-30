@@ -5,7 +5,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.mtr.core.data.Lift;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -145,7 +145,7 @@ public final class LiftModel {
 		add(carGroup, RenderStage.LIGHT, key.texture, builder -> forEachMiddle(key, (x, z) -> builder.add(LIGHT, x, builder.ceilingY, z, 0)), key);
 		add(carGroup, RenderStage.INTERIOR, key.texture, builder -> addCar(builder, INTERIOR, key), key);
 		add(carGroup, RenderStage.EXTERIOR, key.texture, builder -> addCar(builder, EXTERIOR, key), key);
-		car = carGroup.build(VertexFormat.Mode.QUADS);
+		car = carGroup.build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
 
 		final int doorZ = (key.depth - 1) * HALF_BLOCK;
 		// The front is turned around, so its left leaf is on the other side
@@ -160,7 +160,7 @@ public final class LiftModel {
 	/**
 	 * Get the model for a lift, building it if this is the first lift with its dimensions and texture.
 	 */
-	public static LiftModel get(Lift lift, ResourceLocation texture) {
+	public static LiftModel get(Lift lift, Identifier texture) {
 		return CACHE.computeIfAbsent(new Key(
 			(int) Math.round(lift.getHeight() * 2),
 			(int) Math.round(lift.getWidth()),
@@ -196,7 +196,7 @@ public final class LiftModel {
 		final NewOptimizedModelGroup doorGroup = new NewOptimizedModelGroup();
 		add(doorGroup, RenderStage.INTERIOR, key.texture, builder -> builder.add(isLeft ? INTERIOR.doorLeft : INTERIOR.doorRight, 0, 0, z, rotation), key);
 		add(doorGroup, RenderStage.EXTERIOR, key.texture, builder -> builder.add(isLeft ? EXTERIOR.doorLeft : EXTERIOR.doorRight, 0, 0, z, rotation), key);
-		doorLeaves.add(new DoorLeaf(doorGroup.build(VertexFormat.Mode.QUADS), isFront, direction));
+		doorLeaves.add(new DoorLeaf(doorGroup.build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS), isFront, direction));
 	}
 
 	private static void addCar(Builder builder, Pieces pieces, Key key) {
@@ -269,7 +269,7 @@ public final class LiftModel {
 		}
 	}
 
-	private static void add(NewOptimizedModelGroup newOptimizedModelGroup, RenderStage renderStage, ResourceLocation texture, Consumer<Builder> consumer, Key key) {
+	private static void add(NewOptimizedModelGroup newOptimizedModelGroup, RenderStage renderStage, Identifier texture, Consumer<Builder> consumer, Key key) {
 		final Builder builder = new Builder(Math.max(0, key.height - BASE_HEIGHT));
 		consumer.accept(builder);
 		newOptimizedModelGroup.add(renderStage, texture, storedVertexDataList -> StoredVertexData.write(builder.root.bake(TEXTURE_SIZE, TEXTURE_SIZE), storedVertexDataList), new ObjectArrayList<>());
@@ -278,7 +278,7 @@ public final class LiftModel {
 	/**
 	 * @param height the height in half blocks
 	 */
-	private record Key(int height, int width, int depth, boolean isDoubleSided, ResourceLocation texture) {
+	private record Key(int height, int width, int depth, boolean isDoubleSided, Identifier texture) {
 	}
 
 	/**

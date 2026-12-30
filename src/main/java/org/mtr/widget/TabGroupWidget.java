@@ -2,8 +2,8 @@ package org.mtr.widget;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.mtr.tool.Drawing;
 import org.mtr.tool.GuiAnimation;
 import org.mtr.tool.GuiHelper;
@@ -35,12 +35,14 @@ public final class TabGroupWidget extends ClickableWidgetBase {
 	}
 
 	@Override
-	protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
 		buttonGroup.active = active;
-		buttonGroup.visible = visible;
+		buttonGroup.setVisible(visible);
 		setSize(buttonGroup.getWidth(), buttonGroup.getHeight());
 		buttonGroup.setPosition(getX(), getY());
-		buttonGroup.renderWidget(context, mouseX, mouseY, delta);
+		buttonGroup.extractWidgetRenderState(context);
 
 		final PoseStack matrixStack = GuiHelper.guiPoseStack(context);
 		final Drawing drawing = GuiHelper.guiDrawing(context, matrixStack);

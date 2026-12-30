@@ -67,7 +67,7 @@ public final class Grouped24HourSlidersComponent extends UIContainer {
 		}
 
 		column2.onMouseEnterRunnable(() -> {
-			if (Screen.hasShiftDown()) {
+			if (Minecraft.getInstance().hasShiftDown()) {
 				for (final NumberInputComponent numberInput : numberInputs) {
 					numberInput.overrideHighlighted(true);
 				}
@@ -95,8 +95,9 @@ public final class Grouped24HourSlidersComponent extends UIContainer {
 	}
 
 	@Override
-	public void draw(UMatrixStack matrixStack) {
-		super.draw(matrixStack);
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack matrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
+		super.extractComponent(extractor);
 
 		for (int i = 0; i < Utilities.HOURS_PER_DAY; i++) {
 			labels[i].setText(formatText.apply((int) numberInputs[i].getValue()));
@@ -105,7 +106,7 @@ public final class Grouped24HourSlidersComponent extends UIContainer {
 		final Pair<Float, Float> mousePosition = getMousePosition();
 		final float mouseX = mousePosition.getFirst();
 		final float mouseY = mousePosition.getSecond();
-		final boolean shiftPressed = Screen.hasShiftDown();
+		final boolean shiftPressed = Minecraft.getInstance().hasShiftDown();
 
 		if (shiftPressed != previousShiftPressed) {
 			for (final NumberInputComponent numberInput : numberInputs) {
@@ -125,7 +126,7 @@ public final class Grouped24HourSlidersComponent extends UIContainer {
 	}
 
 	private void setValueFromPosition(float position) {
-		if (Screen.hasShiftDown()) {
+		if (Minecraft.getInstance().hasShiftDown()) {
 			final float value = (position - NumberInputComponent.SLIDER_HANDLE_WIDTH / 2F) / (column2.getWidth() - NumberInputComponent.SLIDER_HANDLE_WIDTH) * max;
 			for (int j = 0; j < Utilities.HOURS_PER_DAY; j++) {
 				if (numberInputs[j].getValue() != value) {

@@ -1,7 +1,7 @@
 package org.mtr.widget;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.mtr.tool.GuiHelper;
 
 import java.util.function.Consumer;
@@ -44,14 +44,16 @@ public final class ButtonGroupWidget extends ClickableWidgetBase {
 	}
 
 	@Override
-	protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
 		setSize(totalWidgetWidth, GuiHelper.DEFAULT_LINE_SIZE);
 		int x = getX();
 		for (BetterButtonWidget button : buttons) {
 			button.active = active;
-			button.visible = visible;
+			button.setVisible(visible);
 			button.setPosition(x, getY());
-			button.renderWidget(context, mouseX, mouseY, delta);
+			button.extractWidgetRenderState(context);
 			x += button.getWidth();
 		}
 	}

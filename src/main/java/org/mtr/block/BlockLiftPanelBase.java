@@ -34,11 +34,7 @@ import org.mtr.registry.Items;
 
 import java.util.List;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
 
 public abstract class BlockLiftPanelBase extends Block implements IBlock, TripleHorizontalBlock, EntityBlock {
 
@@ -52,19 +48,9 @@ public abstract class BlockLiftPanelBase extends Block implements IBlock, Triple
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		if (isOdd) {
-//? if >= 1.21.4 {
 			return TripleHorizontalBlock.updateShape(state, direction, neighborState.is(this), super.updateShape(state, world, tickView, pos, direction, neighborPos, neighborState, random));
-//? } else {
-			/*return TripleHorizontalBlock.updateShape(state, direction, neighborState.is(this), super.updateShape(state, direction, neighborState, world, pos, neighborPos));
-//
-*///? }
 		} else {
 			if (IBlock.getSideDirection(state) == direction && !neighborState.is(this)) {
 				return Blocks.AIR.defaultBlockState();
@@ -101,7 +87,7 @@ public abstract class BlockLiftPanelBase extends Block implements IBlock, Triple
 				world.setBlock(pos.relative(direction.getClockWise()), defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, direction).setValue(SIDE, EnumSide.RIGHT), 3);
 			}
 
-			world.blockUpdated(pos, Blocks.AIR);
+			world.updateNeighborsAt(pos, Blocks.AIR, null);
 			state.updateNeighbourShapes(world, pos, 3);
 		}
 	}
@@ -127,13 +113,6 @@ public abstract class BlockLiftPanelBase extends Block implements IBlock, Triple
 		}
 	}
 
-//? if <26.1 {
-	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag options) {
-		tooltip.add((isOdd ? TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_ODD : TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_EVEN).getMutableText().withStyle(ChatFormatting.GRAY));
-	}
-//? }
-
 	public abstract static class BlockEntityBase extends BlockEntityExtension {
 
 		@Getter
@@ -147,11 +126,7 @@ public abstract class BlockLiftPanelBase extends Block implements IBlock, Triple
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
-//? if >= 26.1 {
-/*			final long data = nbtCompound.getLongOr(KEY_TRACK_FLOOR_POS, 0);
-*///? } else {
-			final long data = nbtCompound.getLong(KEY_TRACK_FLOOR_POS);
-//? }
+			final long data = nbtCompound.getLongOr(KEY_TRACK_FLOOR_POS, 0);
 			trackPosition = data == 0 ? null : BlockPos.of(data);
 		}
 

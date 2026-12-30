@@ -1,10 +1,9 @@
 package org.mtr.render;
 
-//? if >= 26.4 {
-/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -18,8 +17,7 @@ import java.util.function.Consumer;
 
 // Stands in for the buffer source the game used to have. From 26.4 nothing is written into a shared
 // buffer while the world is drawn: geometry is submitted beforehand, and the game builds, sorts and
-// draws every submission itself, including through its order independent transparency. A replacement
-// in the Stonecutter script points the renderers here, so they read the same on every version.
+// draws every submission itself, including through its order independent transparency.
 //
 // One exists only while the game is accepting submissions, which is also the only time anything may
 // be drawn into the world. While a menu is being drawn, GuiBufferSource takes its place. Render thread
@@ -196,4 +194,3 @@ public class SubmitBufferSource {
 		}
 	}
 }
-*///? }

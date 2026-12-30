@@ -14,9 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-//? if >= 26.1 {
-/*import net.minecraft.world.item.component.TooltipDisplay;
-*///? }
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.MTRClient;
@@ -68,11 +66,7 @@ public abstract class ItemNodeModifierSelectableBlockBase extends ItemNodeModifi
 					} else {
 						neighborState = state;
 					}
-//? if >= 26.1 {
-/*					playerEntity.sendOverlayMessage(TranslationProvider.TOOLTIP_MTR_SELECTED_MATERIAL.getText(Component.translatable(neighborState.getBlock().getDescriptionId()).getString()));
-*///? } else {
-					playerEntity.displayClientMessage(TranslationProvider.TOOLTIP_MTR_SELECTED_MATERIAL.getText(Component.translatable(neighborState.getBlock().getDescriptionId()).getString()), true);
-//? }
+					playerEntity.sendOverlayMessage(TranslationProvider.TOOLTIP_MTR_SELECTED_MATERIAL.getText(Component.translatable(neighborState.getBlock().getDescriptionId()).getString()));
 					context.getItemInHand().set(DataComponentTypes.BLOCK_ID.get(), Block.getId(neighborState));
 					return InteractionResult.SUCCESS;
 				}
@@ -96,12 +90,7 @@ public abstract class ItemNodeModifierSelectableBlockBase extends ItemNodeModifi
 	}
 
 	@Override
-//? if >= 26.1 {
-/*	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
-*///? } else {
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipList, TooltipFlag type) {
-		final Consumer<Component> tooltip = tooltipList::add;
-//? }
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
 		if (height > 0) {
 			tooltip.accept(TranslationProvider.TOOLTIP_MTR_RAIL_ACTION_HEIGHT.getMutableText(height).withStyle(ChatFormatting.GRAY));
 		}
@@ -116,11 +105,7 @@ public abstract class ItemNodeModifierSelectableBlockBase extends ItemNodeModifi
 			tooltip.accept(TranslationProvider.TOOLTIP_MTR_SELECTED_MATERIAL.getMutableText(Component.translatable(state.getBlock().getDescriptionId()).getString()).withStyle(ChatFormatting.GREEN));
 		}
 
-//? if >= 26.1 {
-/*		super.appendHoverText(stack, context, tooltipDisplay, tooltip, type);
-*///? } else {
-		super.appendHoverText(stack, context, tooltipList, type);
-//? }
+		super.appendHoverText(stack, context, tooltipDisplay, tooltip, type);
 	}
 
 	@Override
@@ -155,7 +140,7 @@ public abstract class ItemNodeModifierSelectableBlockBase extends ItemNodeModifi
 		final int capturedHeight = item.height;
 		for (final ObjectObjectImmutablePair<BlockPos, BlockPos> pair : railPairs) {
 			getRail(
-				serverPlayerEntity.serverLevel(),
+				serverPlayerEntity.level(),
 				pair.left(),
 				pair.right(),
 				serverPlayerEntity,

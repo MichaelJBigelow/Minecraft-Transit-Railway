@@ -5,7 +5,7 @@
 
 These rules apply to **both** the Java code in `common/src/main/java/org/mtr/...` and the
 Angular frontend in `website/` unless otherwise noted. Anything not listed here defers to the
-project's compiler/linter settings (Java 21 `javac` warnings, Angular CLI/TypeScript checks).
+project's compiler/linter settings (Java 25 `javac` warnings, Angular CLI/TypeScript checks).
 
 For an overview of the system the rules apply to, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -17,11 +17,8 @@ in new build logic. When editing build scripts, prefer:
 - Explicit types for task configurations (`tasks.withType<JavaCompile>()`)
 - Named arguments for filter/map operations (see existing `generateVersion` task)
 
-Multi-platform and multi-version builds are managed by **Stonecutter** (`stonecutter.gradle.kts`,
-`settings.gradle.kts`). Platform-specific code blocks use Stonecutter directives
-(`//? if fabric {` / `//? if neoforge {`). All variants compile against **official Mojang
-mappings** — do not use Fabric Yarn names in shared code. See [ARCHITECTURE.md](ARCHITECTURE.md)
-for the full version/loader matrix and [BUILD.md](BUILD.md) for build commands.
+The code targets one Minecraft version on one loader; see [ARCHITECTURE.md](ARCHITECTURE.md). Do not
+add version or loader conditions. See [BUILD.md](BUILD.md) for build commands.
 
 ## 1. Naming
 

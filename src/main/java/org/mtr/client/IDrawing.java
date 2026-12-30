@@ -8,22 +8,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import org.mtr.render.SubmitBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
-//? if >= 26.1 {
-/*import net.minecraft.sounds.SoundSource;
-*///? }
-//? if >= 26.1 {
-/*import net.minecraft.network.chat.FontDescription;
-*///? }
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.network.chat.FontDescription;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
@@ -38,20 +34,20 @@ import java.awt.*;
 
 public interface IDrawing {
 
-	static void drawStringWithFont(PoseStack matrixStack, MultiBufferSource vertexConsumers, String text, float x, float y, int light) {
+	static void drawStringWithFont(PoseStack matrixStack, SubmitBufferSource vertexConsumers, String text, float x, float y, int light) {
 		drawStringWithFont(matrixStack, vertexConsumers, text, IGui.HorizontalAlignment.CENTER, IGui.VerticalAlignment.CENTER, x, y, -1, -1, 1, IGui.ARGB_WHITE, true, light, null);
 	}
 
-	static void drawStringWithFont(PoseStack matrixStack, MultiBufferSource vertexConsumers, String text, IGui.HorizontalAlignment horizontalAlignment, IGui.VerticalAlignment verticalAlignment, float x, float y, float maxWidth, float maxHeight, float scale, int textColor, boolean shadow, int light, @Nullable DrawingCallback drawingCallback) {
+	static void drawStringWithFont(PoseStack matrixStack, SubmitBufferSource vertexConsumers, String text, IGui.HorizontalAlignment horizontalAlignment, IGui.VerticalAlignment verticalAlignment, float x, float y, float maxWidth, float maxHeight, float scale, int textColor, boolean shadow, int light, @Nullable DrawingCallback drawingCallback) {
 		drawStringWithFont(matrixStack, vertexConsumers, text, horizontalAlignment, verticalAlignment, horizontalAlignment, x, y, maxWidth, maxHeight, scale, textColor, shadow, light, drawingCallback);
 	}
 
-	static void drawStringWithFont(PoseStack matrixStack, MultiBufferSource vertexConsumers, String text, IGui.HorizontalAlignment horizontalAlignment, IGui.VerticalAlignment verticalAlignment, IGui.HorizontalAlignment xAlignment, float x, float y, float maxWidth, float maxHeight, float scale, int textColor, boolean shadow, int light, @Nullable DrawingCallback drawingCallback) {
+	static void drawStringWithFont(PoseStack matrixStack, SubmitBufferSource vertexConsumers, String text, IGui.HorizontalAlignment horizontalAlignment, IGui.VerticalAlignment verticalAlignment, IGui.HorizontalAlignment xAlignment, float x, float y, float maxWidth, float maxHeight, float scale, int textColor, boolean shadow, int light, @Nullable DrawingCallback drawingCallback) {
 		drawStringWithFont(matrixStack, vertexConsumers, text, horizontalAlignment, verticalAlignment, xAlignment, x, y, maxWidth, maxHeight, scale, textColor, textColor, 2, shadow, light, drawingCallback);
 	}
 
-	static void drawStringWithFont(PoseStack matrixStack, MultiBufferSource vertexConsumers, String text, IGui.HorizontalAlignment horizontalAlignment, IGui.VerticalAlignment verticalAlignment, IGui.HorizontalAlignment xAlignment, float x, float y, float maxWidth, float maxHeight, float scale, int textColorCjk, int textColor, float fontSizeRatio, boolean shadow, int light, @Nullable DrawingCallback drawingCallback) {
-		final Style style = Config.getClient().getUseMTRFont() ? Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "mtr")) : Style.EMPTY;
+	static void drawStringWithFont(PoseStack matrixStack, SubmitBufferSource vertexConsumers, String text, IGui.HorizontalAlignment horizontalAlignment, IGui.VerticalAlignment verticalAlignment, IGui.HorizontalAlignment xAlignment, float x, float y, float maxWidth, float maxHeight, float scale, int textColorCjk, int textColor, float fontSizeRatio, boolean shadow, int light, @Nullable DrawingCallback drawingCallback) {
+		final Style style = Config.getClient().getUseMTRFont() ? Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "mtr"))) : Style.EMPTY;
 
 		while (text.contains("||")) {
 			text = text.replace("||", "|");
@@ -104,7 +100,7 @@ public interface IDrawing {
 			final Font textRenderer = Minecraft.getInstance().font;
 			final float xOffset = horizontalAlignment.getOffset(xAlignment.getOffset(x * scaleX, totalWidth), textRenderer.width(orderedTexts.get(i)) * extraScale - totalWidth);
 
-			final float shade = light == IGui.DEFAULT_LIGHT ? 1 : Math.min(LightTexture.block(light) / 16F * 0.1F + 0.7F, 1);
+			final float shade = light == IGui.DEFAULT_LIGHT ? 1 : Math.min(LightCoordsUtil.block(light) / 16F * 0.1F + 0.7F, 1);
 			final int a = ((isCJK ? textColorCjk : textColor) >> 24) & 0xFF;
 			final int r = (int) ((((isCJK ? textColorCjk : textColor) >> 16) & 0xFF) * shade);
 			final int g = (int) ((((isCJK ? textColorCjk : textColor) >> 8) & 0xFF) * shade);
@@ -167,18 +163,13 @@ public interface IDrawing {
 			final PoseStack.Pose entry = matrixStack.last();
 			final Matrix4f matrix4f = entry.pose();
 
-//? if >= 26.1 {
-			/*// The line layer's vertex carries its width from 26.1, and a vertex missing an element is
+			// The line layer's vertex carries its width from 26.1, and a vertex missing an element is
 			// refused outright rather than defaulted, so the game went down the moment a line was drawn:
 			// holding a brush, a lift tool or a rail item was enough. Nothing here ever set a width, so
 			// the lines were drawn at whatever the render system held, which is one pixel by default,
 			// and that is what is written.
 			vertexConsumer.addVertex(matrix4f, x1, y1, z1).setColor(color).setNormal(entry, 0, 1, 0).setLineWidth(1);
 			vertexConsumer.addVertex(matrix4f, x2, y2, z2).setColor(color).setNormal(entry, 0, 1, 0).setLineWidth(1);
-*///? } else {
-			vertexConsumer.addVertex(matrix4f, x1, y1, z1).setColor(color).setNormal(entry, 0, 1, 0);
-			vertexConsumer.addVertex(matrix4f, x2, y2, z2).setColor(color).setNormal(entry, 0, 1, 0);
-//? }
 		}
 	}
 
@@ -220,22 +211,14 @@ public interface IDrawing {
 
 	static void narrateOrAnnounce(String narrateMessage, ObjectArrayList<MutableComponent> chatMessages) {
 		if (Config.getClient().getTextToSpeechAnnouncements() && !narrateMessage.isEmpty()) {
-//? if >= 26.1 {
-			/*Narrator.getNarrator().say(narrateMessage, true, Minecraft.getInstance().options.getFinalSoundSourceVolume(SoundSource.VOICE));
-*///? } else {
-			Narrator.getNarrator().say(narrateMessage, true);
-//? }
+			Narrator.getNarrator().say(narrateMessage, true, Minecraft.getInstance().options.getFinalSoundSourceVolume(SoundSource.VOICE));
 		}
 		if (Config.getClient().getChatAnnouncements() && !chatMessages.isEmpty()) {
 			final LocalPlayer player = Minecraft.getInstance().player;
 			if (player != null) {
 				chatMessages.forEach(chatMessage -> {
 					if (!chatMessage.getString().isEmpty()) {
-//? if >= 26.1 {
-/*						player.sendSystemMessage(chatMessage);
-*///? } else {
-						player.displayClientMessage(chatMessage, false);
-//? }
+						player.sendSystemMessage(chatMessage);
 					}
 				});
 			}
@@ -243,25 +226,11 @@ public interface IDrawing {
 	}
 
 	static MutableComponent withMTRFont(MutableComponent text) {
-		return Config.getClient().getUseMTRFont() ? text.setStyle(Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "mtr"))) : text;
+		return Config.getClient().getUseMTRFont() ? text.setStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "mtr")))) : text;
 	}
 
-//? if >= 26.1 {
-	/*// Unused from 26.1: there is no global shader colour to push and restore any more, so callers
+	// Unused from 26.1: there is no global shader colour to push and restore any more, so callers
 	// pass their colour with each draw instead.
-*///? }
-//? if < 26.1 {
-	static void changeShaderColor(Color color, Runnable callback) {
-		final float[] oldColor = RenderSystem.getShaderColor();
-		final float r = oldColor[0];
-		final float g = oldColor[1];
-		final float b = oldColor[2];
-		final float a = oldColor[3];
-		RenderSystem.setShaderColor((float) color.getRed() / 0xFF, (float) color.getGreen() / 0xFF, (float) color.getBlue() / 0xFF, (float) color.getAlpha() / 0xFF);
-		callback.run();
-		RenderSystem.setShaderColor(r, g, b, a);
-	}
-//? }
 
 	@FunctionalInterface
 	interface DrawingCallback {

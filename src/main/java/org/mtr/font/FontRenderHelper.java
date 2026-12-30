@@ -3,19 +3,17 @@ package org.mtr.font;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.mtr.render.SubmitBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-//? if >= 26.1 {
-/*import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 import org.mtr.mixin.GuiRenderStateAccessor;
-*///? }
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.data.IGui;
@@ -26,7 +24,7 @@ import java.awt.*;
 
 public final class FontRenderHelper {
 
-	public static final ResourceLocation MTR_FONT = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "mtr");
+	public static final Identifier MTR_FONT = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "mtr");
 	private static final float LINE_SPACING = 0.25F;
 
 	public static FloatFloatImmutablePair render(@Nullable PoseStack matrixStack, String text, FontRenderOptions fontRenderOptions) {
@@ -41,15 +39,15 @@ public final class FontRenderHelper {
 	 * handed to it to draw later; the world callers, which pass their own buffer source or draw
 	 * while the world is being drawn, are unaffected.</p>
 	 */
-	public static FloatFloatImmutablePair render(@Nullable GuiGraphics context, @Nullable PoseStack matrixStack, String text, FontRenderOptions fontRenderOptions) {
+	public static FloatFloatImmutablePair render(@Nullable GuiGraphicsExtractor context, @Nullable PoseStack matrixStack, String text, FontRenderOptions fontRenderOptions) {
 		return render(context, matrixStack, null, text, fontRenderOptions);
 	}
 
-	public static FloatFloatImmutablePair render(@Nullable PoseStack matrixStack, @Nullable MultiBufferSource vertexConsumerProvider, String text, FontRenderOptions fontRenderOptions) {
+	public static FloatFloatImmutablePair render(@Nullable PoseStack matrixStack, @Nullable SubmitBufferSource vertexConsumerProvider, String text, FontRenderOptions fontRenderOptions) {
 		return render(null, matrixStack, vertexConsumerProvider, text, fontRenderOptions);
 	}
 
-	private static FloatFloatImmutablePair render(@Nullable GuiGraphics context, @Nullable PoseStack matrixStack, @Nullable MultiBufferSource vertexConsumerProvider, String text, FontRenderOptions fontRenderOptions) {
+	private static FloatFloatImmutablePair render(@Nullable GuiGraphicsExtractor context, @Nullable PoseStack matrixStack, @Nullable SubmitBufferSource vertexConsumerProvider, String text, FontRenderOptions fontRenderOptions) {
 		// Split lines
 		final String[] lines;
 		switch (fontRenderOptions.getLineBreak()) {
@@ -117,22 +115,17 @@ public final class FontRenderHelper {
 	 *
 	 * @param vertexConsumerProvider where to draw to, or {@code null} for the game's own
 	 */
-	public static void drawInWorld(PoseStack matrixStack, @Nullable MultiBufferSource vertexConsumerProvider, FormattedCharSequence orderedText, float x, float y, int color, boolean drawShadow, int light) {
-		final MultiBufferSource newVertexConsumerProvider = vertexConsumerProvider == null ? Minecraft.getInstance().renderBuffers().bufferSource() : vertexConsumerProvider;
-//? if >= 26.4 {
-		/*newVertexConsumerProvider.submitText(matrixStack, orderedText, x, y, color, drawShadow, light);
-*///? } else {
-		Minecraft.getInstance().font.drawInBatch(orderedText, x, y, color, drawShadow, matrixStack.last().pose(), newVertexConsumerProvider, Font.DisplayMode.NORMAL, 0, light);
-//? }
+	public static void drawInWorld(PoseStack matrixStack, @Nullable SubmitBufferSource vertexConsumerProvider, FormattedCharSequence orderedText, float x, float y, int color, boolean drawShadow, int light) {
+		final SubmitBufferSource newVertexConsumerProvider = vertexConsumerProvider == null ? org.mtr.render.SubmitBufferSource.getCurrent() : vertexConsumerProvider;
+		newVertexConsumerProvider.submitText(matrixStack, orderedText, x, y, color, drawShadow, light);
 	}
 
-	private static float[] renderRaw(@Nullable GuiGraphics context, @Nullable PoseStack matrixStack, @Nullable MultiBufferSource vertexConsumerProvider, FormattedCharSequence orderedText, float x, float y, float z, float xScale, float yScale, boolean isDefaultFont, boolean drawShadow, @Nullable Color color, int light) {
+	private static float[] renderRaw(@Nullable GuiGraphicsExtractor context, @Nullable PoseStack matrixStack, @Nullable SubmitBufferSource vertexConsumerProvider, FormattedCharSequence orderedText, float x, float y, float z, float xScale, float yScale, boolean isDefaultFont, boolean drawShadow, @Nullable Color color, int light) {
 		if (matrixStack != null && color != null) {
 			matrixStack.pushPose();
 			matrixStack.translate(x, y, z);
 			matrixStack.scale(xScale / GuiHelper.MINECRAFT_FONT_SIZE, yScale / GuiHelper.MINECRAFT_FONT_SIZE, 1);
-//? if >= 26.1 {
-			/*if (context == null) {
+			if (context == null) {
 				drawInWorld(matrixStack, vertexConsumerProvider, orderedText, isDefaultFont ? 0.5F : 0, 1, color.getRGB(), drawShadow, light);
 			} else {
 				// The offsets the batch drawing would have applied are folded into the matrix, because a
@@ -152,20 +145,17 @@ public final class FontRenderHelper {
 					GuiHelper.getGuiScissor()
 				));
 			}
-*///? } else {
-			drawInWorld(matrixStack, vertexConsumerProvider, orderedText, isDefaultFont ? 0.5F : 0, 1, color.getRGB(), drawShadow, light);
-//? }
 			matrixStack.popPose();
 		}
 
 		return new float[]{Minecraft.getInstance().font.width(orderedText) * xScale / GuiHelper.MINECRAFT_FONT_SIZE, yScale * (1 + LINE_SPACING)};
 	}
 
-	private static FormattedCharSequence getOrderedText(String text, @Nullable ResourceLocation font) {
-		return (font == null ? Component.literal(text) : Component.literal(text).setStyle(Style.EMPTY.withFont(font))).getVisualOrderText();
+	private static FormattedCharSequence getOrderedText(String text, @Nullable Identifier font) {
+		return (font == null ? Component.literal(text) : Component.literal(text).setStyle(Style.EMPTY.withFont(new FontDescription.Resource(font)))).getVisualOrderText();
 	}
 
-	private static FormattedCharSequence[] getOrderedTextArray(String[] lines, @Nullable ResourceLocation font) {
+	private static FormattedCharSequence[] getOrderedTextArray(String[] lines, @Nullable Identifier font) {
 		final FormattedCharSequence[] orderedText = new FormattedCharSequence[lines.length];
 		for (int i = 0; i < lines.length; i++) {
 			orderedText[i] = getOrderedText(lines[i], font);

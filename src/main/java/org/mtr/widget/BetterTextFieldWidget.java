@@ -4,18 +4,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-//? if >= 26.1 {
-/*import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-*///? }
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-//? if >= 26.1 {
-/*import net.minecraft.client.input.MouseButtonEvent;
-*///? }
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jspecify.annotations.Nullable;
 import org.mtr.mixin.TextFieldSelectionEndAccessor;
 import org.mtr.screen.TextCase;
@@ -66,7 +62,9 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 	}
 
 	@Override
-	public void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
 		setDimensions();
 		final Minecraft minecraftClient = Minecraft.getInstance();
 		final Font textRenderer = minecraftClient.font;
@@ -131,29 +129,21 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 		if (scale != 1) {
 			matrixStack.scale(scale, scale, 1);
 		}
-		context.drawString(textRenderer, label, 0, 0, GuiHelper.LIGHT_GRAY_COLOR, false);
+		context.text(textRenderer, label, 0, 0, GuiHelper.LIGHT_GRAY_COLOR, false);
 		matrixStack.popPose();
 
 		// Draw text
 		if (!text.isEmpty()) {
-			context.drawString(textRenderer, text, getX() + GuiHelper.DEFAULT_PADDING, getY() + MAIN_TEXT_START, GuiHelper.WHITE_COLOR, false);
+			context.text(textRenderer, text, getX() + GuiHelper.DEFAULT_PADDING, getY() + MAIN_TEXT_START, GuiHelper.WHITE_COLOR, false);
 		}
 	}
 
 	@Override
-//? if >= 26.1 {
-	/*public boolean keyPressed(KeyEvent keyEvent) {
-*///? } else {
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-//? }
+	public boolean keyPressed(KeyEvent keyEvent) {
 		if (visible) {
 			final String oldText = getText();
 			refreshTextFieldWidget();
-//? if >= 26.1 {
-			/*final boolean result = textFieldWidget.keyPressed(keyEvent);
-*///? } else {
-			final boolean result = textFieldWidget.keyPressed(keyCode, scanCode, modifiers);
-//? }
+			final boolean result = textFieldWidget.keyPressed(keyEvent);
 			setText(oldText, getText(), true);
 			return result;
 		} else {
@@ -162,19 +152,11 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 	}
 
 	@Override
-//? if >= 26.1 {
-	/*public boolean charTyped(CharacterEvent characterEvent) {
-*///? } else {
-	public boolean charTyped(char chr, int modifiers) {
-//? }
+	public boolean charTyped(CharacterEvent characterEvent) {
 		if (visible) {
 			final String oldText = getText();
 			refreshTextFieldWidget();
-//? if >= 26.1 {
-			/*final boolean result = textFieldWidget.charTyped(characterEvent);
-*///? } else {
-			final boolean result = textFieldWidget.charTyped(chr, modifiers);
-//? }
+			final boolean result = textFieldWidget.charTyped(characterEvent);
 			setText(oldText, getText(), true);
 			return result;
 		} else {
@@ -183,29 +165,18 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 	}
 
 	@Override
-//? if >= 26.1 {
-	/*public void onClick(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+	public void onClick(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
 		refreshTextFieldWidget();
 		textFieldWidget.onClick(mouseButtonEvent, doubleClick);
-*///? } else {
-	public void onClick(double mouseX, double mouseY) {
-		refreshTextFieldWidget();
-		textFieldWidget.onClick(mouseX, mouseY);
-//? }
 	}
 
-//? if >= 26.1 {
-	/*// The handlers take the event itself now. It is unpacked here so the body below reads the same
+	// The handlers take the event itself now. It is unpacked here so the body below reads the same
 	// on both versions.
 	@Override
 	public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
 		final double mouseX = mouseButtonEvent.x();
 		final double mouseY = mouseButtonEvent.y();
 		final int button = mouseButtonEvent.button();
-*///? } else {
-	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-//? }
 		if (visible) {
 			if (isMouseOver(mouseX, mouseY)) {
 				setFocused(true);
@@ -213,11 +184,7 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 					setText(getText(), "", true);
 					return true;
 				} else {
-//? if >= 26.1 {
-					/*return super.mouseClicked(mouseButtonEvent, doubleClick);
-*///? } else {
-					return super.mouseClicked(mouseX, mouseY, button);
-//? }
+					return super.mouseClicked(mouseButtonEvent, doubleClick);
 				}
 			} else {
 				setFocused(false);

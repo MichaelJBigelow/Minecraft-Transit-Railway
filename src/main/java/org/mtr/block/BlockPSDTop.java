@@ -30,11 +30,7 @@ import org.mtr.item.ItemBrush;
 import org.mtr.registry.BlockEntityTypes;
 import org.mtr.registry.Items;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
 
 public class BlockPSDTop extends Block implements IBlock, EntityBlock {
 
@@ -83,12 +79,7 @@ public class BlockPSDTop extends Block implements IBlock, EntityBlock {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData) {
-//? } else {
-	/*public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-//
-*///? }
 		return new ItemStack(asItem());
 	}
 
@@ -103,12 +94,7 @@ public class BlockPSDTop extends Block implements IBlock, EntityBlock {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		if (direction == Direction.DOWN && IBlock.getStatePropertySafe(state, PERSISTENT) == EnumPersistent.NONE && !(neighborState.getBlock() instanceof BlockPSDAPGBase)) {
 			return Blocks.AIR.defaultBlockState();
 		} else {

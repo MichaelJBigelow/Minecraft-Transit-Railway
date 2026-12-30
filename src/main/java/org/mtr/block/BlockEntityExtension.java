@@ -10,11 +10,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-//? if >= 26.1 {
-/*import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-*///? }
 
 public abstract class BlockEntityExtension extends BlockEntity {
 
@@ -28,7 +26,7 @@ public abstract class BlockEntityExtension extends BlockEntity {
 	}
 
 	@Override
-	public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public final CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
 		return saveWithoutMetadata(registries);
 	}
 
@@ -44,8 +42,7 @@ public abstract class BlockEntityExtension extends BlockEntity {
 		}
 	}
 
-//? if >= 26.1 {
-	/*// Reading and writing go through a view rather than through the tag itself from 26.1. The whole
+	// Reading and writing go through a view rather than through the tag itself from 26.1. The whole
 	// view is taken as one compound so that the block entities below, which name their own keys and
 	// number in the dozens, are left alone.
 	//
@@ -70,19 +67,6 @@ public abstract class BlockEntityExtension extends BlockEntity {
 		writeNbt(nbtCompound);
 		valueOutput.store(NBT_CODEC, nbtCompound);
 	}
-*///? } else {
-	@Override
-	protected final void loadAdditional(CompoundTag nbtCompound, HolderLookup.Provider registries) {
-		super.loadAdditional(nbtCompound, registries);
-		readNbt(nbtCompound);
-	}
-
-	@Override
-	protected final void saveAdditional(CompoundTag nbtCompound, HolderLookup.Provider registries) {
-		super.saveAdditional(nbtCompound, registries);
-		writeNbt(nbtCompound);
-	}
-//? }
 
 	protected void readNbt(CompoundTag nbtCompound) {
 	}

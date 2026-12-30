@@ -4,21 +4,17 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import org.mtr.MTR;
 import org.mtr.generated.lang.TranslationProvider;
-//? if >= 26.1 {
-/*import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.mtr.MTR;
-*///? }
 
 public final class KeyBindings {
 
-//? if >= 26.1 {
-	/*// Categories are registered objects rather than translation keys from 26.1, so the mod
+	// Categories are registered objects rather than translation keys from 26.1, so the mod
 	// registers its own once and every binding shares it. It has to be declared above the static
 	// block below: static initializers run in textual order, and that block calls
 	// registerKeyBinding, which reads this field. Declaring it afterwards left it null at
 	// registration time, so every binding got a null category and the key-bindings screen threw.
-	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "keybinding"));
-*///? }
+	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "keybinding"));
 
 	// The key codes come from Minecraft rather than from GLFW, because the game moved to SDL in 26.3
 	// and numbers its keys differently since.
@@ -38,15 +34,10 @@ public final class KeyBindings {
 		MTR.LOGGER.info("Registering Minecraft Transit Railway key bindings");
 	}
 
-//? if >= 26.1 {
-	/*// The category argument is kept so that the callers read the same on both versions, but it is
+	// The category argument is kept so that the callers read the same on both versions, but it is
 	// the CATEGORY field above that names the category from 26.1.
 	private static KeyMapping registerKeyBinding(String translationKey, int code, String category) {
 		final KeyMapping keyBinding = new KeyMapping(translationKey, code, CATEGORY);
-*///? } else {
-	private static KeyMapping registerKeyBinding(String translationKey, int code, String category) {
-		final KeyMapping keyBinding = new KeyMapping(translationKey, code, category);
-//? }
 		RegistryClient.registerKeyBinding(keyBinding);
 		return keyBinding;
 	}

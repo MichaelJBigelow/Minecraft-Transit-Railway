@@ -1,8 +1,6 @@
 package org.mtr.neoforge;
 
-//? if neoforge {
-
-/*import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,7 +17,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-@EventBusSubscriber(modid = MTR.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = MTR.MOD_ID)
 public final class ModEventBus {
 
 	public static BiConsumer<ServerLevel, ChunkAccess> chunkLoadConsumer = null;
@@ -48,5 +46,3 @@ public final class ModEventBus {
 		PAYLOAD_HANDLERS.forEach(payloadHandler -> payloadHandler.accept(payloadRegistrar));
 	}
 }
-
-*///? }

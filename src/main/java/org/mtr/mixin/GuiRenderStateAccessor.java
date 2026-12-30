@@ -1,8 +1,6 @@
 package org.mtr.mixin;
 
-//? if >= 26.1 {
-
-/*import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -14,11 +12,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 // private with no accessor, and NeoForge does not open it either, so it is opened here rather
 // than through a loader specific access widener, which would have to be written twice and kept
 // in step.
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public interface GuiRenderStateAccessor {
 
 	@Accessor("guiRenderState")
 	GuiRenderState getGuiRenderState();
 }
-
-*///? }

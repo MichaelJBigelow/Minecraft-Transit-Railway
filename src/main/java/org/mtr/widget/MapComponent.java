@@ -16,27 +16,12 @@ import kotlin.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-//? if >= 26.4 {
-/*import gg.essential.elementa.renderer.ElementaExtractor;
+import net.minecraft.resources.Identifier;
+import gg.essential.elementa.renderer.ElementaExtractor;
 import gg.essential.universal.utils.ReleasedDynamicTexture;
 import org.mtr.render.GuiBufferSource;
-*///? } else if >= 26.1 {
-/*import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import net.minecraft.client.renderer.DynamicUniforms;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
-import org.mtr.model.StoredMesh;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
-*///? }
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
@@ -122,12 +107,6 @@ public final class MapComponent extends UIComponent {
 	private static final int SAVED_RAIL_SHADOW_RADIUS = 1;
 	private static final int HOVER_WINDOW_SHADOW_RADIUS = 8;
 	private static final float DARKEN_MAP = 0.8F;
-//? if >= 26.1 && < 26.4 {
-	/*// Neither varies per tile and neither is written to, so one of each is shared by every
-	// transform in the batch rather than allocated alongside it.
-	private static final Vector3f MAP_TILE_MODEL_OFFSET = new Vector3f();
-	private static final Matrix4f MAP_TILE_TEXTURE_MATRIX = new Matrix4f();
-*///? }
 	private static final int ANIMATION_DURATION = 1000;
 	private static final int ANIMATION_DURATION_FAST = 200;
 	private static final int DRAG_TIMEOUT_MILLIS = 2000;
@@ -247,7 +226,7 @@ public final class MapComponent extends UIComponent {
 							new ObjectObjectImmutablePair<>(GuiHelper.SELECT_TEXTURE_ID, (indexList, platform) -> {
 								if (editingRoute != null) {
 									final RoutePlatformData routePlatformData = new RoutePlatformData(platform.getId());
-									if (Screen.hasShiftDown()) {
+									if (Minecraft.getInstance().hasShiftDown()) {
 										editingRoute.getRoutePlatforms().addFirst(routePlatformData);
 									} else {
 										editingRoute.getRoutePlatforms().add(routePlatformData);
@@ -282,9 +261,9 @@ public final class MapComponent extends UIComponent {
 	}
 
 	@Override
-	public void draw(UMatrixStack uMatrixStack) {
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack uMatrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
 		// Apply effects
-		beforeDrawCompat(uMatrixStack);
 
 		// Draw layers (z):
 		// 0: Background
@@ -307,8 +286,7 @@ public final class MapComponent extends UIComponent {
 
 		// Background
 		new Drawing(matrixStack, GuiHelper.getGuiRenderType()).setVerticesWH(left, top, width, height).setColor(Color.BLACK).draw();
-//? if >= 26.1 {
-		/*// Drawn now rather than left waiting in the buffer. The tiles below go straight through a
+		// Drawn now rather than left waiting in the buffer. The tiles below go straight through a
 		// render pass, but everything drawn through a render type sits in the shared buffer until a
 		// different type is asked for, so the background, and every element drawn after the tiles
 		// into the same batch, would be flushed on top of them the moment a label asked for the text
@@ -316,17 +294,12 @@ public final class MapComponent extends UIComponent {
 		// test hid this: the tiles sit at z = 1 and the interface pipeline compared depth, so a
 		// background flushed late still lost. That pipeline no longer carries a depth test at all,
 		// which leaves draw order as the only thing deciding what is on top.
-		Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
-*///? }
+		org.mtr.render.SubmitBufferSource.getCurrent().endBatch();
 
 		guiAnimationX.tick();
 		guiAnimationY.tick();
 		guiAnimationScale.tick();
-//? if >= 26.4 {
-		/*applyScissor(extractor);
-*///? } else {
-		applyScissor();
-//? }
+		applyScissor(extractor);
 
 		// World map
 		final MapTileProvider mapTileProvider = MTRClient.getMapTileProvider();
@@ -335,29 +308,14 @@ public final class MapComponent extends UIComponent {
 			final DoubleDoubleImmutablePair topLeftWorldCoords = coordsToWorldPos(0D, 0D);
 			final float offsetX = clampTileSize(topLeftWorldCoords.leftDouble()) - (float) topLeftWorldCoords.leftDouble();
 			final float offsetY = clampTileSize(topLeftWorldCoords.rightDouble()) - (float) topLeftWorldCoords.rightDouble();
-//? if >= 26.4 {
-			/*final float mapScale = (float) guiAnimationScale.getCurrentValue();
-*///? } else if >= 26.1 {
-			/*// Nothing is drawn while the tiles are walked. Each tile needs its own transform uniform,
-			// writing one maps a buffer, and mapping cannot be done while a render pass is open, so the
-			// tiles are collected here and the pass is opened below once they have all been written.
-			// Fetching a tile can also build its mesh, which is another reason to do it out here.
-			final ObjectArrayList<StoredMesh> mapTileMeshes = new ObjectArrayList<>();
-			final ObjectArrayList<DynamicUniforms.Transform> mapTileTransforms = new ObjectArrayList<>();
-*///? } else {
-			GuiHelper.getGuiRenderType().setupRenderState();
-//? }
+			final float mapScale = (float) guiAnimationScale.getCurrentValue();
 
 			for (double x = 0; x < width + tileSize; x += tileSize) {
 				for (double y = 0; y < height + tileSize; y += tileSize) {
 					final DoubleDoubleImmutablePair worldCoords = coordsToWorldPos(x, y);
 					final BlockPos tilePos = new BlockPos(clampTileSize(worldCoords.leftDouble()), player == null ? 0 : player.blockPosition().getY(), clampTileSize(worldCoords.rightDouble()));
 					final long key = tilePos.asLong();
-//? if >= 26.4 {
-					/*final ReleasedDynamicTexture vertexBuffer = mapTileProvider.getTile(tilePos);
-*///? } else {
-					final StoredMesh vertexBuffer = mapTileProvider.getTile(tilePos);
-//? }
+					final ReleasedDynamicTexture vertexBuffer = mapTileProvider.getTile(tilePos);
 
 					if (vertexBuffer == null) {
 						tileOpacityValues.remove(key);
@@ -371,8 +329,7 @@ public final class MapComponent extends UIComponent {
 
 						final float newX = (float) x + left;
 						final float newY = (float) y + top;
-//? if >= 26.4 {
-						/*final float tileX = newX + offsetX * mapScale;
+						final float tileX = newX + offsetX * mapScale;
 						final float tileY = newY + offsetY * mapScale;
 						final float tileDrawSize = MapTileProvider.TILE_SIZE * mapScale;
 						final Color tileColor = new Color(newOpacity * DARKEN_MAP, newOpacity * DARKEN_MAP, newOpacity * DARKEN_MAP, 1);
@@ -382,65 +339,9 @@ public final class MapComponent extends UIComponent {
 							vertexConsumer.pos(uMatrixStack, tileX + tileDrawSize, tileY, 0).tex(1, 0).color(tileColor).endVertex();
 							vertexConsumer.pos(uMatrixStack, tileX, tileY, 0).tex(0, 0).color(tileColor).endVertex();
 						});
-*///? } else if >= 26.1 {
-						/*// Positioned from the interface matrix rather than the render system's model view.
-						// UniversalCraft's compatibility shim used to leave the model view holding the
-						// transform the legacy drawing code expected, and on 26.1 it keeps that on a stack
-						// of its own instead, so the model view no longer says anything about where this
-						// component is. The background drawn above already goes through this matrix.
-						mapTileMeshes.add(vertexBuffer);
-						mapTileTransforms.add(new DynamicUniforms.Transform(
-							new Matrix4f(matrixStack.last().pose()).translate(newX, newY, 0).scale((float) guiAnimationScale.getCurrentValue(), (float) guiAnimationScale.getCurrentValue(), 1).translate(offsetX, offsetY, 1),
-							new Vector4f(newOpacity * DARKEN_MAP, newOpacity * DARKEN_MAP, newOpacity * DARKEN_MAP, 1),
-							MAP_TILE_MODEL_OFFSET,
-							MAP_TILE_TEXTURE_MATRIX
-						));
-*///? } else {
-						IDrawing.changeShaderColor(new Color(newOpacity * DARKEN_MAP, newOpacity * DARKEN_MAP, newOpacity * DARKEN_MAP, 1), () -> {
-							vertexBuffer.getVertexBuffer().bind();
-							vertexBuffer.getVertexBuffer().drawWithShader(
-								new Matrix4f(RenderSystem.getModelViewMatrix()).translate(newX, newY, 0).scale((float) guiAnimationScale.getCurrentValue(), (float) guiAnimationScale.getCurrentValue(), 1).translate(offsetX, offsetY, 1),
-								RenderSystem.getProjectionMatrix(),
-								RenderSystem.getShader()
-							);
-						});
-//? }
 					}
 				}
 			}
-
-//? if >= 26.4 {
-//? } else if >= 26.1 {
-			/*if (!mapTileMeshes.isEmpty()) {
-				final GpuBufferSlice[] mapTileSlices = RenderSystem.getDynamicUniforms().writeTransforms(mapTileTransforms.toArray(new DynamicUniforms.Transform[0]));
-				final RenderType mapRenderLayer = GuiHelper.getGuiRenderType();
-				final RenderTarget mapRenderTarget = mapRenderLayer.outputTarget().getRenderTarget();
-				final GpuTextureView mapColorTexture = RenderSystem.outputColorTextureOverride == null ? mapRenderTarget.getColorTextureView() : RenderSystem.outputColorTextureOverride;
-				final GpuTextureView mapDepthTexture = mapRenderTarget.useDepth ? (RenderSystem.outputDepthTextureOverride == null ? mapRenderTarget.getDepthTextureView() : RenderSystem.outputDepthTextureOverride) : null;
-
-				// One pass covers every tile: the pipeline is bound once and each tile draws with the
-				// slice written for it above.
-				try (final RenderPass mapRenderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "MTR map tiles", mapColorTexture, OptionalInt.empty(), mapDepthTexture, OptionalDouble.empty())) {
-					mapRenderPass.setPipeline(mapRenderLayer.pipeline());
-
-					// The scissor has to be put on the pass by hand. The one applied above reaches draws
-					// made through a render type, which is how these tiles used to be drawn, but a pass
-					// opened directly carries its own and starts with none, so the tiles spilled out over
-					// the rest of the dashboard. This is the same state a render type would forward.
-					final ScissorState mapScissorState = RenderSystem.getScissorStateForRenderTypeDraws();
-					if (mapScissorState.enabled()) {
-						mapRenderPass.enableScissor(mapScissorState.x(), mapScissorState.y(), mapScissorState.width(), mapScissorState.height());
-					}
-
-					RenderSystem.bindDefaultUniforms(mapRenderPass);
-					for (int mapTileIndex = 0; mapTileIndex < mapTileMeshes.size(); mapTileIndex++) {
-						mapTileMeshes.get(mapTileIndex).draw(mapRenderPass, mapTileSlices[mapTileIndex]);
-					}
-				}
-			}
-*///? } else {
-			GuiHelper.getGuiRenderType().clearRenderState();
-//? }
 		}
 
 		final ObjectArrayList<Consumer<PoseStack>> deferredRenders = new ObjectArrayList<>();
@@ -451,7 +352,7 @@ public final class MapComponent extends UIComponent {
 				matrixStack.pushPose();
 				matrixStack.translate(left + x, top + y, 5);
 				Drawing.rotateZDegrees(matrixStack, player.getYRot() + 180);
-				new Drawing(matrixStack, GuiHelper.getGuiTexturedRenderType(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/gui/dashboard_player_arrow.png")))
+				new Drawing(matrixStack, GuiHelper.getGuiTexturedRenderType(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/gui/dashboard_player_arrow.png")))
 					.setVerticesWH(-PLAYER_ARROW_SIZE / 2F, -PLAYER_ARROW_SIZE / 2F, PLAYER_ARROW_SIZE, PLAYER_ARROW_SIZE)
 					.setUv()
 					.draw();
@@ -511,16 +412,10 @@ public final class MapComponent extends UIComponent {
 		}
 
 		deferredRenders.forEach(deferredRender -> deferredRender.accept(matrixStack));
-//? if >= 26.1 {
-		/*// The clip is read when a batch is drawn, not when it is written, so whatever is still
+		// The clip is read when a batch is drawn, not when it is written, so whatever is still
 		// buffered has to go out before the clip is lifted or it lands outside the map.
-		Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
-*///? }
-//? if >= 26.4 {
-		/*extractor.popScissor();
-*///? } else {
-		RenderSystem.disableScissor();
-//? }
+		org.mtr.render.SubmitBufferSource.getCurrent().endBatch();
+		extractor.popScissor();
 		lastMouseX = mouseX;
 		lastMouseY = mouseY;
 
@@ -533,7 +428,7 @@ public final class MapComponent extends UIComponent {
 
 		uMatrixStack.push();
 		uMatrixStack.translate(0, 0, 6);
-		super.draw(uMatrixStack);
+		super.extractComponent(extractor);
 		uMatrixStack.pop();
 	}
 
@@ -710,22 +605,10 @@ public final class MapComponent extends UIComponent {
 		showPopup = true;
 	}
 
-//? if >= 26.4 {
-	/*private void applyScissor(ElementaExtractor extractor) {
+	private void applyScissor(ElementaExtractor extractor) {
 		final float guiScale = extractor.getGuiScale();
 		extractor.pushScissor(Math.round(getLeft() * guiScale), Math.round(getTop() * guiScale), Math.round(getRight() * guiScale), Math.round(getBottom() * guiScale));
 	}
-*///? } else {
-	private void applyScissor() {
-		final Window window = Minecraft.getInstance().getWindow();
-		final double guiScale = window.getGuiScale();
-		final double leftScaled = getLeft() * guiScale;
-		final double bottomScaled = window.getHeight() - getBottom() * guiScale;
-		final double widthScaled = getWidth() * guiScale;
-		final double heightScaled = getHeight() * guiScale;
-		RenderSystem.enableScissor((int) leftScaled, (int) bottomScaled, (int) widthScaled, (int) heightScaled);
-	}
-//? }
 
 	private static <T extends NameColorDataBase> ListComponent<T> createPopupListComponent(UIBlock block) {
 		final ScrollPanelComponent scrollPanelComponent = (ScrollPanelComponent) new ScrollPanelComponent(true)

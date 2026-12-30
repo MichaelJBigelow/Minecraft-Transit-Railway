@@ -112,27 +112,14 @@ public abstract class BlockSignalBase extends Block implements EntityBlock {
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
-//? if >= 26.1 {
-/*			acceptRedstone = nbtCompound.getBooleanOr(KEY_ACCEPT_REDSTONE, false);
+			acceptRedstone = nbtCompound.getBooleanOr(KEY_ACCEPT_REDSTONE, false);
 			outputRedstone = nbtCompound.getBooleanOr(KEY_OUTPUT_REDSTONE, false);
-*///? } else {
-			acceptRedstone = nbtCompound.getBoolean(KEY_ACCEPT_REDSTONE);
-			outputRedstone = nbtCompound.getBoolean(KEY_OUTPUT_REDSTONE);
-//? }
 			signalColors1.clear();
-//? if >= 26.1 {
-/*			for (final int color : nbtCompound.getIntArray(KEY_SIGNAL_COLORS_1).orElse(new int[0])) {
-*///? } else {
-			for (final int color : nbtCompound.getIntArray(KEY_SIGNAL_COLORS_1)) {
-//? }
+			for (final int color : nbtCompound.getIntArray(KEY_SIGNAL_COLORS_1).orElse(new int[0])) {
 				signalColors1.add(color);
 			}
 			signalColors2.clear();
-//? if >= 26.1 {
-/*			for (final int color : nbtCompound.getIntArray(KEY_SIGNAL_COLORS_2).orElse(new int[0])) {
-*///? } else {
-			for (final int color : nbtCompound.getIntArray(KEY_SIGNAL_COLORS_2)) {
-//? }
+			for (final int color : nbtCompound.getIntArray(KEY_SIGNAL_COLORS_2).orElse(new int[0])) {
 				signalColors2.add(color);
 			}
 		}
@@ -141,8 +128,8 @@ public abstract class BlockSignalBase extends Block implements EntityBlock {
 		protected void writeNbt(CompoundTag nbtCompound) {
 			nbtCompound.putBoolean(KEY_ACCEPT_REDSTONE, acceptRedstone);
 			nbtCompound.putBoolean(KEY_OUTPUT_REDSTONE, outputRedstone);
-			nbtCompound.putIntArray(KEY_SIGNAL_COLORS_1, new ArrayList<>(signalColors1));
-			nbtCompound.putIntArray(KEY_SIGNAL_COLORS_2, new ArrayList<>(signalColors2));
+			nbtCompound.putIntArray(KEY_SIGNAL_COLORS_1, signalColors1.toIntArray());
+			nbtCompound.putIntArray(KEY_SIGNAL_COLORS_2, signalColors2.toIntArray());
 		}
 
 		public void setData(boolean acceptRedstone, boolean outputRedstone, IntAVLTreeSet signalColors, boolean isBackSide) {

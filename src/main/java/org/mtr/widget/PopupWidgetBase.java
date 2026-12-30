@@ -1,7 +1,7 @@
 package org.mtr.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.mtr.tool.Drawing;
 import org.mtr.tool.GuiHelper;
 
@@ -24,16 +24,18 @@ public abstract class PopupWidgetBase extends ClickableWidgetBase {
 	}
 
 	@Override
-	protected final void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+	protected final void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
 		buttonGroup.active = active;
-		buttonGroup.visible = visible;
+		buttonGroup.setVisible(visible);
 
 		if (active && visible) {
 			setWidth(buttonGroup.getWidth());
 			setWidgetHeight();
 			buttonGroup.setPosition(getX(), getY() + height - GuiHelper.DEFAULT_LINE_SIZE);
 			applyBlur.run();
-			buttonGroup.renderWidget(context, mouseX, mouseY, delta);
+			buttonGroup.extractWidgetRenderState(context);
 
 			// Draw background
 			final Drawing drawing = GuiHelper.guiDrawing(context, GuiHelper.guiPoseStack(context));
@@ -45,7 +47,7 @@ public abstract class PopupWidgetBase extends ClickableWidgetBase {
 		}
 	}
 
-	protected abstract void render(GuiGraphics context, int mouseX, int mouseY);
+	protected abstract void render(GuiGraphicsExtractor context, int mouseX, int mouseY);
 
 	protected abstract void onClickAction(int index);
 

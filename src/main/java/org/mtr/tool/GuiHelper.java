@@ -5,10 +5,10 @@ import gg.essential.elementa.components.UIContainer;
 import gg.essential.elementa.components.UIWrappedText;
 import gg.essential.elementa.constraints.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.mtr.core.tool.Utilities;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -19,33 +19,13 @@ import org.mtr.widget.SlotBackgroundComponent;
 
 import java.awt.*;
 
-//? if >= 26.1 {
-/*import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
-//? if >= 26.4 {
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureHandle;
 import org.mtr.render.MoreRenderLayers;
-//? } else {
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.util.Util;
-import java.util.function.Function;
-//? }
-*///? }
-
-//? if < 1.21.4 {
-/*import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderStateShard;
-
-import java.util.function.Function;
-*///? }
 
 /**
  * GUI colour palette and widget rendering utilities.
@@ -85,78 +65,59 @@ public final class GuiHelper {
 	public static final int DEFAULT_ICON_SIZE = DEFAULT_LINE_SIZE - DEFAULT_PADDING;
 	public static final int STANDARD_SCREEN_WIDTH = 320;
 
-	public static final ResourceLocation ADD_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_add.png");
-	public static final ResourceLocation EDIT_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_edit.png");
-	public static final ResourceLocation UP_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_up.png");
-	public static final ResourceLocation DOWN_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_down.png");
-	public static final ResourceLocation CHEVRON_UP_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_chevron_up.png");
-	public static final ResourceLocation CHEVRON_DOWN_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_chevron_down.png");
-	public static final ResourceLocation EXPAND_ALL_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_expand_all.png");
-	public static final ResourceLocation COLLAPSE_ALL_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_collapse_all.png");
-	public static final ResourceLocation ZOOM_IN_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_zoom_in.png");
-	public static final ResourceLocation ZOOM_OUT_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_zoom_out.png");
-	public static final ResourceLocation FIND_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_find.png");
-	public static final ResourceLocation CHECK_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_check.png");
-	public static final ResourceLocation RESET_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_reset.png");
-	public static final ResourceLocation COLOR_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_color.png");
-	public static final ResourceLocation SELECT_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_select.png");
-	public static final ResourceLocation MAP_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_map.png");
-	public static final ResourceLocation EDITOR_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_editor.png");
-	public static final ResourceLocation SETTINGS_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_settings.png");
-	public static final ResourceLocation DELETE_TEXTURE_ID = ResourceLocation.parse("textures/gui/sprites/mtr/icon_delete.png");
+	public static final Identifier ADD_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_add.png");
+	public static final Identifier EDIT_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_edit.png");
+	public static final Identifier UP_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_up.png");
+	public static final Identifier DOWN_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_down.png");
+	public static final Identifier CHEVRON_UP_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_chevron_up.png");
+	public static final Identifier CHEVRON_DOWN_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_chevron_down.png");
+	public static final Identifier EXPAND_ALL_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_expand_all.png");
+	public static final Identifier COLLAPSE_ALL_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_collapse_all.png");
+	public static final Identifier ZOOM_IN_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_zoom_in.png");
+	public static final Identifier ZOOM_OUT_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_zoom_out.png");
+	public static final Identifier FIND_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_find.png");
+	public static final Identifier CHECK_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_check.png");
+	public static final Identifier RESET_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_reset.png");
+	public static final Identifier COLOR_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_color.png");
+	public static final Identifier SELECT_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_select.png");
+	public static final Identifier MAP_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_map.png");
+	public static final Identifier EDITOR_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_editor.png");
+	public static final Identifier SETTINGS_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_settings.png");
+	public static final Identifier DELETE_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_delete.png");
 
 	private static final int SHADOW_COLOR_DARK = 0x11000000;
 	private static final int SHADOW_COLOR_LIGHT = 0x11FFFFFF;
 
-//? if >= 26.1 && < 26.4 {
-	/*private static final RenderType GUI = RenderType.create("mtr_gui", RenderSetup.builder(RenderPipelines.GUI).createRenderSetup());
-	private static final Function<ResourceLocation, RenderType> GUI_TEXTURED_26 = Util.memoize(resourceLocation -> RenderType.create("mtr_gui_textured", RenderSetup.builder(RenderPipelines.GUI_TEXTURED).withTexture("Sampler0", resourceLocation).createRenderSetup()));
-*///? }
-
-//? if < 1.21.4 {
-	/*private static final RenderStateShard.ShaderStateShard POSITION_TEXTURE_COLOR_SHADER = new RenderStateShard.ShaderStateShard(GameRenderer::getPositionTexColorShader);
-	private static final Function<ResourceLocation, RenderType> GUI_TEXTURED = Util.memoize((resourceLocation) -> RenderType.create("gui_textured", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 786432, RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setShaderState(POSITION_TEXTURE_COLOR_SHADER).setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY).setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST).createCompositeState(false)));
-*///? }
-
-//? if >= 26.1 {
-	/*// The area the interface is currently clipped to, remembered so that the quads recorded below
+	// The area the interface is currently clipped to, remembered so that the quads recorded below
 	// can carry it. The renderer applies a clip per recorded element rather than to whatever is
 	// drawn between two calls, so the state the widgets set has to travel with each quad.
 	@Nullable
 	private static ScreenRectangle guiScissor;
-*///? }
 
 	/**
 	 * Clips the interface to the given rectangle, in the same coordinates the widgets work in.
 	 *
 	 * <p>Paired with {@link #disableGuiScissor}, and paired calls do not nest.</p>
 	 */
-	public static void enableGuiScissor(GuiGraphics context, int x1, int y1, int x2, int y2) {
+	public static void enableGuiScissor(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2) {
 		context.enableScissor(x1, y1, x2, y2);
-//? if >= 26.1 {
-		/*guiScissor = new ScreenRectangle(x1, y1, x2 - x1, y2 - y1);
-*///? }
+		guiScissor = new ScreenRectangle(x1, y1, x2 - x1, y2 - y1);
 	}
 
 	/**
 	 * Removes the clip set by {@link #enableGuiScissor}.
 	 */
-	public static void disableGuiScissor(GuiGraphics context) {
+	public static void disableGuiScissor(GuiGraphicsExtractor context) {
 		context.disableScissor();
-//? if >= 26.1 {
-		/*guiScissor = null;
-*///? }
+		guiScissor = null;
 	}
 
-//? if >= 26.1 {
-	/*@Nullable
+	@Nullable
 	public static ScreenRectangle getGuiScissor() {
 		return guiScissor;
 	}
-*///? }
 
-//? if >= 26.1 {
-	/*// An input naming no key and no modifiers, for a press the mod raises itself rather than one
+	// An input naming no key and no modifiers, for a press the mod raises itself rather than one
 	// the player made.
 	//
 	// It lives on this side of the mod deliberately: its only caller is IGui, an interface that a
@@ -175,7 +136,6 @@ public final class GuiHelper {
 			}
 		};
 	}
-*///? }
 
 	/**
 	 * The matrix a screen's widgets draw with.
@@ -183,12 +143,8 @@ public final class GuiHelper {
 	 * <p>From 26.1 the interface matrix is two dimensional, so it is widened into the form the
 	 * drawing code works in. Kept here so the call sites read the same on every version.</p>
 	 */
-	public static PoseStack guiPoseStack(GuiGraphics context) {
-//? if >= 26.1 {
-		/*return asPoseStack(context.pose());
-*///? } else {
-		return context.pose();
-//? }
+	public static PoseStack guiPoseStack(GuiGraphicsExtractor context) {
+		return asPoseStack(context.pose());
 	}
 
 	/**
@@ -199,32 +155,17 @@ public final class GuiHelper {
 	 * straight into the buffer source, which is drawn as part of the screen. The difference is kept
 	 * here so that the call sites read the same on every version.</p>
 	 */
-	public static Drawing guiDrawing(GuiGraphics context, PoseStack matrixStack) {
-//? if >= 26.4 {
-		/*return new Drawing(matrixStack, new GuiQuadRecorder(context, GuiPipeline.DEFAULT, TextureSetup.noTexture(), false));
-*///? } else if >= 26.1 {
-		/*return new Drawing(matrixStack, new GuiQuadRecorder(context, RenderPipelines.GUI, TextureSetup.noTexture(), false));
-*///? } else {
-		return new Drawing(matrixStack, getGuiRenderType());
-//? }
+	public static Drawing guiDrawing(GuiGraphicsExtractor context, PoseStack matrixStack) {
+		return new Drawing(matrixStack, new GuiQuadRecorder(context, GuiPipeline.DEFAULT, TextureSetup.noTexture(), false));
 	}
 
 	/**
 	 * Starts drawing a textured shape into a screen, as {@link #guiDrawing} does for a flat one.
 	 */
-	public static Drawing guiTexturedDrawing(GuiGraphics context, PoseStack matrixStack, ResourceLocation identifier) {
-//? if >= 26.4 {
-		/*// Asked for here for the same reason as below
+	public static Drawing guiTexturedDrawing(GuiGraphicsExtractor context, PoseStack matrixStack, Identifier identifier) {
+		// Asked for here for the same reason as below
 		final TextureHandle textureHandle = Minecraft.getInstance().getTextureManager().getTexture(identifier);
 		return new Drawing(matrixStack, new GuiQuadRecorder(context, GuiPipeline.TEXTURED, TextureSetup.singleTexture(textureHandle.textureView(), textureHandle.sampler()), true));
-*///? } else if >= 26.1 {
-		/*// Asked for here rather than inside the recorder, because this loads the texture the first
-		// time it is wanted and that has to happen before anything starts drawing.
-		final AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(identifier);
-		return new Drawing(matrixStack, new GuiQuadRecorder(context, RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(abstractTexture.getTextureView(), abstractTexture.getSampler()), true));
-*///? } else {
-		return new Drawing(matrixStack, getGuiTexturedRenderType(identifier));
-//? }
 	}
 
 	/**
@@ -318,8 +259,7 @@ public final class GuiHelper {
 	 * dropped the ready-made one; the pipeline behind it is the one the game draws its own interface
 	 * with.
 	 */
-//? if >= 26.1 {
-	/*// Widens the interface matrix, which is two dimensional from 26.1, into the three dimensional
+	// Widens the interface matrix, which is two dimensional from 26.1, into the three dimensional
 	// form the drawing code works in, wrapped in a stack so that the transforms around it are
 	// unchanged. Depth is identity: the interface is ordered by the sequence things are drawn in now,
 	// not by where they sit on a third axis.
@@ -333,31 +273,15 @@ public final class GuiHelper {
 		);
 		return poseStack;
 	}
-*///? }
 
 	public static RenderType getGuiRenderType() {
-//? if >= 26.4 {
-		/*// Interface layers only exist inside the game's own interface now. Elementa menus are drawn
+		// Interface layers only exist inside the game's own interface now. Elementa menus are drawn
 		// through GuiBufferSource instead, which just reads the texture from a layer.
 		return MoreRenderLayers.getSignBackground();
-*///? } else if >= 26.1 {
-		/*return GUI;
-*///? } else {
-		return RenderType.gui();
-//? }
 	}
 
-	public static RenderType getGuiTexturedRenderType(ResourceLocation texture) {
-//? if >= 26.4 {
-		/*return MoreRenderLayers.getSignTexture(texture);
-*///? } else if >= 26.1 {
-		/*return GUI_TEXTURED_26.apply(texture);
-*///? } else if >= 1.21.4 {
-		return RenderType.guiTextured(texture);
-//? } else {
-		/*return GUI_TEXTURED.apply(texture);
-//
-*///? }
+	public static RenderType getGuiTexturedRenderType(Identifier texture) {
+		return MoreRenderLayers.getSignTexture(texture);
 	}
 
 	/**
@@ -470,30 +394,26 @@ public final class GuiHelper {
 	/**
 	 * Draws text (in a GUI) with the Minecraft font from double coordinates. No shadow is drawn.
 	 */
-	public static void drawText(GuiGraphics context, @Nullable String text, double x, double y, double z, int color) {
+	public static void drawText(GuiGraphicsExtractor context, @Nullable String text, double x, double y, double z, int color) {
 		drawText(context, text, null, x, y, z, color);
 	}
 
 	/**
 	 * Draws text (in a GUI) with the Minecraft font from double coordinates. No shadow is drawn.
 	 */
-	public static void drawText(GuiGraphics context, @Nullable Component text, double x, double y, double z, int color) {
+	public static void drawText(GuiGraphicsExtractor context, @Nullable Component text, double x, double y, double z, int color) {
 		drawText(context, null, text, x, y, z, color);
 	}
 
-	private static void drawText(GuiGraphics context, @Nullable String text1, @Nullable Component text2, double x, double y, double z, int color) {
+	private static void drawText(GuiGraphicsExtractor context, @Nullable String text1, @Nullable Component text2, double x, double y, double z, int color) {
 		if ((text1 != null || text2 != null) && (color & 0xFF000000) != 0) {
-//? if >= 26.1 {
-			/*final PoseStack matrixStack = asPoseStack(context.pose());
-*///? } else {
-			final PoseStack matrixStack = context.pose();
-//? }
+			final PoseStack matrixStack = asPoseStack(context.pose());
 			matrixStack.pushPose();
 			matrixStack.translate(x, y, z);
 			if (text1 != null) {
-				context.drawString(Minecraft.getInstance().font, text1, 0, 0, color, false);
+				context.text(Minecraft.getInstance().font, text1, 0, 0, color, false);
 			} else {
-				context.drawString(Minecraft.getInstance().font, text2, 0, 0, color, false);
+				context.text(Minecraft.getInstance().font, text2, 0, 0, color, false);
 			}
 			matrixStack.popPose();
 		}

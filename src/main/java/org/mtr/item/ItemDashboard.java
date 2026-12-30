@@ -21,12 +21,7 @@ import org.mtr.packet.PacketOpenDashboardScreen;
 
 import java.util.Comparator;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.InteractionResult;
-//? } else {
-/*import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.item.ItemStack;
-*///? }
 
 public class ItemDashboard extends Item {
 
@@ -40,12 +35,7 @@ public class ItemDashboard extends Item {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	public InteractionResult use(Level world, Player user, InteractionHand hand) {
-//? } else {
-	/*public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
-//
-*///? }
 		if (Keys.DEBUG && user.isShiftKeyDown()) {
 			if (world.isClientSide()) {
 				CustomResourceLoader.reload();

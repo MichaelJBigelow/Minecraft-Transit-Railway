@@ -7,7 +7,8 @@
 		"PlayerTeleportationStateAccessor"
 	],
 	"client": [
-		"TextFieldSelectionEndAccessor"
+		"TextFieldSelectionEndAccessor",
+		"GuiRenderStateAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

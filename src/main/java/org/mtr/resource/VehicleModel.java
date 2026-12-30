@@ -1,6 +1,6 @@
 package org.mtr.resource;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.core.serializer.JsonReader;
@@ -167,7 +167,7 @@ public final class VehicleModel extends VehicleModelSchema {
 	 * see {@code docs/MIGRATIONS.md} §6 for the consolidation plan.</p>
 	 */
 	public static ModelLoaderBase getModelLoaderBase(String modelResource, String textureResource, ResourceProvider resourceProvider, boolean flipTextureV) {
-		final ResourceLocation texture = CustomResourceTools.formatIdentifierWithDefault(textureResource, "png");
+		final Identifier texture = CustomResourceTools.formatIdentifierWithDefault(textureResource, "png");
 		final ModelLoaderBase modelLoaderBase;
 
 		if (modelResource.endsWith(".bbmodel")) {

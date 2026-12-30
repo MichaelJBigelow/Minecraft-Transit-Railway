@@ -3,7 +3,7 @@ package org.mtr.screen;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
@@ -89,13 +89,15 @@ public final class VehicleSelectorScreen extends ScreenBase {
 	}
 
 	@Override
-	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		super.render(context, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		final int mouseX = context.mouseX();
+		final int mouseY = context.mouseY();
+		super.extractRenderState(context);
 		final int columnWidth = width / 3;
 
-		context.drawString(font, FILTERS_TEXT, (columnWidth - filtersTextWidth) / 2, GuiHelper.DEFAULT_PADDING, GuiHelper.WHITE_COLOR, false);
-		context.drawString(font, AVAILABLE_TEXT, (columnWidth * 3 - availableTextWidth) / 2, GuiHelper.DEFAULT_PADDING, GuiHelper.WHITE_COLOR, false);
-		context.drawString(font, SELECTED_TEXT, (columnWidth * 5 - selectedTextWidth) / 2, GuiHelper.DEFAULT_PADDING, GuiHelper.WHITE_COLOR, false);
+		context.text(font, FILTERS_TEXT, (columnWidth - filtersTextWidth) / 2, GuiHelper.DEFAULT_PADDING, GuiHelper.WHITE_COLOR, false);
+		context.text(font, AVAILABLE_TEXT, (columnWidth * 3 - availableTextWidth) / 2, GuiHelper.DEFAULT_PADDING, GuiHelper.WHITE_COLOR, false);
+		context.text(font, SELECTED_TEXT, (columnWidth * 5 - selectedTextWidth) / 2, GuiHelper.DEFAULT_PADDING, GuiHelper.WHITE_COLOR, false);
 
 		final VehicleResource hoverVehicleResource = availableVehiclesListWidget.getHoverData();
 		if (hoverVehicleResource != null) {
@@ -121,7 +123,7 @@ public final class VehicleSelectorScreen extends ScreenBase {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor context) {
 		context.fill(0, 0, width, height, GuiHelper.BACKGROUND_COLOR);
 	}
 
@@ -299,15 +301,15 @@ public final class VehicleSelectorScreen extends ScreenBase {
 		selectedVehiclesListWidget.setData(selectedVehicleListItems);
 	}
 
-	private int drawWrappedText(GuiGraphics context, MutableComponent component, int y, int color) {
+	private int drawWrappedText(GuiGraphicsExtractor context, MutableComponent component, int y, int color) {
 		int newY = y;
 		for (final FormattedCharSequence orderedText : font.split(component, Math.max(0, width / 3 - GuiHelper.DEFAULT_PADDING))) {
 			final int nextY = newY + GuiHelper.MINECRAFT_TEXT_LINE_HEIGHT;
 			if (nextY > height - GuiHelper.DEFAULT_PADDING - GuiHelper.MINECRAFT_FONT_SIZE) {
-				context.drawString(font, "...", GuiHelper.DEFAULT_PADDING, newY, color, false);
+				context.text(font, "...", GuiHelper.DEFAULT_PADDING, newY, color, false);
 				return height;
 			} else {
-				context.drawString(font, orderedText, GuiHelper.DEFAULT_PADDING, newY, color, false);
+				context.text(font, orderedText, GuiHelper.DEFAULT_PADDING, newY, color, false);
 			}
 			newY = nextY;
 		}
@@ -329,7 +331,7 @@ public final class VehicleSelectorScreen extends ScreenBase {
 		}
 	}
 
-	private static void drawVehicleIcon(@Nullable GuiGraphics context, PoseStack matrixStack, int x, double y, boolean canAddCar) {
+	private static void drawVehicleIcon(@Nullable GuiGraphicsExtractor context, PoseStack matrixStack, int x, double y, boolean canAddCar) {
 		if (!canAddCar) {
 			FontRenderHelper.render(context, matrixStack, "!", FontRenderOptions.builder()
 				.color(Color.WHITE)

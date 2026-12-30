@@ -3,9 +3,7 @@ package org.mtr.block;
 import lombok.Getter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-//? if >= 26.1 {
-/*import net.minecraft.core.component.DataComponents;
-*///? }
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -79,7 +77,7 @@ public abstract class BlockPIDSBase extends Block implements EntityBlock {
 			for (final InteractionHand interactionHand : InteractionHand.values()) {
 				final ItemStack itemStack = player.getItemInHand(interactionHand);
 				if (itemStack.getItem() instanceof DyeItem dyeItem) {
-					blockEntity.customColor = convertPIDSColor(dyeItem.getDyeColor());
+					blockEntity.customColor = convertPIDSColor(itemStack.get(DataComponents.DYE));
 					blockEntity.setChanged();
 					player.playSound(SoundEvents.DYE_USE);
 					if (!player.isCreative()) {
@@ -102,13 +100,6 @@ public abstract class BlockPIDSBase extends Block implements EntityBlock {
 
 		return InteractionResult.PASS;
 	}
-
-//? if <26.1 {
-	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag options) {
-		tooltip.add(TranslationProvider.TOOLTIP_MTR_ARRIVALS.getMutableText(maxArrivals).withStyle(ChatFormatting.GRAY));
-	}
-//? }
 
 	public static abstract class BlockEntityBase extends BlockEntityExtension {
 
@@ -147,32 +138,18 @@ public abstract class BlockPIDSBase extends Block implements EntityBlock {
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
 			for (int i = 0; i < maxArrivals; i++) {
-//? if >= 26.1 {
-/*				messages[i] = nbtCompound.getStringOr(KEY_MESSAGE + i, "");
+				messages[i] = nbtCompound.getStringOr(KEY_MESSAGE + i, "");
 				hideArrivalArray[i] = nbtCompound.getBooleanOr(KEY_HIDE_ARRIVAL + i, false);
-*///? } else {
-				messages[i] = nbtCompound.getString(KEY_MESSAGE + i);
-				hideArrivalArray[i] = nbtCompound.getBoolean(KEY_HIDE_ARRIVAL + i);
-//? }
 			}
 
 			platformIds.clear();
-//? if >= 26.1 {
-/*			final long[] platformIdsArray = nbtCompound.getLongArray(KEY_PLATFORM_IDS).orElse(new long[0]);
-*///? } else {
-			final long[] platformIdsArray = nbtCompound.getLongArray(KEY_PLATFORM_IDS);
-//? }
+			final long[] platformIdsArray = nbtCompound.getLongArray(KEY_PLATFORM_IDS).orElse(new long[0]);
 			for (final long platformId : platformIdsArray) {
 				platformIds.add(platformId);
 			}
 
-//? if >= 26.1 {
-/*			displayPage = nbtCompound.getIntOr(KEY_DISPLAY_PAGE, 0);
+			displayPage = nbtCompound.getIntOr(KEY_DISPLAY_PAGE, 0);
 			final int tempCustomColor = nbtCompound.getIntOr(KEY_CUSTOM_COLOR, 0);
-*///? } else {
-			displayPage = nbtCompound.getInt(KEY_DISPLAY_PAGE);
-			final int tempCustomColor = nbtCompound.getInt(KEY_CUSTOM_COLOR);
-//? }
 			customColor = tempCustomColor == 0 ? null : tempCustomColor;
 		}
 
@@ -182,7 +159,7 @@ public abstract class BlockPIDSBase extends Block implements EntityBlock {
 				nbtCompound.putString(KEY_MESSAGE + i, messages[i] == null ? "" : messages[i]);
 				nbtCompound.putBoolean(KEY_HIDE_ARRIVAL + i, hideArrivalArray[i]);
 			}
-			nbtCompound.putLongArray(KEY_PLATFORM_IDS, new ArrayList<>(platformIds));
+			nbtCompound.putLongArray(KEY_PLATFORM_IDS, platformIds.toLongArray());
 			nbtCompound.putInt(KEY_DISPLAY_PAGE, displayPage);
 			nbtCompound.putInt(KEY_CUSTOM_COLOR, customColor == null ? 0 : customColor);
 		}

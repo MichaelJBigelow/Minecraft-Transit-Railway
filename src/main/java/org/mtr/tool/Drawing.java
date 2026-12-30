@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -68,7 +68,7 @@ public final class Drawing {
 	}
 
 	public Drawing(PoseStack matrixStack, RenderType renderLayer) {
-		this(matrixStack, Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(renderLayer));
+		this(matrixStack, org.mtr.render.SubmitBufferSource.getCurrent().getBuffer(renderLayer));
 	}
 
 	// Vertices
@@ -249,27 +249,27 @@ public final class Drawing {
 	// Utilities
 
 	public static void rotateXRadians(PoseStack matrixStack, float angle) {
-		matrixStack.mulPose(Axis.XP.rotation(angle));
+		matrixStack.rotate(Axis.XP.rotation(angle));
 	}
 
 	public static void rotateYRadians(PoseStack matrixStack, float angle) {
-		matrixStack.mulPose(Axis.YP.rotation(angle));
+		matrixStack.rotate(Axis.YP.rotation(angle));
 	}
 
 	public static void rotateZRadians(PoseStack matrixStack, float angle) {
-		matrixStack.mulPose(Axis.ZP.rotation(angle));
+		matrixStack.rotate(Axis.ZP.rotation(angle));
 	}
 
 	public static void rotateXDegrees(PoseStack matrixStack, float angle) {
-		matrixStack.mulPose(Axis.XP.rotationDegrees(angle));
+		matrixStack.rotate(Axis.XP.rotationDegrees(angle));
 	}
 
 	public static void rotateYDegrees(PoseStack matrixStack, float angle) {
-		matrixStack.mulPose(Axis.YP.rotationDegrees(angle));
+		matrixStack.rotate(Axis.YP.rotationDegrees(angle));
 	}
 
 	public static void rotateZDegrees(PoseStack matrixStack, float angle) {
-		matrixStack.mulPose(Axis.ZP.rotationDegrees(angle));
+		matrixStack.rotate(Axis.ZP.rotationDegrees(angle));
 	}
 
 	private static void vertex(VertexConsumer vertexConsumer, float x, float y, float z, int color, int light, float u, float v, boolean hasLightAndNormal, boolean hasUvAndOverlay) {

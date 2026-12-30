@@ -1,11 +1,7 @@
 package org.mtr.tool;
 
-//? if >= 26.4 {
-/*import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.Blaze3D;
 import java.net.URI;
-*///? } else {
-import net.minecraft.Util;
-//? }
 
 import java.io.File;
 
@@ -16,18 +12,10 @@ import java.io.File;
 public final class SystemHelper {
 
 	public static void openUri(String uri) {
-//? if >= 26.4 {
-		/*Blaze3D.openUri(URI.create(uri));
-*///? } else {
-		Util.getPlatform().openUri(uri);
-//? }
+		Blaze3D.openUri(URI.create(uri));
 	}
 
 	public static void openFile(File file) {
-//? if >= 26.4 {
-		/*Blaze3D.openPath(file.toPath());
-*///? } else {
-		Util.getPlatform().openFile(file);
-//? }
+		Blaze3D.openPath(file.toPath());
 	}
 }

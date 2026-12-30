@@ -1,0 +1,36 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"condition": {
+						"type": "minecraft:any_of",
+						"terms": [
+							{
+								"type": "minecraft:match_block",
+								"blocks": "mtr:pids_3",
+								"state": {
+									"facing": "north"
+								}
+							},
+							{
+								"type": "minecraft:match_block",
+								"blocks": "mtr:pids_3",
+								"state": {
+									"facing": "east"
+								}
+							}
+						]
+					},
+					"name": "mtr:pids_3"
+				}
+			],
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
+		}
+	]
+}

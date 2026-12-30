@@ -1,8 +1,6 @@
 package org.mtr.tool;
 
-//? if >= 26.1 {
-
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -22,7 +20,7 @@ import org.joml.Matrix3x2f;
 // cannot express.
 public final class GuiQuadRenderState implements GuiElementRenderState {
 
-	private final RenderPipeline pipeline;
+	private final net.minecraft.client.gui.GuiPipeline pipeline;
 	private final TextureSetup textureSetup;
 	@Nullable
 	private final ScreenRectangle scissorArea;
@@ -33,7 +31,7 @@ public final class GuiQuadRenderState implements GuiElementRenderState {
 
 	private static final Matrix3x2f IDENTITY = new Matrix3x2f();
 
-	public GuiQuadRenderState(RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea, float[] positions, int[] colors, @Nullable float[] uvs) {
+	public GuiQuadRenderState(net.minecraft.client.gui.GuiPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea, float[] positions, int[] colors, @Nullable float[] uvs) {
 		this.pipeline = pipeline;
 		this.textureSetup = textureSetup;
 		this.scissorArea = scissorArea;
@@ -68,7 +66,7 @@ public final class GuiQuadRenderState implements GuiElementRenderState {
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
+	public net.minecraft.client.gui.GuiPipeline pipeline() {
 		return pipeline;
 	}
 
@@ -88,5 +86,3 @@ public final class GuiQuadRenderState implements GuiElementRenderState {
 		return bounds;
 	}
 }
-
-*///? }

@@ -68,22 +68,18 @@ public record StoredVertexData(
 		private final ObjectArrayList<Vector2f> textureEntries = new ObjectArrayList<>();
 		private final ObjectArrayList<Vector3f> normalEntries = new ObjectArrayList<>();
 
-//? if >= 26.1 {
-		/*// Added to the interface in 26.1. This consumer only records geometry for later replay,
+		// Added to the interface in 26.1. This consumer only records geometry for later replay,
 		// so line width is nothing it can act on.
 		@Override
 		public VertexConsumer setLineWidth(float lineWidth) {
 			return this;
 		}
-*///? }
 
-//? if >= 26.4 {
-		/*// Texture coordinates for enchantment glints, which are nothing to do with a model either.
+		// Texture coordinates for enchantment glints, which are nothing to do with a model either.
 		@Override
 		public VertexConsumer setUv3(float u, float v) {
 			return this;
 		}
-*///? }
 
 		@Override
 		public VertexConsumer addVertex(float x, float y, float z) {
@@ -96,14 +92,12 @@ public record StoredVertexData(
 			return this;
 		}
 
-//? if >= 26.1 {
-		/*// A packed form was added alongside the four-channel one. This consumer ignores colour
+		// A packed form was added alongside the four-channel one. This consumer ignores colour
 		// either way, so both are accepted and discarded.
 		@Override
 		public VertexConsumer setColor(int color) {
 			return this;
 		}
-*///? }
 
 		@Override
 		public VertexConsumer setUv(float u, float v) {

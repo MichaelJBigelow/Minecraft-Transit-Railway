@@ -14,10 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import org.jspecify.annotations.Nullable;
-//? if >= 26.4 {
-/*import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.NativeImage;
 import gg.essential.universal.utils.ReleasedDynamicTexture;
-*///? }
 import org.mtr.cache.CachedFileResource;
 import org.mtr.libraries.it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -29,15 +27,10 @@ import java.nio.file.Path;
 
 public final class MapTileResource extends CachedFileResource {
 
-//? if >= 26.4 {
-	/*// Every pixel used to be a quad in a mesh that stayed on the GPU. Menus can no longer draw such a mesh,
+	// Every pixel used to be a quad in a mesh that stayed on the GPU. Menus can no longer draw such a mesh,
 	// so the tile is an image instead, which looks the same.
 	@Nullable
 	private ReleasedDynamicTexture texture;
-*///? } else {
-	@Nullable
-	private StoredMesh vertexBuffer;
-//? }
 
 	private final Level world;
 	private final MapTileProvider.MapType mapType;
@@ -94,12 +87,7 @@ public final class MapTileResource extends CachedFileResource {
 					if (mapType == MapTileProvider.MapType.DYNAMIC && y < topY) {
 						int currentY = y;
 						while (true) {
-//? if >= 1.21.4 {
 							final int minY = world.getMinY();
-//? } else {
-							/*final int minY = world.getMinBuildHeight();
-//
-*///? }
 							if (currentY < minY || !world.isEmptyBlock(new BlockPos(blockX, currentY, blockZ))) {
 								break;
 							} else {
@@ -147,8 +135,7 @@ public final class MapTileResource extends CachedFileResource {
 		return imageConverter.modified ? imageConverter.convert() : oldData;
 	}
 
-//? if >= 26.4 {
-	/*@Override
+	@Override
 	protected void dataUpdated(byte @Nullable [] data) {
 		if (data == null) {
 			texture = null;
@@ -178,65 +165,6 @@ public final class MapTileResource extends CachedFileResource {
 	public ReleasedDynamicTexture getTexture() {
 		return texture;
 	}
-*///? } else {
-	@Override
-	protected void dataUpdated(byte @Nullable [] data) {
-		if (data == null) {
-			this.vertexBuffer = null;
-		} else {
-			final boolean[] noVertices = {true};
-
-			final StoredMesh vertexBuffer = StoredMesh.create(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR, vertexConsumer -> {
-				final Drawing drawing = new Drawing(vertexConsumer);
-				int pixelOffsetX = 0;
-				int pixelOffsetY = 0;
-
-				for (int i = 0; i < data.length; i += 5) {
-					final Color color = new Color(
-						data[i + 1] & 0xFF,
-						data[i + 2] & 0xFF,
-						data[i + 3] & 0xFF,
-						data[i] & 0xFF
-					);
-					int count = (data[i + 4] & 0xFF) + 1;
-
-					while (count > 0) {
-						final int length = Math.min(MapTileProvider.TILE_SIZE - pixelOffsetX, count);
-
-						if (color.getAlpha() > 0) {
-							drawing.setVerticesWH(pixelOffsetX, pixelOffsetY, length, 1).setColor(color).draw();
-							noVertices[0] = false;
-						}
-
-						pixelOffsetX += length;
-						count -= length;
-
-						if (pixelOffsetX == MapTileProvider.TILE_SIZE) {
-							pixelOffsetX = 0;
-							pixelOffsetY++;
-						}
-					}
-				}
-
-				if (noVertices[0]) {
-					drawing.setVertices(0, 0, 1, 1).setColor(0).draw();
-				}
-			});
-
-			if (noVertices[0]) {
-				vertexBuffer.close();
-				this.vertexBuffer = null;
-			} else {
-				this.vertexBuffer = vertexBuffer;
-			}
-		}
-	}
-
-	@Nullable
-	public StoredMesh getVertexBuffer() {
-		return vertexBuffer;
-	}
-//? }
 
 	/**
 	 * Get the block colour at the specified position, taking into account grass, foliage, and water colours.
@@ -252,17 +180,17 @@ public final class MapTileResource extends CachedFileResource {
 		final BiomeSpecialEffects biomeEffects = world.getBiome(blockPos).value().getSpecialEffects();
 
 		if (GRASS_COLOR_BLOCKS.contains(block)) {
-			return new Color(biomeEffects.getGrassColorOverride().orElse(defaultColor));
+			return new Color(biomeEffects.grassColorOverride().orElse(defaultColor));
 		} else if (FOLIAGE_COLOR_BLOCKS.contains(block)) {
-			return new Color(biomeEffects.getFoliageColorOverride().orElse(defaultColor));
+			return new Color(biomeEffects.foliageColorOverride().orElse(defaultColor));
 		} else if (block.defaultMapColor() == MapColor.WATER) {
 			for (int i = 1; i < WATER_DEPTH_CHECK; i++) {
 				final BlockPos checkPos = blockPos.below(i);
 				if (world.getBlockState(checkPos).getMapColor(world, checkPos) != MapColor.WATER) {
-					return blendColors(getBlockColor(checkPos), WATER_DEPTH_CHECK - i, new Color(biomeEffects.getWaterColor()), i + WATER_DEPTH_CHECK);
+					return blendColors(getBlockColor(checkPos), WATER_DEPTH_CHECK - i, new Color(biomeEffects.waterColor()), i + WATER_DEPTH_CHECK);
 				}
 			}
-			return new Color(biomeEffects.getWaterColor());
+			return new Color(biomeEffects.waterColor());
 		} else {
 			return new Color(defaultColor);
 		}

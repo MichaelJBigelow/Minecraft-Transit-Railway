@@ -46,8 +46,8 @@ public final class SignButtonsComponent extends UIComponent {
 	}
 
 	@Override
-	public void draw(UMatrixStack matrixStack) {
-		beforeDrawCompat(matrixStack);
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack matrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
 		final float columnWidth = getWidth() / columns;
 		final float signWidth = columnWidth - PADDING * 2;
 		final float signHeight = signWidth / signWidthUnits;
@@ -80,11 +80,11 @@ public final class SignButtonsComponent extends UIComponent {
 
 			final SignResource[] currentSignResources = new SignResource[signWidthUnits];
 			currentSignResources[signResource.hasCustomText && signResource.getFlipCustomText() ? signWidthUnits - 1 : 0] = signResource;
-			SignResource.render(UConverters.convert(matrixStack), minecraftClient.renderBuffers().bufferSource(), signPos, x + 2, y + 2, selectedIds, currentSignResources, signHeight, 0, true);
+			SignResource.render(UConverters.convert(matrixStack), org.mtr.render.SubmitBufferSource.getCurrent(), signPos, x + 2, y + 2, selectedIds, currentSignResources, signHeight, 0, true);
 		}
 
-		minecraftClient.renderBuffers().bufferSource().endBatch();
-		super.draw(matrixStack);
+		org.mtr.render.SubmitBufferSource.getCurrent().endBatch();
+		super.extractComponent(extractor);
 	}
 
 	public void onClick(EditSignCallback editSignCallback) {

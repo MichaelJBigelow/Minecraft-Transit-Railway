@@ -1,8 +1,6 @@
 package org.mtr.neoforge;
 
-//? if neoforge {
-
-/*import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
@@ -37,5 +35,3 @@ public final class MTRNeoForge {
 		DATA_COMPONENT_TYPES.register(eventBus);
 	}
 }
-
-*///? }

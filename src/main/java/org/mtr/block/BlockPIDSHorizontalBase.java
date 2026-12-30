@@ -18,11 +18,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jspecify.annotations.Nullable;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
 
 public abstract class BlockPIDSHorizontalBase extends BlockPIDSBase {
 
@@ -31,12 +27,7 @@ public abstract class BlockPIDSHorizontalBase extends BlockPIDSBase {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		if (IBlock.getStatePropertySafe(state, BlockStateProperties.HORIZONTAL_FACING) == direction && !neighborState.is(this)) {
 			return Blocks.AIR.defaultBlockState();
 		} else {
@@ -49,7 +40,7 @@ public abstract class BlockPIDSHorizontalBase extends BlockPIDSBase {
 		if (!world.isClientSide()) {
 			final Direction direction = IBlock.getStatePropertySafe(state, BlockStateProperties.HORIZONTAL_FACING);
 			world.setBlock(pos.relative(direction), defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, direction.getOpposite()), 3);
-			world.blockUpdated(pos, Blocks.AIR);
+			world.updateNeighborsAt(pos, Blocks.AIR, null);
 			state.updateNeighbourShapes(world, pos, 3);
 			// TODO copy NBT when copying block
 		}

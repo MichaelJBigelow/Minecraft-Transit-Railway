@@ -3,43 +3,32 @@ package org.mtr.model;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 import org.mtr.resource.RenderStage;
 
 import java.util.function.Consumer;
 
-//? if >= 26.1 {
-/*import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.RenderPass;
-import net.minecraft.client.renderer.DynamicUniforms;
+import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import net.minecraft.client.renderer.DynamicGpuData;
 import net.minecraft.client.renderer.rendertype.RenderType;
-//? if >= 26.4 {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
-//? } else {
-import com.mojang.blaze3d.textures.FilterMode;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-//? }
 import org.mtr.render.MoreRenderLayers;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-*///? } else if >= 1.21.4 {
-import net.minecraft.client.renderer.CompiledShaderProgram;
-//? } else {
-/*import net.minecraft.client.renderer.ShaderInstance;
- *///? }
 
 /**
  * One drawable mesh — a single texture, a single GPU vertex buffer, one draw call.
  *
  * <p>Instances are created during model build (see
- * {@link NewOptimizedModelGroup#build(VertexFormat.Mode)}) and live for the rest of
+ * {@link NewOptimizedModelGroup#build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology)}) and live for the rest of
  * the parent loader's lifetime. The buffer is uploaded once via
  * {@link VertexBuffer#uploadStatic}; subsequent frames just call {@link #render} and
  * the GPU re-uses the stored vertices.</p>
@@ -52,9 +41,8 @@ import net.minecraft.client.renderer.CompiledShaderProgram;
  */
 public final class NewOptimizedModel {
 
-	public final ResourceLocation texture;
-//? if >= 26.1 {
-	/*// One mesh per vertex layout the render layer has been seen to read. The layout is not fixed:
+	public final Identifier texture;
+	// One mesh per vertex layout the render layer has been seen to read. The layout is not fixed:
 	// with a shader pack active, Iris reports an extended entity layout during level rendering and
 	// extends any buffer built then, and the pack can be switched on or off while the model is in
 	// use. A mesh packed for one layout and drawn through the other is walked at the wrong stride,
@@ -70,29 +58,22 @@ public final class NewOptimizedModel {
 
 	private record Mesh(GpuBuffer vertexBuffer, int indexCount) {
 	}
-*///? } else {
-	@Nullable
-	private final VertexBuffer vertexBuffer;
-//? }
-	private final VertexFormat.Mode drawMode;
+	private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode;
 
 	/**
 	 * Reusable model-view matrix scratch — render is single-threaded on the GL thread, so
 	 * a single buffer avoids a per-draw allocation. See {@code docs/PERFORMANCE.md} §3.2.
 	 */
 	private static final Matrix4f MODEL_VIEW_SCRATCH = new Matrix4f();
-//? if >= 26.1 {
-	/*private static final Vector3f MODEL_OFFSET_SCRATCH = new Vector3f();
+	private static final Vector3f MODEL_OFFSET_SCRATCH = new Vector3f();
 	private static final Matrix4f TEXTURE_MATRIX_SCRATCH = new Matrix4f();
 
 	// Every instance's uniform values have to exist at once, because they are written in one batch
-	// before the pass opens, so the single scratch matrix the older versions reuse is not enough.
-	// These pools grow to the largest batch seen and are then reused, which keeps the property that
-	// scratch object was there for: nothing is allocated per instance once the frames settle. Both
+	// before the pass opens, so a single scratch matrix is not enough.
+	// These pools grow to the largest batch seen and are then reused, so nothing is allocated per instance once the frames settle. Both
 	// are only read again by writeTransforms, which happens before the next batch touches them.
 	private static final ObjectArrayList<Matrix4f> MODEL_VIEW_POOL = new ObjectArrayList<>();
 	private static final ObjectArrayList<Vector4f> COLOR_MODULATOR_POOL = new ObjectArrayList<>();
-*///? }
 	/**
 	 * Pre-built {@code colorModulator} arrays for every value of {@code lightMultiplier}
 	 * the renderer ever emits. The renderer derives {@code lightMultiplier} from a 4-bit
@@ -121,8 +102,7 @@ public final class NewOptimizedModel {
 	 * @param callback    the vertex-emitter callback invoked exactly once to populate the
 	 *                    buffer, or {@code null} to skip buffer creation entirely
 	 */
-//? if >= 26.1 {
-	/*public NewOptimizedModel(ResourceLocation texture, VertexFormat.Mode drawMode, RenderStage renderStage, @Nullable Consumer<VertexConsumer> callback) {
+	public NewOptimizedModel(Identifier texture, com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode, RenderStage renderStage, @Nullable Consumer<VertexConsumer> callback) {
 		this.texture = texture;
 		this.drawMode = drawMode;
 		this.callback = callback;
@@ -181,15 +161,6 @@ public final class NewOptimizedModel {
 		}
 		mesh = meshes.get(format);
 	}
-*///? } else {
-	public NewOptimizedModel(ResourceLocation texture, VertexFormat.Mode drawMode, RenderStage renderStage, @Nullable Consumer<VertexConsumer> callback) {
-		// One format for every stage here. The buffer carries it and sets the attribute pointers from
-		// it, so a layer that reads fewer elements than this holds still draws correctly.
-		this.vertexBuffer = callback == null ? null : createVertexBuffer(drawMode, DefaultVertexFormat.NEW_ENTITY, callback);
-		this.texture = texture;
-		this.drawMode = drawMode;
-	}
-//? }
 
 	/**
 	 * Issue the draw call after {@link #begin(CompiledShaderProgram)} has bound the buffer.
@@ -198,26 +169,24 @@ public final class NewOptimizedModel {
 	 * @param lightMultiplier brightness scale in {@code [0, 1]}; {@code 1} for full-bright stages
 	 * @param shaderProgram   the active shader, may be {@code null} during reload
 	 */
-//? if >= 26.1 {
-	/*public static DynamicUniforms.Transform transformFor(int index, Matrix4f matrix4f, float lightMultiplier) {
+	public static DynamicGpuData.Transform transformFor(int index, Matrix4f matrix4f, float lightMultiplier) {
 		while (MODEL_VIEW_POOL.size() <= index) {
 			MODEL_VIEW_POOL.add(new Matrix4f());
 			COLOR_MODULATOR_POOL.add(new Vector4f());
 		}
 		final float[] colorModulator = colorModulatorFor(lightMultiplier);
-		return new DynamicUniforms.Transform(
-			MODEL_VIEW_POOL.get(index).set(RenderSystem.getModelViewMatrix()).mul(matrix4f),
+		return new DynamicGpuData.Transform(
+			MODEL_VIEW_POOL.get(index).set(RenderSystem.getModelViewStack()).mul(matrix4f),
 			COLOR_MODULATOR_POOL.get(index).set(colorModulator[0], colorModulator[1], colorModulator[2], colorModulator[3]),
 			MODEL_OFFSET_SCRATCH,
 			TEXTURE_MATRIX_SCRATCH
 		);
 	}
 
-//? if >= 26.4 {
 	// Everything needed to draw a batch of this model once a pass is open. Loading textures, writing
 	// uniforms and growing the shared index buffer are all impossible by then, so they happen here.
 	@Nullable
-	public Draw createDraw(RenderType renderLayer, DynamicUniforms.Transform[] transforms) {
+	public Draw createDraw(RenderType renderLayer, DynamicGpuData.Transform[] transforms) {
 		prepare(renderLayer);
 		if (mesh == null) {
 			return null;
@@ -226,7 +195,7 @@ public final class NewOptimizedModel {
 		return new Draw(mesh, drawMode, renderLayer.prepare(), RenderSystem.getDynamicUniforms().writeTransforms(transforms));
 	}
 
-	public record Draw(Mesh mesh, VertexFormat.Mode drawMode, PreparedRenderType preparedRenderType, GpuBufferSlice[] transforms) {
+	public record Draw(Mesh mesh, com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode, PreparedRenderType preparedRenderType, GpuBufferSlice[] transforms) {
 
 		// The stage is only given while the game is working out order independent transparency, which
 		// draws everything translucent once for each stage through a different pipeline.
@@ -250,65 +219,8 @@ public final class NewOptimizedModel {
 			}
 		}
 	}
-//? } else {
-	public void render(RenderPass renderPass, GpuBufferSlice transform) {
-		if (mesh != null) {
-			renderPass.setUniform("DynamicTransforms", transform);
-			renderPass.drawIndexed(0, 0, mesh.indexCount(), 1);
-		}
-	}
-//? }
-*///? } else if >= 1.21.4 {
-	public void render(Matrix4f matrix4f, float lightMultiplier, @Nullable CompiledShaderProgram shaderProgram) {
-		if (vertexBuffer != null && shaderProgram != null) {
-			if (shaderProgram.MODEL_VIEW_MATRIX != null) {
-				// Reuse the static scratch matrix instead of `new Matrix4f(...)` per draw call.
-				MODEL_VIEW_SCRATCH.set(RenderSystem.getModelViewMatrix()).mul(matrix4f);
-				shaderProgram.MODEL_VIEW_MATRIX.set(MODEL_VIEW_SCRATCH);
-				shaderProgram.MODEL_VIEW_MATRIX.upload();
-			}
-			if (shaderProgram.COLOR_MODULATOR != null) {
-				shaderProgram.COLOR_MODULATOR.set(colorModulatorFor(lightMultiplier));
-				shaderProgram.COLOR_MODULATOR.upload();
-			}
-			vertexBuffer.draw();
-		}
-	}
-//? } else {
-	/*public void render(Matrix4f matrix4f, float lightMultiplier, @Nullable ShaderInstance shaderProgram) {
-		if (vertexBuffer != null && shaderProgram != null) {
-			if (shaderProgram.MODEL_VIEW_MATRIX != null) {
-				MODEL_VIEW_SCRATCH.set(RenderSystem.getModelViewMatrix()).mul(matrix4f);
-				shaderProgram.MODEL_VIEW_MATRIX.set(MODEL_VIEW_SCRATCH);
-				shaderProgram.MODEL_VIEW_MATRIX.upload();
-			}
-			if (shaderProgram.COLOR_MODULATOR != null) {
-				shaderProgram.COLOR_MODULATOR.set(colorModulatorFor(lightMultiplier));
-				shaderProgram.COLOR_MODULATOR.upload();
-			}
-			vertexBuffer.draw();
-		}
-	}
-*///? }
 
-//? if >= 26.1 {
-	/*// Unused from 26.1: meshes are uploaded straight into a GpuBuffer by their owner.
-*///? }
-//? if < 26.1 {
-	public static VertexBuffer createVertexBuffer(VertexFormat.Mode drawMode, VertexFormat vertexFormat, Consumer<VertexConsumer> callback) {
-//? if >= 1.21.4 {
-		return VertexBuffer.uploadStatic(drawMode, vertexFormat, callback);
-//? } else {
-		/*final BufferBuilder builder = Tesselator.getInstance().begin(drawMode, vertexFormat);
-		callback.accept(builder);
-		final MeshData renderedBuffer = builder.build();
-		final VertexBuffer vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-		vertexBuffer.bind();
-		vertexBuffer.upload(renderedBuffer);
-		return vertexBuffer;
-*///? }
-	}
-//? }
+	// Unused from 26.1: meshes are uploaded straight into a GpuBuffer by their owner.
 
 	private static float[] colorModulatorFor(float lightMultiplier) {
 		// Map [0, 1] → 16-step quantised table when possible; otherwise allocate.
@@ -334,48 +246,5 @@ public final class NewOptimizedModel {
 	 * GL state. Must be paired with one or more {@link #render(Matrix4f, float, CompiledShaderProgram)}
 	 * calls per frame, then the next mesh's {@code begin(...)}.
 	 */
-//? if >= 26.4 {
-	/*// Unused from 26.4: a batch is drawn in one go by the record above.
-*///? } else if >= 26.1 {
-	/*public void begin(RenderPass renderPass, RenderType renderLayer, AbstractTexture abstractTexture) {
-		if (mesh != null) {
-			renderPass.setPipeline(renderLayer.pipeline());
-			RenderSystem.bindDefaultUniforms(renderPass);
-			renderPass.setVertexBuffer(0, mesh.vertexBuffer());
-
-			// All three samplers have to be bound by hand. The render setup that would normally do it
-			// keeps its texture map private, and the entity vertex format carries overlay and lightmap
-			// coordinates, so binding only the model's own texture would light every model wrongly
-			// without any error to show for it.
-			//
-			// The model's own texture is passed in rather than looked up here: asking the texture
-			// manager for one loads and uploads it the first time, and an upload cannot be issued while
-			// a render pass is open. The overlay and the lightmap are already resident by this point in
-			// the frame, so those two are still read directly.
-			renderPass.bindTexture("Sampler0", abstractTexture.getTextureView(), abstractTexture.getSampler());
-			renderPass.bindTexture("Sampler1", Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-			renderPass.bindTexture("Sampler2", Minecraft.getInstance().gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-
-			// Quads are drawn through the shared sequential index buffer rather than one of our own.
-			final RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(drawMode);
-			renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(mesh.indexCount()), autoStorageIndexBuffer.type());
-		}
-	}
-*///? } else if >= 1.21.4 {
-	public void begin(@Nullable CompiledShaderProgram shaderProgram) {
-		if (vertexBuffer != null && shaderProgram != null) {
-			vertexBuffer.bind();
-			shaderProgram.setDefaultUniforms(drawMode, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), Minecraft.getInstance().getWindow());
-			shaderProgram.apply();
-		}
-	}
-//? } else {
-	/*public void begin(@Nullable ShaderInstance shaderProgram) {
-		if (vertexBuffer != null && shaderProgram != null) {
-			vertexBuffer.bind();
-			shaderProgram.setDefaultUniforms(drawMode, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), Minecraft.getInstance().getWindow());
-			shaderProgram.apply();
-		}
-	}
-*///? }
+	// Unused from 26.4: a batch is drawn in one go by the record above.
 }

@@ -1,11 +1,11 @@
 package org.mtr.resource;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import org.mtr.render.SubmitBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTRClient;
 import org.mtr.cache.GenericLongCache;
@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 
 public final class SignResource extends SignResourceSchema {
 
-	public final ResourceLocation textureId;
+	public final Identifier textureId;
 	public final boolean hasCustomText;
 	/**
 	 * Default signs (the ones bundled with Minecraft Transit Railway) have IDs starting with {@code !}
@@ -98,7 +98,7 @@ public final class SignResource extends SignResourceSchema {
 		return backgroundColorInt;
 	}
 
-	public static void render(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, BlockPos blockPos, LongAVLTreeSet[] selectedIds, @Nullable String[] signIds, float signSize, float zOffset, boolean renderPlaceholder) {
+	public static void render(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, BlockPos blockPos, LongAVLTreeSet[] selectedIds, @Nullable String[] signIds, float signSize, float zOffset, boolean renderPlaceholder) {
 		final @Nullable SignResource[] signResources = new SignResource[signIds.length];
 		for (int i = 0; i < signIds.length; i++) {
 			signResources[i] = CustomResourceLoader.getSignById(signIds[i]);
@@ -106,7 +106,7 @@ public final class SignResource extends SignResourceSchema {
 		render(matrixStack, vertexConsumerProvider, blockPos, 0, 0, selectedIds, signResources, signSize, zOffset, renderPlaceholder);
 	}
 
-	public static void render(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, BlockPos blockPos, float x, float y, LongAVLTreeSet[] selectedIds, @Nullable SignResource[] signResources, float signSize, float zOffset, boolean renderPlaceholder) {
+	public static void render(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, BlockPos blockPos, float x, float y, LongAVLTreeSet[] selectedIds, @Nullable SignResource[] signResources, float signSize, float zOffset, boolean renderPlaceholder) {
 		final float signPadding = SMALL_SIGN_PADDING * signSize;
 		boolean renderBackground = false;
 		int backgroundColor = 0;
@@ -135,7 +135,7 @@ public final class SignResource extends SignResourceSchema {
 
 			if (signResource != null) {
 				final Drawing textureDrawing = new Drawing(matrixStack, vertexConsumerProvider.getBuffer(MoreRenderLayers.getSignTexture(signResource.textureId)));
-				final ResourceLocation font = signResource.font.isEmpty() ? FontRenderHelper.MTR_FONT : ResourceLocation.parse(signResource.font);
+				final Identifier font = signResource.font.isEmpty() ? FontRenderHelper.MTR_FONT : Identifier.parse(signResource.font);
 
 				if (signResource.signType == SignType.NORMAL) {
 					textureDrawing.setVertices(

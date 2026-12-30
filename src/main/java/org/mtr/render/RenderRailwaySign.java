@@ -3,7 +3,7 @@ package org.mtr.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.mtr.render.SubmitBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,7 +17,7 @@ import org.mtr.tool.Drawing;
 public final class RenderRailwaySign<T extends BlockRailwaySign.RailwaySignBlockEntity> extends BlockEntityRendererExtension<T> {
 
 	@Override
-	public void render(T blockEntity, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, ClientLevel clientWorld, LocalPlayer clientPlayerEntity, float tickDelta, int light, int overlay) {
+	public void render(T blockEntity, PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, ClientLevel clientWorld, LocalPlayer clientPlayerEntity, float tickDelta, int light, int overlay) {
 		final BlockPos pos = blockEntity.getBlockPos();
 		final BlockState state = clientWorld.getBlockState(pos);
 		if (!(state.getBlock() instanceof BlockRailwaySign blockRailwaySign) || blockEntity.getSignIds().length != blockRailwaySign.length) {

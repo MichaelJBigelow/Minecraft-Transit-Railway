@@ -31,14 +31,8 @@ import org.mtr.data.IGui;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.render.RenderVehicleHelper;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? if >= 26.1 {
-/*import net.minecraft.world.entity.InsideBlockEffectApplier;
-*///? }
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 
 public abstract class BlockPSDAPGDoorBase extends BlockPSDAPGBase implements EntityBlock {
 
@@ -50,21 +44,11 @@ public abstract class BlockPSDAPGDoorBase extends BlockPSDAPGBase implements Ent
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		if (IBlock.getSideDirection(state) == direction && !neighborState.is(this)) {
 			return Blocks.AIR.defaultBlockState();
 		} else {
-//? if >= 1.21.4 {
 			final BlockState superState = super.updateShape(state, world, tickView, pos, direction, neighborPos, neighborState, random);
-//? } else {
-			/*final BlockState superState = super.updateShape(state, direction, neighborState, world, pos, neighborPos);
-//
-*///? }
 			if (superState.getBlock().equals(Blocks.AIR)) {
 				return superState;
 			} else {
@@ -97,20 +81,12 @@ public abstract class BlockPSDAPGDoorBase extends BlockPSDAPGBase implements Ent
 					lockDoor(world, pos.above(y), scanState, !unlocked);
 				}
 			}
-//? if >= 26.1 {
-/*			player.sendOverlayMessage((unlocked ? TranslationProvider.GUI_MTR_PSD_APG_DOOR_LOCKED : TranslationProvider.GUI_MTR_PSD_APG_DOOR_UNLOCKED).getText());
-*///? } else {
-			player.displayClientMessage((unlocked ? TranslationProvider.GUI_MTR_PSD_APG_DOOR_LOCKED : TranslationProvider.GUI_MTR_PSD_APG_DOOR_UNLOCKED).getText(), true);
-//? }
+			player.sendOverlayMessage((unlocked ? TranslationProvider.GUI_MTR_PSD_APG_DOOR_LOCKED : TranslationProvider.GUI_MTR_PSD_APG_DOOR_UNLOCKED).getText());
 		});
 	}
 
 	@Override
-//? if >= 26.1 {
-/*	protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-*///? } else {
-	protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
-//? }
+	protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
 		if (world.isClientSide() && entity instanceof Player) {
 			final Direction facing = IBlock.getStatePropertySafe(state, BlockStateProperties.HORIZONTAL_FACING);
 			// TODO don't hard code these bounds

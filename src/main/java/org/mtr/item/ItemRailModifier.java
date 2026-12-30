@@ -17,9 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-//? if >= 26.1 {
-/*import net.minecraft.world.item.component.TooltipDisplay;
-*///? }
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.block.BlockNode;
@@ -60,20 +58,11 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 	}
 
 	@Override
-//? if >= 26.1 {
-/*	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
-*///? } else {
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipList, TooltipFlag type) {
-		final Consumer<Component> tooltip = tooltipList::add;
-//? }
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
 		if (isConnector && railType != null && railType.canAccelerate) {
 			tooltip.accept(TranslationProvider.TOOLTIP_MTR_RAIL_SPEED_LIMIT.getMutableText(railType.speedLimit).withStyle(ChatFormatting.GRAY));
 		}
-//? if >= 26.1 {
-/*		super.appendHoverText(stack, context, tooltipDisplay, tooltip, type);
-*///? } else {
-		super.appendHoverText(stack, context, tooltipList, type);
-//? }
+		super.appendHoverText(stack, context, tooltipDisplay, tooltip, type);
 	}
 
 	/**
@@ -224,10 +213,6 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 	}
 
 	private static void sendInvalidOrientationMessage(ServerPlayer player) {
-//? if >= 26.1 {
-/*		player.sendOverlayMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText());
-*///? } else {
-		player.displayClientMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText(), true);
-//? }
+		player.sendOverlayMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText());
 	}
 }

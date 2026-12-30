@@ -49,9 +49,9 @@ public final class ScrollPanelComponent extends UIContainer {
 		}
 
 		@Override
-		public void draw(UMatrixStack matrixStack) {
-			beforeDrawCompat(matrixStack);
-			final float x1 = getLeft() + SCROLL_BAR_PADDING;
+		public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack matrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
+				final float x1 = getLeft() + SCROLL_BAR_PADDING;
 			final float y1 = getTop();
 			final float x2 = getRight() - SCROLL_BAR_PADDING;
 			final float y2 = getBottom();
@@ -62,7 +62,7 @@ public final class ScrollPanelComponent extends UIContainer {
 				vertexConsumer.pos(matrixStack, x2, y1, 0).color(color).endVertex();
 				vertexConsumer.pos(matrixStack, x1, y1, 0).color(color).endVertex();
 			}, true);
-			super.draw(matrixStack);
+			super.extractComponent(extractor);
 		}
 	}
 }

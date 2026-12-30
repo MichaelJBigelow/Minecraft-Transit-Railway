@@ -1,8 +1,6 @@
 package org.mtr.neoforge;
 
-//? if neoforge {
-
-/*import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +21,7 @@ import org.mtr.MTR;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-@EventBusSubscriber(modid = MTR.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = MTR.MOD_ID)
 public final class MainEventBus {
 
 	public static Consumer<MinecraftServer> serverStartingConsumer = null;
@@ -98,14 +96,14 @@ public final class MainEventBus {
 	public static void playerJoin(PlayerEvent.PlayerLoggedInEvent event) {
 		final Player playerEntity = event.getEntity();
 		if (playerJoinRunnable != null && playerEntity instanceof ServerPlayer serverPlayerEntity) {
-			playerJoinRunnable.accept(serverPlayerEntity.server, serverPlayerEntity);
+			playerJoinRunnable.accept(serverPlayerEntity.level().getServer(), serverPlayerEntity);
 		}
 	}
 
 	@SubscribeEvent
 	public static void playerDisconnect(PlayerEvent.PlayerLoggedOutEvent event) {
 		if (playerDisconnectRunnable != null && event.getEntity() instanceof ServerPlayer serverPlayerEntity) {
-			playerDisconnectRunnable.accept(serverPlayerEntity.server, serverPlayerEntity);
+			playerDisconnectRunnable.accept(serverPlayerEntity.level().getServer(), serverPlayerEntity);
 		}
 	}
 
@@ -116,5 +114,3 @@ public final class MainEventBus {
 		}
 	}
 }
-
-*///? }

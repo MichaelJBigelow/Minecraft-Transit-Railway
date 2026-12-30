@@ -164,8 +164,8 @@ public final class TextInputComponent extends StitchedImageComponent {
 		}
 
 		@Override
-		public void beforeDraw(UMatrixStack matrixStack) {
-			super.beforeDraw(matrixStack);
+		public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+			super.extractComponent(extractor);
 			final long currentTime = System.currentTimeMillis();
 
 			if (isActive() && (currentTime - lastCursorChangeTime < CURSOR_FLASH_TIME || currentTime % CURSOR_FLASH_TIME < CURSOR_FLASH_TIME / 2)) {

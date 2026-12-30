@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
 import org.mtr.tool.GuiHelper;
 import org.mtr.client.VehicleRidingMovement;
@@ -50,9 +50,9 @@ public final class DrivingGuiRenderer {
 	private static final int BLUE_COLOR = 0xFFAACCFF;
 	private static final int ORANGE_COLOR = 0xFFFF9900;
 
-	public static void render(GuiGraphics context) {
+	public static void render(GuiGraphicsExtractor context) {
 		final Minecraft minecraftClient = Minecraft.getInstance();
-		if (vehicle != null && (minecraftClient.screen == null || minecraftClient.screen.getTitle().getString().contains("chat_screen.title")) && VehicleRidingMovement.getValidHoldingKey(vehicle.vehicleExtraData.getDepotId()) != null) {
+		if (vehicle != null && (minecraftClient.gui.screen() == null || minecraftClient.gui.screen().getTitle().getString().contains("chat_screen.title")) && VehicleRidingMovement.getValidHoldingKey(vehicle.vehicleExtraData.getDepotId()) != null) {
 			final VehicleExtraData vehicleExtraData = vehicle.vehicleExtraData;
 			final Window window = minecraftClient.getWindow();
 			final int speedometerX = window.getGuiScaledWidth() - TOOL_SIZE - EDGE_PADDING;
@@ -218,7 +218,7 @@ public final class DrivingGuiRenderer {
 				matrixStack.pushPose();
 				matrixStack.translate(platformIndicatorX - PADDING / 2F, platformIndicatorY + positionY + 0.5, 0);
 				matrixStack.scale(0.5F, 0.5F, 1);
-				context.drawString(textRenderer, text, -textWidth, -IGui.TEXT_HEIGHT / 2, IGui.ARGB_WHITE, true);
+				context.text(textRenderer, text, -textWidth, -IGui.TEXT_HEIGHT / 2, IGui.ARGB_WHITE, true);
 				matrixStack.popPose();
 			}
 		}
@@ -230,8 +230,8 @@ public final class DrivingGuiRenderer {
 		DrivingGuiRenderer.vehicle = vehicle;
 	}
 
-	private static void drawCenteredText(GuiGraphics context, String text, int color) {
+	private static void drawCenteredText(GuiGraphicsExtractor context, String text, int color) {
 		final Font textRenderer = Minecraft.getInstance().font;
-		context.drawString(textRenderer, text, -textRenderer.width(text) / 2, -IGui.TEXT_HEIGHT / 2, color, false);
+		context.text(textRenderer, text, -textRenderer.width(text) / 2, -IGui.TEXT_HEIGHT / 2, color, false);
 	}
 }

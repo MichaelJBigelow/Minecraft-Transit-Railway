@@ -17,11 +17,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
 
 public abstract class BlockPSDAPGGlassEndBase extends BlockPSDAPGGlassBase {
 
@@ -33,13 +29,8 @@ public abstract class BlockPSDAPGGlassEndBase extends BlockPSDAPGGlassBase {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
 		final BlockState superState = super.updateShape(state, world, tickView, pos, direction, neighborPos, neighborState, random);
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-		final BlockState superState = super.updateShape(state, direction, neighborState, world, pos, neighborPos);
-*///? }
 		if (superState.getBlock().equals(Blocks.AIR)) {
 			return superState;
 		} else {

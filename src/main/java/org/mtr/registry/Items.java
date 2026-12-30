@@ -1,7 +1,7 @@
 package org.mtr.registry;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.PlaceOnWaterBlockItem;
+import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import org.mtr.MTR;
 import org.mtr.core.data.TransportMode;
 import org.mtr.data.RailType;
@@ -22,10 +22,8 @@ public final class Items {
 		ADVANCED_DRIVER_KEY = RegistryServer.registerItem("advanced_driver_key", itemSettings -> new ItemDepotDriverKey(itemSettings.stacksTo(1), true, true, false, 0xFFB6B6), null);
 		GUARD_KEY = RegistryServer.registerItem("guard_key", itemSettings -> new ItemDepotDriverKey(itemSettings.stacksTo(1), false, true, false, 0xB6FFB6), null);
 		CREATIVE_DRIVER_KEY = RegistryServer.registerItem("creative_driver_key", itemSettings -> new ItemCreativeDriverKey(itemSettings.stacksTo(1)), ItemGroups.CORE);
-		BOAT_NODE = RegistryServer.registerItem("boat_node", itemSettings -> new PlaceOnWaterBlockItem(Blocks.BOAT_NODE.get(), itemSettings
-//? if >= 1.21.4 {
+		BOAT_NODE = RegistryServer.registerItem("boat_node", itemSettings -> new PlaceOnFluidBlockItem(Blocks.BOAT_NODE.get(), itemSettings
 			.overrideDescription("block.mtr.boat_node")
-//? }
 		), ItemGroups.CORE);
 
 		// Doors

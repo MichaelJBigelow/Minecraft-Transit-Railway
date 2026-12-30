@@ -22,14 +22,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? if >= 26.1 {
-/*import net.minecraft.world.entity.InsideBlockEffectApplier;
-*///? }
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 
 public class BlockEscalatorStep extends BlockEscalatorBase {
 
@@ -41,21 +35,11 @@ public class BlockEscalatorStep extends BlockEscalatorBase {
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		if (direction == Direction.UP && !(world.getBlockState(pos.above()).getBlock() instanceof BlockEscalatorSide)) {
 			return Blocks.AIR.defaultBlockState();
 		} else {
-//? if >= 1.21.4 {
 			return super.updateShape(state, world, tickView, pos, direction, neighborPos, neighborState, random);
-//? } else {
-			/*return super.updateShape(state, direction, neighborState, world, pos, neighborPos);
-//
-*///? }
 		}
 	}
 
@@ -78,16 +62,8 @@ public class BlockEscalatorStep extends BlockEscalatorBase {
 	}
 
 	@Override
-//? if >= 26.1 {
-/*	protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-*///? } else {
-	protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
-//? }
-//? if >= 26.1 {
-/*		super.entityInside(state, world, pos, entity, effectApplier, isPrecise);
-*///? } else {
-		super.entityInside(state, world, pos, entity);
-//? }
+	protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+		super.entityInside(state, world, pos, entity, effectApplier, isPrecise);
 		final Direction facing = IBlock.getStatePropertySafe(state, BlockStateProperties.HORIZONTAL_FACING);
 		final boolean direction = IBlock.getStatePropertySafe(state, DIRECTION);
 		final float speed = 0.1F;

@@ -21,11 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 
-//? if >= 1.21.4 {
 import net.minecraft.world.level.ScheduledTickAccess;
-//? } else {
-/*import net.minecraft.world.level.LevelAccessor;
- *///? }
 
 public abstract class BlockStationNameTallBase extends BlockStationNameBase implements IBlock {
 
@@ -64,12 +60,7 @@ public abstract class BlockStationNameTallBase extends BlockStationNameBase impl
 	}
 
 	@Override
-//? if >= 1.21.4 {
 	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-//? } else {
-	/*protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor world, BlockPos pos, BlockPos neighborPos) {
-//
-*///? }
 		if ((direction == Direction.UP && IBlock.getStatePropertySafe(state, THIRD) != EnumThird.UPPER || direction == Direction.DOWN && IBlock.getStatePropertySafe(state, THIRD) != EnumThird.LOWER) && !neighborState.is(this)) {
 			return Blocks.AIR.defaultBlockState();
 		} else {
@@ -96,7 +87,7 @@ public abstract class BlockStationNameTallBase extends BlockStationNameBase impl
 			final Direction facing = IBlock.getStatePropertySafe(state, BlockStateProperties.HORIZONTAL_FACING);
 			world.setBlock(pos.above(), defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(METAL, true).setValue(THIRD, EnumThird.MIDDLE), 3);
 			world.setBlock(pos.above(2), defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(METAL, true).setValue(THIRD, EnumThird.UPPER), 3);
-			world.blockUpdated(pos, Blocks.AIR);
+			world.updateNeighborsAt(pos, Blocks.AIR, null);
 			state.updateNeighbourShapes(world, pos, 3);
 		}
 	}

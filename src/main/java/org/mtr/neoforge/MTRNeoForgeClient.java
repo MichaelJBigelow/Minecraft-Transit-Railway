@@ -1,8 +1,6 @@
 package org.mtr.neoforge;
 
-//? if neoforge {
-
-/*import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -18,5 +16,3 @@ public final class MTRNeoForgeClient {
 		container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory) (modContainer, parent) -> new ConfigScreen(parent));
 	}
 }
-
-*///? }

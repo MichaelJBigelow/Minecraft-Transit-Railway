@@ -7,28 +7,17 @@ import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.LightCoordsUtil;
+import org.mtr.render.SubmitBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
-//? if >= 26.1 {
-/*import com.mojang.blaze3d.systems.RenderPass;
-import net.minecraft.client.renderer.DynamicUniforms;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import net.minecraft.client.renderer.DynamicGpuData;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-//? if >= 26.4 {
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-//? } else {
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
-//? }
-*///? }
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTRClient;
 import org.mtr.client.DynamicTextureCache;
@@ -55,16 +44,16 @@ import java.util.function.Consumer;
  *
  * <p>Three responsibilities live here:</p>
  * <ol>
- *   <li><b>Tick management</b> — {@link #render(PoseStack, MultiBufferSource, Vec3)}
- *       is the single entry point the loader (Fabric / NeoForge) wires into the world-render
+ *   <li><b>Tick management</b> — {@link #render(PoseStack, SubmitBufferSource, Vec3)}
+ *       is the single entry point NeoForge wires into the world-render
  *       pipeline. It advances {@link #timerMillis}, ticks {@link DynamicTextureCache},
  *       riding state, and the arrivals cache, then dispatches into the per-domain
  *       renderers ({@link RenderVehicles}, {@link RenderLifts}, {@link RenderRails}).</li>
  *   <li><b>Batched draw scheduling</b> — code anywhere in the mod can call
- *       {@link #scheduleRender(ResourceLocation, boolean, QueuedRenderLayer, ScheduledRender)} or
+ *       {@link #scheduleRender(Identifier, boolean, QueuedRenderLayer, ScheduledRender)} or
  *       {@link #renderModel(Object2ObjectOpenHashMap, StoredMatrixTransformations, int)} to
  *       enqueue draw work for the current frame. The drains at the end of
- *       {@link #render(PoseStack, MultiBufferSource, Vec3)} sort and dispatch by
+ *       {@link #render(PoseStack, SubmitBufferSource, Vec3)} sort and dispatch by
  *       {@link QueuedRenderLayer} and {@link RenderStage}.</li>
  *   <li><b>Shared frame utilities</b> — {@link #getFlashingLight()},
  *       {@link #getFlashingColor(Color, int)}, and {@link #getInterchangeRouteNames(Consumer)}
@@ -89,7 +78,7 @@ public class MainRenderer {
 	/**
 	 * Get a continuously ticking timer for rendering, suitable for animations.
 	 * Returns a value in milliseconds representing the time elapsed, incremented when
-	 * {@link MainRenderer#render(PoseStack, MultiBufferSource, Vec3)} is invoked.
+	 * {@link MainRenderer#render(PoseStack, SubmitBufferSource, Vec3)} is invoked.
 	 */
 	@Getter
 	private static long timerMillis;
@@ -112,15 +101,14 @@ public class MainRenderer {
 	/**
 	 * Reusable identifier for {@link #scheduleRender(QueuedRenderLayer, ScheduledRender)} — see {@code docs/PERFORMANCE.md} §4.3.
 	 */
-	private static final ResourceLocation EMPTY_IDENTIFIER = ResourceLocation.parse("");
-	private static final ObjectArrayList<ObjectArrayList<Object2ObjectArrayMap<ResourceLocation, ObjectArrayList<ScheduledRender>>>> RENDERS = new ObjectArrayList<>(TOTAL_RENDER_STAGES);
-	private static final ObjectArrayList<ObjectArrayList<Object2ObjectArrayMap<ResourceLocation, ObjectArrayList<ScheduledRender>>>> CURRENT_RENDERS = new ObjectArrayList<>(TOTAL_RENDER_STAGES);
+	private static final Identifier EMPTY_IDENTIFIER = Identifier.parse("");
+	private static final ObjectArrayList<ObjectArrayList<Object2ObjectArrayMap<Identifier, ObjectArrayList<ScheduledRender>>>> RENDERS = new ObjectArrayList<>(TOTAL_RENDER_STAGES);
+	private static final ObjectArrayList<ObjectArrayList<Object2ObjectArrayMap<Identifier, ObjectArrayList<ScheduledRender>>>> CURRENT_RENDERS = new ObjectArrayList<>(TOTAL_RENDER_STAGES);
 	private static final ObjectArrayList<ScheduledTextRender> TEXT_RENDERS = new ObjectArrayList<>(TOTAL_RENDER_STAGES);
 	private static final ObjectArrayList<ScheduledTextRender> CURRENT_TEXT_RENDERS = new ObjectArrayList<>(TOTAL_RENDER_STAGES);
 	private static final Object2ObjectOpenHashMap<NewOptimizedModel, Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<ObjectIntImmutablePair<StoredMatrixTransformations>>>> MODEL_RENDERS = new Object2ObjectOpenHashMap<>();
 	private static final Object2ObjectOpenHashMap<NewOptimizedModel, Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<ObjectIntImmutablePair<StoredMatrixTransformations>>>> MODEL_RENDERS_TRANSLUCENT = new Object2ObjectOpenHashMap<>();
-//? if >= 26.4 {
-	/*private static final ObjectArrayList<NewOptimizedModel.Draw> MODEL_DRAWS = new ObjectArrayList<>();
+	private static final ObjectArrayList<NewOptimizedModel.Draw> MODEL_DRAWS = new ObjectArrayList<>();
 	private static final ObjectArrayList<NewOptimizedModel.Draw> MODEL_DRAWS_TRANSLUCENT = new ObjectArrayList<>();
 	// What this frame is made of, kept so that it can be drawn again into the shadow map of a shader
 	// pack. The queued renders and entities are kept in the lists above.
@@ -131,13 +119,12 @@ public class MainRenderer {
 	private static Vec3 currentOffset = Vec3.ZERO;
 	@Nullable
 	private static CameraRenderState currentCameraRenderState;
-*///? }
 
 	static {
 		for (int i = 0; i < TOTAL_RENDER_STAGES; i++) {
 			final int renderStageCount = QUEUED_RENDER_LAYERS.length;
-			final ObjectArrayList<Object2ObjectArrayMap<ResourceLocation, ObjectArrayList<ScheduledRender>>> rendersList = new ObjectArrayList<>(renderStageCount);
-			final ObjectArrayList<Object2ObjectArrayMap<ResourceLocation, ObjectArrayList<ScheduledRender>>> currentRendersList = new ObjectArrayList<>(renderStageCount);
+			final ObjectArrayList<Object2ObjectArrayMap<Identifier, ObjectArrayList<ScheduledRender>>> rendersList = new ObjectArrayList<>(renderStageCount);
+			final ObjectArrayList<Object2ObjectArrayMap<Identifier, ObjectArrayList<ScheduledRender>>> currentRendersList = new ObjectArrayList<>(renderStageCount);
 
 			for (int j = 0; j < renderStageCount; j++) {
 				rendersList.add(j, new Object2ObjectArrayMap<>());
@@ -162,9 +149,8 @@ public class MainRenderer {
 	 * @param vertexConsumerProvider the buffer source for this frame
 	 * @param offset                 the camera-relative offset for the world frame
 	 */
-	public static void render(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, Vec3 offset) {
-//? if >= 26.4 {
-		/*// Cleared before anything can return early, as what is in here only lasts for one frame.
+	public static void render(PoseStack matrixStack, SubmitBufferSource vertexConsumerProvider, Vec3 offset) {
+		// Cleared before anything can return early, as what is in here only lasts for one frame.
 		MODEL_DRAWS.clear();
 		MODEL_DRAWS_TRANSLUCENT.clear();
 		CURRENT_MODEL_RENDERS.clear();
@@ -172,7 +158,6 @@ public class MainRenderer {
 		CURRENT_ENTITY_RENDERS.clear();
 		IrisShadows.initialize();
 
-*///? }
 		final Minecraft minecraftClient = Minecraft.getInstance();
 		final ClientLevel clientWorld = minecraftClient.level;
 		final LocalPlayer clientPlayerEntity = minecraftClient.player;
@@ -189,11 +174,7 @@ public class MainRenderer {
 		MinecraftClientData.getInstance().lifts.forEach(lift -> {
 			lift.tick(millisElapsed);
 			if (VehicleRidingMovement.isRiding(lift.getId()) && VehicleRidingMovement.showShiftProgressBar()) {
-//? if >= 26.1 {
-/*				clientPlayerEntity.sendOverlayMessage(TranslationProvider.GUI_MTR_PRESS_TO_SELECT_FLOOR.getText(KeyBindings.LIFT_MENU.getTranslatedKeyMessage().getString()));
-*///? } else {
-				clientPlayerEntity.displayClientMessage(TranslationProvider.GUI_MTR_PRESS_TO_SELECT_FLOOR.getText(KeyBindings.LIFT_MENU.getTranslatedKeyMessage().getString()), true);
-//? }
+				clientPlayerEntity.sendOverlayMessage(TranslationProvider.GUI_MTR_PRESS_TO_SELECT_FLOOR.getText(KeyBindings.LIFT_MENU.getTranslatedKeyMessage().getString()));
 			}
 		});
 		lastRenderedMillis = MTRClient.getGameMillis();
@@ -209,8 +190,7 @@ public class MainRenderer {
 		RenderRails.render(matrixStack, vertexConsumerProvider, offset);
 		RenderPassengers.render();
 
-//? if >= 26.4 {
-		/*gatherModelDraws(matrixStack, MODEL_RENDERS, offset, MODEL_DRAWS, MODEL_DRAWS_TRANSLUCENT);
+		gatherModelDraws(matrixStack, MODEL_RENDERS, offset, MODEL_DRAWS, MODEL_DRAWS_TRANSLUCENT);
 		gatherModelDraws(matrixStack, MODEL_RENDERS_TRANSLUCENT, offset, MODEL_DRAWS, MODEL_DRAWS_TRANSLUCENT);
 		CURRENT_MODEL_RENDERS.putAll(MODEL_RENDERS);
 		CURRENT_MODEL_RENDERS_TRANSLUCENT.putAll(MODEL_RENDERS_TRANSLUCENT);
@@ -218,10 +198,6 @@ public class MainRenderer {
 		ENTITY_RENDERS.clear();
 		currentOffset = offset;
 		currentCameraRenderState = vertexConsumerProvider.cameraRenderState;
-*///? } else {
-		renderModel(matrixStack, MODEL_RENDERS, offset);
-		renderModel(matrixStack, MODEL_RENDERS_TRANSLUCENT, offset);
-//? }
 		MODEL_RENDERS.clear();
 		MODEL_RENDERS_TRANSLUCENT.clear();
 
@@ -243,18 +219,12 @@ public class MainRenderer {
 				final QueuedRenderLayer queuedRenderLayer = QUEUED_RENDER_LAYERS[j];
 				CURRENT_RENDERS.get(i).get(j).forEach((key, value) -> {
 					final RenderType renderLayer = getRenderLayer(queuedRenderLayer, key);
-//? if >= 26.4 {
-					/*vertexConsumerProvider.submit(priority, renderLayer, vertexConsumer -> value.forEach(renderer -> renderer.accept(matrixStack, vertexConsumer, offset)));
-*///? } else {
-					value.forEach(renderer -> renderer.accept(matrixStack, vertexConsumerProvider.getBuffer(renderLayer), offset));
-//? }
+					vertexConsumerProvider.submit(priority, renderLayer, vertexConsumer -> value.forEach(renderer -> renderer.accept(matrixStack, vertexConsumer, offset)));
 				});
 			}
 		}
 
-//? if >= 26.4 {
-		/*CURRENT_ENTITY_RENDERS.forEach(scheduledEntityRender -> scheduledEntityRender.accept(matrixStack, offset));
-*///? }
+		CURRENT_ENTITY_RENDERS.forEach(scheduledEntityRender -> scheduledEntityRender.accept(matrixStack, offset));
 		CURRENT_TEXT_RENDERS.forEach(scheduledTextRender -> scheduledTextRender.accept(matrixStack, offset));
 	}
 
@@ -268,11 +238,9 @@ public class MainRenderer {
 	 * @param light                       packed lightmap value (block + sky in the low bits)
 	 */
 	public static void renderModel(Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> models, StoredMatrixTransformations storedMatrixTransformations, int light) {
-//? if >= 26.4 {
-		/*if (IrisShadows.isRendering()) {
+		if (IrisShadows.isRendering()) {
 			return;
 		}
-*///? }
 		models.forEach((renderStage, newOptimizedModels) -> newOptimizedModels.forEach(newOptimizedModel -> (renderStage.isTranslucent ? MODEL_RENDERS_TRANSLUCENT : MODEL_RENDERS)
 			.computeIfAbsent(newOptimizedModel, key -> new Object2ObjectOpenHashMap<>())
 			.computeIfAbsent(renderStage, key -> new ObjectArrayList<>())
@@ -290,15 +258,13 @@ public class MainRenderer {
 	 * @param queuedRenderLayer the render-layer family to dispatch into
 	 * @param scheduledRender   the draw callback invoked during the drain pass
 	 */
-	public static void scheduleRender(@Nullable ResourceLocation identifier, boolean priority, QueuedRenderLayer queuedRenderLayer, ScheduledRender scheduledRender) {
-//? if >= 26.4 {
-		/*// Block entities are drawn a second time for the shadows of a shader pack. What they queued for
+	public static void scheduleRender(@Nullable Identifier identifier, boolean priority, QueuedRenderLayer queuedRenderLayer, ScheduledRender scheduledRender) {
+		// Block entities are drawn a second time for the shadows of a shader pack. What they queued for
 		// the normal view has been drawn into the shadows by then, and queueing it again would only draw
 		// it twice in the next frame. The other methods for queueing do the same.
 		if (IrisShadows.isRendering()) {
 			return;
 		}
-*///? }
 		if (identifier != null) {
 			RENDERS.get(priority ? 1 : 0).get(queuedRenderLayer.ordinal()).computeIfAbsent(identifier, key -> new ObjectArrayList<>()).add(scheduledRender);
 		}
@@ -306,7 +272,7 @@ public class MainRenderer {
 
 	/**
 	 * Convenience overload of
-	 * {@link #scheduleRender(ResourceLocation, boolean, QueuedRenderLayer, ScheduledRender)}
+	 * {@link #scheduleRender(Identifier, boolean, QueuedRenderLayer, ScheduledRender)}
 	 * for draws that aren't keyed to a specific texture (e.g. line / debug renders).
 	 */
 	public static void scheduleRender(QueuedRenderLayer queuedRenderLayer, ScheduledRender scheduledRender) {
@@ -319,11 +285,9 @@ public class MainRenderer {
 	 * @param scheduledTextRender the draw callback invoked during the drain pass
 	 */
 	public static void scheduleTextRender(ScheduledTextRender scheduledTextRender) {
-//? if >= 26.4 {
-		/*if (IrisShadows.isRendering()) {
+		if (IrisShadows.isRendering()) {
 			return;
 		}
-*///? }
 		TEXT_RENDERS.add(scheduledTextRender);
 	}
 
@@ -336,13 +300,9 @@ public class MainRenderer {
 	 * @param scheduledTextRender the draw callback invoked during the drain pass
 	 */
 	public static void scheduleEntityRender(QueuedRenderLayer queuedRenderLayer, ScheduledTextRender scheduledTextRender) {
-//? if >= 26.4 {
-		/*if (!IrisShadows.isRendering()) {
+		if (!IrisShadows.isRendering()) {
 			ENTITY_RENDERS.add(scheduledTextRender);
 		}
-*///? } else {
-		scheduleRender(queuedRenderLayer, (matrixStack, vertexConsumer, offset) -> scheduledTextRender.accept(matrixStack, offset));
-//? }
 	}
 
 	/**
@@ -350,7 +310,7 @@ public class MainRenderer {
 	 * and current frame buckets. Called when a dynamic texture is evicted so stale draws
 	 * don't reference a disposed texture.
 	 */
-	public static void cancelRender(ResourceLocation identifier) {
+	public static void cancelRender(Identifier identifier) {
 		RENDERS.forEach(renderForPriority -> renderForPriority.forEach(renderForPriorityAndQueuedRenderLayer -> renderForPriorityAndQueuedRenderLayer.remove(identifier)));
 		CURRENT_RENDERS.forEach(renderForPriority -> renderForPriority.forEach(renderForPriorityAndQueuedRenderLayer -> renderForPriorityAndQueuedRenderLayer.remove(identifier)));
 	}
@@ -375,7 +335,7 @@ public class MainRenderer {
 	 */
 	public static int getFlashingLight() {
 		final int light = (int) Math.round(((Math.sin(Math.PI * 2 * (getTimerMillis() % FLASHING_INTERVAL) / FLASHING_INTERVAL) + 1) / 2) * 0xF);
-		return LightTexture.pack(light, light);
+		return LightCoordsUtil.pack(light, light);
 	}
 
 	public static Color getFlashingColor(Color color, int multiplier) {
@@ -391,7 +351,7 @@ public class MainRenderer {
 		return getFlashingColor(new Color(color), multiplier).getRGB();
 	}
 
-	private static RenderType getRenderLayer(QueuedRenderLayer queuedRenderLayer, ResourceLocation texture) {
+	private static RenderType getRenderLayer(QueuedRenderLayer queuedRenderLayer, Identifier texture) {
 		return switch (queuedRenderLayer) {
 			case LIGHT -> MoreRenderLayers.getLight(texture, false);
 			case LIGHT_TRANSLUCENT -> MoreRenderLayers.getLight(texture, true);
@@ -400,18 +360,17 @@ public class MainRenderer {
 			case INTERIOR_TRANSLUCENT -> MoreRenderLayers.getInteriorTranslucent(texture);
 			case EXTERIOR -> MoreRenderLayers.getExterior(texture);
 			case EXTERIOR_TRANSLUCENT -> MoreRenderLayers.getExteriorTranslucent(texture);
-			case LINES -> RenderType.lines();
+			case LINES -> RenderTypes.lines();
 		};
 	}
 
-//? if >= 26.4 {
-	/*// Nothing can be drawn yet, so this only gathers what drawModels needs later in the frame. The
+	// Nothing can be drawn yet, so this only gathers what drawModels needs later in the frame. The
 	// stage alone does not say when that is: it is the render layer that decides whether the
 	// game's translucent stage can draw it.
 	private static void gatherModelDraws(PoseStack matrixStack, Object2ObjectOpenHashMap<NewOptimizedModel, Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<ObjectIntImmutablePair<StoredMatrixTransformations>>>> modelRenders, Vec3 offset, ObjectArrayList<NewOptimizedModel.Draw> modelDraws, ObjectArrayList<NewOptimizedModel.Draw> modelDrawsTranslucent) {
 		modelRenders.forEach((newOptimizedModel, modelsForRenderStage) -> modelsForRenderStage.forEach((renderStage, renderDetails) -> {
 			final RenderType renderLayer = MoreRenderLayers.get(renderStage, newOptimizedModel.texture);
-			final DynamicUniforms.Transform[] transforms = new DynamicUniforms.Transform[renderDetails.size()];
+			final DynamicGpuData.Transform[] transforms = new DynamicGpuData.Transform[renderDetails.size()];
 			for (int i = 0; i < renderDetails.size(); i++) {
 				final ObjectIntImmutablePair<StoredMatrixTransformations> renderDetailsEntry = renderDetails.get(i);
 				renderDetailsEntry.left().transform(matrixStack, offset);
@@ -460,62 +419,6 @@ public class MainRenderer {
 	public static void drawModels(RenderPass renderPass, @Nullable OitStage oitStage, boolean translucent) {
 		(translucent ? MODEL_DRAWS_TRANSLUCENT : MODEL_DRAWS).forEach(draw -> draw.draw(renderPass, oitStage));
 	}
-*///? } else {
-	private static void renderModel(PoseStack matrixStack, Object2ObjectOpenHashMap<NewOptimizedModel, Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<ObjectIntImmutablePair<StoredMatrixTransformations>>>> modelRenders, Vec3 offset) {
-		modelRenders.forEach((newOptimizedModel, modelsForRenderStage) -> modelsForRenderStage.forEach((renderStage, renderDetails) -> {
-			final ResourceLocation texture = newOptimizedModel.texture;
-			final RenderType renderLayer = MoreRenderLayers.get(renderStage, texture);
-//? if >= 26.1 {
-			/*// The render pass replaces the old setup and clear pair, and owns the batch: the pipeline,
-			// vertex buffer and textures are bound once, then every instance writes its own transform
-			// uniform and draws. The target is taken from the render layer rather than the main one so
-			// that layers drawing elsewhere still land in the right place.
-			// Resolved before the pass is opened. The texture manager loads and uploads a texture the
-			// first time it is asked for one, and an upload is a command that cannot be issued during a
-			// pass: doing it inside took the game down the moment a model with a texture it had not
-			// drawn yet came into view, which is what laying the first rail does.
-			final AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
-			// The mesh for the vertex layout the layer reads right now. With a shader pack active that
-			// is not the layout the model was built with, and building the missing one uploads, so it
-			// too has to happen before the pass is opened.
-			newOptimizedModel.prepare(renderLayer);
-
-			final RenderTarget renderTarget = renderLayer.outputTarget().getRenderTarget();
-			final GpuTextureView colorTexture = RenderSystem.outputColorTextureOverride == null ? renderTarget.getColorTextureView() : RenderSystem.outputColorTextureOverride;
-			final GpuTextureView depthTexture = renderTarget.useDepth ? (RenderSystem.outputDepthTextureOverride == null ? renderTarget.getDepthTextureView() : RenderSystem.outputDepthTextureOverride) : null;
-
-			// Every instance's transform is written in one batch before the pass opens. Writing a
-			// uniform maps a buffer, and mapping is another command that cannot be issued during a
-			// pass, so walking the matrix stack has to happen out here too and the pass is left holding
-			// nothing but the binds and the draws.
-			final DynamicUniforms.Transform[] transforms = new DynamicUniforms.Transform[renderDetails.size()];
-			for (int i = 0; i < renderDetails.size(); i++) {
-				final ObjectIntImmutablePair<StoredMatrixTransformations> renderDetailsEntry = renderDetails.get(i);
-				renderDetailsEntry.left().transform(matrixStack, offset);
-				transforms[i] = NewOptimizedModel.transformFor(i, matrixStack.last().pose(), renderStage.isFullBrightness ? 1 : (float) renderDetailsEntry.rightInt() / 0xF);
-				matrixStack.popPose();
-			}
-			final GpuBufferSlice[] transformSlices = RenderSystem.getDynamicUniforms().writeTransforms(transforms);
-
-			try (final RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "MTR models", colorTexture, OptionalInt.empty(), depthTexture, OptionalDouble.empty())) {
-				newOptimizedModel.begin(renderPass, renderLayer, abstractTexture);
-				for (final GpuBufferSlice transformSlice : transformSlices) {
-					newOptimizedModel.render(renderPass, transformSlice);
-				}
-			}
-*///? } else {
-			renderLayer.setupRenderState();
-			newOptimizedModel.begin(RenderSystem.getShader());
-			renderDetails.forEach(renderDetailsEntry -> {
-				renderDetailsEntry.left().transform(matrixStack, offset);
-				newOptimizedModel.render(matrixStack.last().pose(), renderStage.isFullBrightness ? 1 : (float) renderDetailsEntry.rightInt() / 0xF, RenderSystem.getShader());
-				matrixStack.popPose();
-			});
-			renderLayer.clearRenderState();
-//? }
-		}));
-	}
-//? }
 
 	private static long getMillisElapsed() {
 		final long millisElapsed = MTRClient.getGameMillis() - lastRenderedMillis;

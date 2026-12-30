@@ -44,8 +44,9 @@ public final class SignPreviewComponent extends SlotBackgroundComponent {
 	}
 
 	@Override
-	public void draw(UMatrixStack matrixStack) {
-		super.draw(matrixStack);
+	public void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {
+		final UMatrixStack matrixStack = org.mtr.render.GuiBufferSource.begin(extractor);
+		super.extractComponent(extractor);
 		guiAnimation.tick();
 		final float left = getLeft() + 1;
 		final float top = getTop() + 1;
@@ -62,8 +63,8 @@ public final class SignPreviewComponent extends SlotBackgroundComponent {
 		matrixStack.push();
 		matrixStack.translate(getLeft() + 1, getTop() + 1, 0);
 		final Minecraft minecraftClient = Minecraft.getInstance();
-		SignResource.render(UConverters.convert(matrixStack), minecraftClient.renderBuffers().bufferSource(), signPos, selectedIds, signIds, getHeight() - 2, 0, true);
-		minecraftClient.renderBuffers().bufferSource().endBatch();
+		SignResource.render(UConverters.convert(matrixStack), org.mtr.render.SubmitBufferSource.getCurrent(), signPos, selectedIds, signIds, getHeight() - 2, 0, true);
+		org.mtr.render.SubmitBufferSource.getCurrent().endBatch();
 		matrixStack.pop();
 
 		final Pair<Float, Float> mousePosition = getMousePosition();
@@ -79,7 +80,7 @@ public final class SignPreviewComponent extends SlotBackgroundComponent {
 			final Color color;
 			final boolean drawCross;
 
-			if (Screen.hasShiftDown()) {
+			if (Minecraft.getInstance().hasShiftDown()) {
 				if (signIds[signIndex] != null) {
 					hoverDeleteIndex = signIndex;
 					color = new Color(0xFF, 0, 0, 0x7F);

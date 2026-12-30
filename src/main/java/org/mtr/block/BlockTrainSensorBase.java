@@ -50,27 +50,18 @@ public abstract class BlockTrainSensorBase extends Block implements EntityBlock 
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
-//? if >= 26.1 {
-/*			final long[] routeIdsArray = nbtCompound.getLongArray(KEY_ROUTE_IDS).orElse(new long[0]);
-*///? } else {
-			final long[] routeIdsArray = nbtCompound.getLongArray(KEY_ROUTE_IDS);
-//? }
+			final long[] routeIdsArray = nbtCompound.getLongArray(KEY_ROUTE_IDS).orElse(new long[0]);
 			filterRouteIds.clear();
 			for (final long routeId : routeIdsArray) {
 				filterRouteIds.add(routeId);
 			}
-//? if >= 26.1 {
-/*			stoppedOnly = nbtCompound.getBooleanOr(KEY_STOPPED_ONLY, false);
+			stoppedOnly = nbtCompound.getBooleanOr(KEY_STOPPED_ONLY, false);
 			movingOnly = nbtCompound.getBooleanOr(KEY_MOVING_ONLY, false);
-*///? } else {
-			stoppedOnly = nbtCompound.getBoolean(KEY_STOPPED_ONLY);
-			movingOnly = nbtCompound.getBoolean(KEY_MOVING_ONLY);
-//? }
 		}
 
 		@Override
 		protected void writeNbt(CompoundTag nbtCompound) {
-			nbtCompound.putLongArray(KEY_ROUTE_IDS, new ArrayList<>(filterRouteIds));
+			nbtCompound.putLongArray(KEY_ROUTE_IDS, filterRouteIds.toLongArray());
 			nbtCompound.putBoolean(KEY_STOPPED_ONLY, stoppedOnly);
 			nbtCompound.putBoolean(KEY_MOVING_ONLY, movingOnly);
 		}
