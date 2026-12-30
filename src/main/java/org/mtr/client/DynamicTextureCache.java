@@ -2,7 +2,6 @@ package org.mtr.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +18,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.mtr.render.MainRenderer;
 import org.mtr.render.MoreRenderLayers;
 import org.mtr.resource.ResourceManagerHelper;
+import org.mtr.tool.TextureHelper;
 
 import java.awt.*;
 import java.awt.font.FontRenderContext;
@@ -36,7 +36,7 @@ import java.util.function.Supplier;
  * <p>Most "text on a sign" textures (station names, PIDS rows, exit letters, direction
  * arrows, …) are not shipped in the resource pack — they are drawn at runtime by
  * {@link RouteMapGenerator} from live simulation data, then uploaded to GL as
- * {@link DynamicTexture}s. This class owns that pipeline.</p>
+ * textures through {@link TextureHelper}. This class owns that pipeline.</p>
  *
  * <p>Caller flow:</p>
  * <ol>
@@ -117,7 +117,7 @@ public class DynamicTextureCache implements IGui {
 		final ObjectArrayList<ResourceLocation> deletedResourcesToRemove = new ObjectArrayList<>();
 		deletedResources.forEach((identifier, expiryTime) -> {
 			if (expiryTime < currentTimeMillis) {
-				Minecraft.getInstance().getTextureManager().release(identifier);
+				TextureHelper.release(identifier);
 				deletedResourcesToRemove.add(identifier);
 			}
 		});
@@ -345,10 +345,9 @@ public class DynamicTextureCache implements IGui {
 						newNativeImage = nativeImage;
 					}
 
-					final DynamicTexture nativeImageBackedTexture = new DynamicTexture(newNativeImage);
 					final ResourceLocation identifier = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "id_" + MTR.randomString());
-					Minecraft.getInstance().getTextureManager().register(identifier, nativeImageBackedTexture);
-					dynamicResourceNew = new DynamicResource(identifier, nativeImageBackedTexture);
+					dynamicResourceNew = new DynamicResource(identifier, newNativeImage.getWidth(), newNativeImage.getHeight());
+					TextureHelper.register(identifier, newNativeImage);
 					dynamicResources.put(key, dynamicResourceNew);
 				}
 
@@ -383,21 +382,10 @@ public class DynamicTextureCache implements IGui {
 		public final int height;
 		public final ResourceLocation identifier;
 
-		private DynamicResource(ResourceLocation identifier, @Nullable DynamicTexture nativeImageBackedTexture) {
+		private DynamicResource(ResourceLocation identifier, int width, int height) {
 			this.identifier = identifier;
-			if (nativeImageBackedTexture != null) {
-				final NativeImage nativeImage = nativeImageBackedTexture.getPixels();
-				if (nativeImage != null) {
-					width = nativeImage.getWidth();
-					height = nativeImage.getHeight();
-				} else {
-					width = 16;
-					height = 16;
-				}
-			} else {
-				width = 16;
-				height = 16;
-			}
+			this.width = width;
+			this.height = height;
 		}
 
 		private void remove() {
@@ -414,7 +402,7 @@ public class DynamicTextureCache implements IGui {
 		private final DynamicResource dynamicResource;
 
 		DefaultRenderingColor(ResourceLocation identifier) {
-			dynamicResource = new DynamicResource(identifier, null);
+			dynamicResource = new DynamicResource(identifier, 16, 16);
 		}
 	}
 }

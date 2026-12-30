@@ -17,10 +17,14 @@ import org.mtr.resource.ResourceProvider;
 import org.mtr.resource.VehicleModel;
 import org.mtr.resource.VehicleResource;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
 public final class LegacyVehicleResource extends VehicleResourceSchema {
+
+	private static final String[] LEGACY_GANGWAYS = {"a_train", "e44", "k_train_ael", "k_train", "k_train_tcl", "m_train", "r211", "s_train", "sp1900"};
+	private static final String[] LEGACY_BARRIERS = {"london_underground_d78", "mlr", "r179"};
 
 	public LegacyVehicleResource(ReaderBase readerBase) {
 		super(readerBase);
@@ -210,20 +214,24 @@ public final class LegacyVehicleResource extends VehicleResourceSchema {
 						} catch (Exception ignored) {
 						}
 
+						// Textures of the built-in vehicles that used to be with the entities
+						final String gangwayBaseResource = isLegacyResource(gangway_connection_id, LEGACY_GANGWAYS) ? gangway_connection_id.replace("/entity/", "/gangway/").replace("_connector", "") : (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector";
+						final String barrierBaseResource = isLegacyResource(train_barrier_id, LEGACY_BARRIERS) ? train_barrier_id.replace("/entity/", "/barrier/").replace("_barrier", "") : train_barrier_id;
+
 						final JsonObject modelPropertiesObject = new JsonObject();
 						modelPropertiesObject.addProperty("modelYOffset", 1);
-						modelPropertiesObject.addProperty("gangwayInnerSideResource", (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector_side.png");
-						modelPropertiesObject.addProperty("gangwayInnerTopResource", (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector_roof.png");
-						modelPropertiesObject.addProperty("gangwayInnerBottomResource", (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector_floor.png");
-						modelPropertiesObject.addProperty("gangwayOuterSideResource", (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector_exterior.png");
-						modelPropertiesObject.addProperty("gangwayOuterTopResource", (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector_exterior.png");
-						modelPropertiesObject.addProperty("gangwayOuterBottomResource", (gangway_connection_id.isEmpty() ? texture_id : gangway_connection_id) + "_connector_exterior.png");
+						modelPropertiesObject.addProperty("gangwayInnerSideResource", gangwayBaseResource + "_side.png");
+						modelPropertiesObject.addProperty("gangwayInnerTopResource", gangwayBaseResource + "_roof.png");
+						modelPropertiesObject.addProperty("gangwayInnerBottomResource", gangwayBaseResource + "_floor.png");
+						modelPropertiesObject.addProperty("gangwayOuterSideResource", gangwayBaseResource + "_exterior.png");
+						modelPropertiesObject.addProperty("gangwayOuterTopResource", gangwayBaseResource + "_exterior.png");
+						modelPropertiesObject.addProperty("gangwayOuterBottomResource", gangwayBaseResource + "_exterior.png");
 						modelPropertiesObject.addProperty("gangwayWidth", 1.5);
 						modelPropertiesObject.addProperty("gangwayHeight", 2.25);
 						modelPropertiesObject.addProperty("gangwayYOffset", 1);
 						modelPropertiesObject.addProperty("gangwayZOffset", 0.5);
-						modelPropertiesObject.addProperty("barrierInnerSideResource", train_barrier_id + "_exterior.png");
-						modelPropertiesObject.addProperty("barrierOuterSideResource", train_barrier_id + "_exterior.png");
+						modelPropertiesObject.addProperty("barrierInnerSideResource", barrierBaseResource + "_exterior.png");
+						modelPropertiesObject.addProperty("barrierOuterSideResource", barrierBaseResource + "_exterior.png");
 						modelPropertiesObject.addProperty("barrierWidth", 2.25);
 						modelPropertiesObject.addProperty("barrierHeight", 1);
 						modelPropertiesObject.addProperty("barrierYOffset", 1.25);
@@ -383,6 +391,10 @@ public final class LegacyVehicleResource extends VehicleResourceSchema {
 		final JsonArray jsonArray = new JsonArray();
 		jsonArray.add(string);
 		jsonObject.add(property, jsonArray);
+	}
+
+	private static boolean isLegacyResource(String resource, String[] legacyIds) {
+		return Arrays.stream(legacyIds).anyMatch(legacyId -> resource.startsWith("mtr:textures/entity/" + legacyId));
 	}
 
 	private static String tryGet(JsonObject jsonObject, String property) {

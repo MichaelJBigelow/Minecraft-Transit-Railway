@@ -8,6 +8,9 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+//? if neoforge {
+/*import net.minecraft.world.phys.AABB;
+*///? }
 //? if >= 26.1 {
 /*import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -52,7 +55,11 @@ import org.jspecify.annotations.Nullable;
 		if (world instanceof ClientLevel clientWorld && clientPlayerEntity != null) {
 			matrixStack.pushPose();
 			matrixStack.translate(0.5, 0, 0.5);
+//? if >= 26.4 {
+			MultiBufferSource.use(submitNodeCollector, cameraRenderState, vertexConsumerProvider -> render(blockEntity, matrixStack, vertexConsumerProvider, clientWorld, clientPlayerEntity, renderState.tickDelta, renderState.lightCoords, OverlayTexture.NO_OVERLAY));
+//? } else {
 			render(blockEntity, matrixStack, Minecraft.getInstance().renderBuffers().bufferSource(), clientWorld, clientPlayerEntity, renderState.tickDelta, renderState.lightCoords, OverlayTexture.NO_OVERLAY);
+//? }
 			matrixStack.popPose();
 		}
 	}
@@ -97,4 +104,18 @@ public abstract class BlockEntityRendererExtension<T extends BlockEntity> implem
 	 * @param overlay                the texture overlay
 	 */
 	public abstract void render(T blockEntity, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, ClientLevel clientWorld, LocalPlayer clientPlayerEntity, float tickDelta, int light, int overlay);
+
+//? if neoforge {
+/*	// NeoForge leaves out anything whose bounding box is out of view, which is a single block unless
+	// stated otherwise, even if the renderer has asked to be drawn while its block is off screen.
+	@Override
+	public AABB getRenderBoundingBox(T blockEntity) {
+//? if >= 26.1 {
+		final boolean shouldRenderOffScreen = shouldRenderOffScreen();
+//? } else {
+		final boolean shouldRenderOffScreen = shouldRenderOffScreen(blockEntity);
+//? }
+		return shouldRenderOffScreen ? AABB.INFINITE : BlockEntityRenderer.super.getRenderBoundingBox(blockEntity);
+	}
+*///? }
 }

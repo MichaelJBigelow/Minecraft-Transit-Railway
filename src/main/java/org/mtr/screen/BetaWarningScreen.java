@@ -1,6 +1,5 @@
 package org.mtr.screen;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -15,6 +14,7 @@ import org.mtr.client.IDrawing;
 import org.mtr.config.Config;
 import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
+import org.mtr.tool.SystemHelper;
 
 public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 
@@ -28,8 +28,8 @@ public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 
 	public BetaWarningScreen() {
 		super();
-		buttonPatreon = Button.builder(Component.literal("Support this mod on Patreon"), button -> Util.getPlatform().openUri("https://www.patreon.com/minecraft_transit_railway")).build();
-		buttonYouTube = Button.builder(Component.literal("Subscribe on YouTube"), button -> Util.getPlatform().openUri("https://www.youtube.com/@JonathanHo33")).build();
+		buttonPatreon = Button.builder(Component.literal("Support this mod on Patreon"), button -> SystemHelper.openUri("https://www.patreon.com/minecraft_transit_railway")).build();
+		buttonYouTube = Button.builder(Component.literal("Subscribe on YouTube"), button -> SystemHelper.openUri("https://www.youtube.com/@JonathanHo33")).build();
 	}
 
 	@Override

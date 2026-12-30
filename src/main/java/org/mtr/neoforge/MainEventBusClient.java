@@ -13,6 +13,12 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+//? if >= 26.4 {
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.mtr.render.MainRenderer;
+import org.mtr.render.SubmitBufferSource;
+//? }
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.mtr.MTR;
 import org.mtr.MTRClient;
@@ -74,12 +80,40 @@ public final class MainEventBusClient {
 		}
 	}
 
+//? if >= 26.4 {
+	@SubscribeEvent
+	public static void worldRendering(SubmitCustomGeometryEvent event) {
+		if (worldRenderCallback != null) {
+			final CameraRenderState cameraRenderState = event.getLevelRenderState().cameraRenderState;
+			SubmitBufferSource.use(event.getSubmitNodeCollector(), cameraRenderState, submitBufferSource -> worldRenderCallback.accept(event.getPoseStack(), submitBufferSource, cameraRenderState.pos));
+		}
+	}
+
+	// The models are uploaded once rather than submitted every frame, so they are drawn here, into the
+	// pass the game already has open. Only one of the last two events is fired, depending on whether
+	// the improved transparency option is on.
+	@SubscribeEvent
+	public static void solidModelRendering(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+		MainRenderer.drawModels(event.getRenderPass(), null, false);
+	}
+
+	@SubscribeEvent
+	public static void translucentModelRendering(RenderLevelStageEvent.AfterTranslucentFeatures event) {
+		MainRenderer.drawModels(event.getRenderPass(), null, true);
+	}
+
+	@SubscribeEvent
+	public static void translucentModelRendering(RenderLevelStageEvent.OitTranslucent event) {
+		MainRenderer.drawModels(event.getRenderPass(), event.getOitStage(), true);
+	}
+//? } else {
 	@SubscribeEvent
 	public static void worldRendering(RenderLevelStageEvent event) {
 		if (worldRenderCallback != null && event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
 			worldRenderCallback.accept(event.getPoseStack(), Minecraft.getInstance().renderBuffers().bufferSource(), event.getCamera().getPosition());
 		}
 	}
+//? }
 
 	@SubscribeEvent
 	public static void guiRendering(RenderGuiEvent.Pre event) {

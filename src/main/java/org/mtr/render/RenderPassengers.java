@@ -173,7 +173,7 @@ public class RenderPassengers {
 		final ClientLevel clientWorld = minecraftClient.level;
 
 		if (clientWorld != null && CullingHelper.getDistanceFromCamera(positionAndYaw.x, positionAndYaw.y, positionAndYaw.z) <= minecraftClient.levelRenderer.getLastViewDistance() * 8) {
-			MainRenderer.scheduleRender(QueuedRenderLayer.EXTERIOR, (matrixStack, vertexConsumer, offset) -> {
+			MainRenderer.scheduleEntityRender(QueuedRenderLayer.EXTERIOR, (matrixStack, offset) -> {
 				matrixStack.pushPose();
 				matrixStack.translate(positionAndYaw.x - offset.x, positionAndYaw.y - offset.y, positionAndYaw.z - offset.z);
 				Drawing.rotateYRadians(matrixStack, (float) (Math.PI / 2 - positionAndYaw.yaw));

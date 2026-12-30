@@ -5,12 +5,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 //? if >= 26.1 {
 /*import net.minecraft.world.item.component.TooltipDisplay;
 *///? }
@@ -25,9 +31,11 @@ import org.mtr.core.tool.Angle;
 import org.mtr.data.RailType;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.packet.PacketDeleteData;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.packet.PacketUpdateLastRailStyles;
+import org.mtr.registry.DataComponentTypes;
 
 import java.util.List;
 import java.util.UUID;
@@ -68,6 +76,22 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 //? }
 	}
 
+	/**
+	 * While a rail is being previewed, sneaking places the missing node at the end of the preview and
+	 * connects it. Existing nodes can still be clicked as usual.
+	 */
+	@Override
+	public InteractionResult useOn(UseOnContext context) {
+		final Level world = context.getLevel();
+		final Player player = context.getPlayer();
+		final BlockPos posEnd = context.getItemInHand().get(DataComponentTypes.START_POS.get());
+		if (isConnector && railType != null && posEnd != null && player != null && player.isShiftKeyDown() && !(world.getBlockState(context.getClickedPos()).getBlock() instanceof BlockNode)) {
+			return player instanceof ServerPlayer serverPlayer ? placeNodeAndConnect(context, posEnd, serverPlayer) : InteractionResult.SUCCESS;
+		} else {
+			return super.useOn(context);
+		}
+	}
+
 	@Override
 	protected void onConnect(Level world, ItemStack stack, TransportMode transportMode, BlockState stateStart, BlockState stateEnd, BlockPos posStart, BlockPos posEnd, Angle facingStart, Angle facingEnd, @Nullable ServerPlayer player) {
 		if (railType != null) {
@@ -77,11 +101,7 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 				world.setBlockAndUpdate(posEnd, stateEnd.setValue(BlockNode.IS_CONNECTED, true));
 				PacketUpdateData.sendDirectlyToServerRail((ServerLevel) world, rail);
 			} else if (player != null) {
-//? if >= 26.1 {
-/*				player.sendOverlayMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText());
-*///? } else {
-				player.displayClientMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText(), true);
-//? }
+				sendInvalidOrientationMessage(player);
 			}
 		}
 	}
@@ -159,5 +179,55 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 		}
 
 		return null;
+	}
+
+	private InteractionResult placeNodeAndConnect(UseOnContext context, BlockPos posEnd, ServerPlayer player) {
+		final Level world = context.getLevel();
+		final ItemStack stack = context.getItemInHand();
+		final BlockState stateEnd = world.getBlockState(posEnd);
+
+		if (!(stateEnd.getBlock() instanceof BlockNode blockNodeEnd) || !isForNode(blockNodeEnd) || blockNodeEnd.transportMode != getTransportMode(stack)) {
+			return InteractionResult.FAIL;
+		}
+
+		// Same position as the preview
+		final Vec3 hitPos = context.getClickLocation();
+		final BlockPos posStart = BlockPos.containing(hitPos.x, hitPos.y, hitPos.z);
+		if (!world.getBlockState(posStart).canBeReplaced()) {
+			return InteractionResult.FAIL;
+		}
+
+		final float angleEnd = BlockNode.getAngle(stateEnd);
+		final boolean continuousMovement = blockNodeEnd instanceof BlockNode.BlockContinuousMovementNode;
+		final BlockState stateStart = BlockNode.getStateWithAngle(blockNodeEnd.defaultBlockState(), continuousMovement ? angleEnd : player.getYRot())
+			.setValue(BlockStateProperties.WATERLOGGED, world.getFluidState(posStart).getType() == Fluids.WATER);
+		final ObjectObjectImmutablePair<Angle, Angle> angles = Rail.getAngles(
+			MTR.blockPosToPosition(posStart), continuousMovement ? angleEnd : player.getYRot() + 90,
+			MTR.blockPosToPosition(posEnd), angleEnd
+		);
+
+		final Rail rail = createRail(player.getUUID(), blockNodeEnd.transportMode, stateStart, stateEnd, posStart, posEnd, angles.left(), angles.right());
+		if (rail == null) {
+			sendInvalidOrientationMessage(player);
+			return InteractionResult.FAIL;
+		}
+
+		if (!world.setBlockAndUpdate(posStart, stateStart.setValue(BlockNode.IS_CONNECTED, true))) {
+			return InteractionResult.FAIL;
+		}
+
+		world.setBlockAndUpdate(posEnd, stateEnd.setValue(BlockNode.IS_CONNECTED, true));
+		PacketUpdateData.sendDirectlyToServerRail((ServerLevel) world, rail);
+		stack.remove(DataComponentTypes.START_POS.get());
+		stack.remove(DataComponentTypes.TRANSPORT_MODE.get());
+		return InteractionResult.SUCCESS;
+	}
+
+	private static void sendInvalidOrientationMessage(ServerPlayer player) {
+//? if >= 26.1 {
+/*		player.sendOverlayMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText());
+*///? } else {
+		player.displayClientMessage(TranslationProvider.GUI_MTR_INVALID_ORIENTATION.getText(), true);
+//? }
 	}
 }

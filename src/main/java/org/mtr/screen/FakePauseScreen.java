@@ -22,7 +22,12 @@ public class FakePauseScreen extends ScreenBase implements IGui {
 			final float newHeight = TEXT_HEIGHT + TEXT_PADDING * 2F;
 			context.pose().translate(width / 2F - newWidth / 2F, height / 2F - newHeight / 2F, 0);
 			context.pose().scale(newWidth / width, newHeight / height, 1);
+//? if >= 26.1 {
+			/*// Just the backdrop, because what is behind the screen can only be blurred once
+			extractMenuBackground(context);
+*///? } else {
 			renderBackground(context, mouseX, mouseY, delta);
+//? }
 			context.pose().popPose();
 			context.drawCenteredString(Minecraft.getInstance().font, dismissPauseScreenText, width / 2, height / 2 - TEXT_HEIGHT / 2, ARGB_WHITE);
 		}

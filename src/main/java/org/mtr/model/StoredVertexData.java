@@ -77,6 +77,14 @@ public record StoredVertexData(
 		}
 *///? }
 
+//? if >= 26.4 {
+		/*// Texture coordinates for enchantment glints, which are nothing to do with a model either.
+		@Override
+		public VertexConsumer setUv3(float u, float v) {
+			return this;
+		}
+*///? }
+
 		@Override
 		public VertexConsumer addVertex(float x, float y, float z) {
 			vertexEntries.add(new Vector3f(x, y, z));

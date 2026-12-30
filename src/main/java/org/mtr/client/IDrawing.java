@@ -29,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.config.Config;
 import org.mtr.data.IGui;
+import org.mtr.font.FontRenderHelper;
 import org.mtr.font.FontRenderOptions;
 import org.mtr.libraries.it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -109,7 +110,7 @@ public interface IDrawing {
 			final int g = (int) ((((isCJK ? textColorCjk : textColor) >> 8) & 0xFF) * shade);
 			final int b = (int) (((isCJK ? textColorCjk : textColor) & 0xFF) * shade);
 
-			textRenderer.drawInBatch(orderedTexts.get(i), Math.round(xOffset / extraScale), Math.round(offset / extraScale), (a << 24) + (r << 16) + (g << 8) + b, shadow, matrixStack.last().pose(), vertexConsumers, Font.DisplayMode.NORMAL, 0, IGui.DEFAULT_LIGHT);
+			FontRenderHelper.drawInWorld(matrixStack, vertexConsumers, orderedTexts.get(i), Math.round(xOffset / extraScale), Math.round(offset / extraScale), (a << 24) + (r << 16) + (g << 8) + b, shadow, IGui.DEFAULT_LIGHT);
 
 			if (isCJK) {
 				matrixStack.popPose();

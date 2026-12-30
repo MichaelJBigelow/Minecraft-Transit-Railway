@@ -6,6 +6,9 @@ import net.minecraft.world.entity.Entity;
 //? if >= 26.1 {
 /*import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+//? if >= 26.4 {
+import org.mtr.render.SubmitBufferSource;
+//? }
 *///? }
 
 /**
@@ -37,6 +40,10 @@ public final class EntityRendererHelper {
 		/*final EntityRenderDispatcher entityRenderDispatcher = minecraftClient.getEntityRenderDispatcher();
 		final EntityRenderState entityRenderState = entityRenderDispatcher.extractEntity(entity, minecraftClient.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		entityRenderState.lightCoords = light;
+//? if >= 26.4 {
+		final SubmitBufferSource submitBufferSource = SubmitBufferSource.getCurrent();
+		entityRenderDispatcher.submit(entityRenderState, submitBufferSource.cameraRenderState, 0, 0, 0, matrixStack, submitBufferSource.submitNodeCollector);
+//? } else {
 		entityRenderDispatcher.submit(
 			entityRenderState,
 			minecraftClient.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState,
@@ -46,6 +53,7 @@ public final class EntityRendererHelper {
 			matrixStack,
 			minecraftClient.gameRenderer.getFeatureRenderDispatcher().getSubmitNodeStorage()
 		);
+//? }
 *///? } else if >= 1.21.4 {
 		minecraftClient.getEntityRenderDispatcher().render(entity, 0, 0, 0, 0, matrixStack, minecraftClient.renderBuffers().bufferSource(), light);
 //? } else {

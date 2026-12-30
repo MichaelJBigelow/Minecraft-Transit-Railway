@@ -598,7 +598,8 @@ Move the distance test from per-segment to **per-rail**, using the rail's axis-a
 bounding box (`railMath.minX/Y/Z` … `maxX/Y/Z`). A new helper
 `CullingHelper.getDistanceFromCameraToBox` returns the orthogonal distance from the
 camera to the *closest point* on the AABB; the rail is rendered fully if and only if that
-distance is within the render-distance budget. Inside `renderWithinRenderDistance` the
+distance is within the render-distance budget. The height of the rail is left out, because the
+render distance has no vertical limit. Inside `renderWithinRenderDistance` the
 per-segment culling is gone entirely.
 
 This gives two wins at once:

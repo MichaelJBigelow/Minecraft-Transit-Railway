@@ -69,12 +69,7 @@ public class BlockNode extends BlockWaterloggable implements SimpleWaterloggedBl
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext itemPlacementContext) {
-		final int quadrant = Angle.getQuadrant(itemPlacementContext.getRotation(), true);
-		return super.getStateForPlacement(itemPlacementContext)
-			.setValue(FACING, quadrant % 8 >= 4)
-			.setValue(IS_45, quadrant % 4 >= 2)
-			.setValue(IS_22_5, quadrant % 2 == 1)
-			.setValue(IS_CONNECTED, false);
+		return getStateWithAngle(super.getStateForPlacement(itemPlacementContext), itemPlacementContext.getRotation());
 	}
 
 	@Override
@@ -123,6 +118,22 @@ public class BlockNode extends BlockWaterloggable implements SimpleWaterloggedBl
 		return (IBlock.getStatePropertySafe(state, FACING) ? 0 : 90) + (IBlock.getStatePropertySafe(state, BlockNode.IS_22_5) ? 22.5F : 0) + (IBlock.getStatePropertySafe(state, BlockNode.IS_45) ? 45 : 0);
 	}
 
+	/**
+	 * Turn an unconnected node to face the same way as a player would when placing it.
+	 *
+	 * @param angle the yaw of the player
+	 */
+	public static BlockState getStateWithAngle(BlockState state, float angle) {
+		// Nodes for continuous movement only turn in steps of 45 degrees
+		final boolean continuousMovement = state.getBlock() instanceof BlockContinuousMovementNode;
+		final int quadrant = Angle.getQuadrant(angle, !continuousMovement);
+		return state
+			.setValue(FACING, continuousMovement ? quadrant % 4 >= 2 : quadrant % 8 >= 4)
+			.setValue(IS_45, continuousMovement ? quadrant % 2 == 1 : quadrant % 4 >= 2)
+			.setValue(IS_22_5, !continuousMovement && quadrant % 2 == 1)
+			.setValue(IS_CONNECTED, false);
+	}
+
 	public static class BlockContinuousMovementNode extends BlockNode {
 
 		public final boolean upper;
@@ -132,16 +143,6 @@ public class BlockNode extends BlockWaterloggable implements SimpleWaterloggedBl
 			super(settings, TransportMode.CABLE_CAR);
 			this.upper = upper;
 			this.isStation = isStation;
-		}
-
-		@Override
-		public BlockState getStateForPlacement(BlockPlaceContext itemPlacementContext) {
-			final int quadrant = Angle.getQuadrant(itemPlacementContext.getRotation(), false);
-			return super.getStateForPlacement(itemPlacementContext)
-				.setValue(FACING, quadrant % 4 >= 2)
-				.setValue(IS_45, quadrant % 2 == 1)
-				.setValue(IS_22_5, false)
-				.setValue(IS_CONNECTED, false);
 		}
 
 //? if <26.1 {

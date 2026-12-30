@@ -14,11 +14,17 @@ import java.util.function.Consumer;
 /*import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.systems.RenderPass;
 import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//? if >= 26.4 {
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+//? } else {
+import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//? }
 import org.mtr.render.MoreRenderLayers;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.joml.Vector3f;
@@ -207,12 +213,51 @@ public final class NewOptimizedModel {
 		);
 	}
 
+//? if >= 26.4 {
+	// Everything needed to draw a batch of this model once a pass is open. Loading textures, writing
+	// uniforms and growing the shared index buffer are all impossible by then, so they happen here.
+	@Nullable
+	public Draw createDraw(RenderType renderLayer, DynamicUniforms.Transform[] transforms) {
+		prepare(renderLayer);
+		if (mesh == null) {
+			return null;
+		}
+		RenderSystem.getSequentialBuffer(drawMode).requestIndexCount(mesh.indexCount());
+		return new Draw(mesh, drawMode, renderLayer.prepare(), RenderSystem.getDynamicUniforms().writeTransforms(transforms));
+	}
+
+	public record Draw(Mesh mesh, VertexFormat.Mode drawMode, PreparedRenderType preparedRenderType, GpuBufferSlice[] transforms) {
+
+		// The stage is only given while the game is working out order independent transparency, which
+		// draws everything translucent once for each stage through a different pipeline.
+		public void draw(RenderPass renderPass, @Nullable OitStage oitStage) {
+			final RenderPipeline renderPipeline = preparedRenderType.pipelineProvider().apply(oitStage);
+			if (renderPipeline == null) {
+				return;
+			}
+
+			renderPass.setPipeline(RenderSystem.getCompiledPipeline(renderPipeline, renderPass.activeSubpass()));
+			RenderSystem.bindDefaultUniforms(renderPass);
+			renderPass.setVertexBuffer(0, mesh.vertexBuffer().slice());
+			preparedRenderType.textures().forEach(texture -> renderPass.setUniform(texture.name(), texture.textureView(), texture.sampler()));
+
+			final RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(drawMode);
+			renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(), autoStorageIndexBuffer.type());
+
+			for (final GpuBufferSlice transform : transforms) {
+				renderPass.setUniform("DynamicTransforms", transform);
+				renderPass.drawIndexed(mesh.indexCount(), 1, 0, 0, 0);
+			}
+		}
+	}
+//? } else {
 	public void render(RenderPass renderPass, GpuBufferSlice transform) {
 		if (mesh != null) {
 			renderPass.setUniform("DynamicTransforms", transform);
 			renderPass.drawIndexed(0, 0, mesh.indexCount(), 1);
 		}
 	}
+//? }
 *///? } else if >= 1.21.4 {
 	public void render(Matrix4f matrix4f, float lightMultiplier, @Nullable CompiledShaderProgram shaderProgram) {
 		if (vertexBuffer != null && shaderProgram != null) {
@@ -289,7 +334,9 @@ public final class NewOptimizedModel {
 	 * GL state. Must be paired with one or more {@link #render(Matrix4f, float, CompiledShaderProgram)}
 	 * calls per frame, then the next mesh's {@code begin(...)}.
 	 */
-//? if >= 26.1 {
+//? if >= 26.4 {
+	/*// Unused from 26.4: a batch is drawn in one go by the record above.
+*///? } else if >= 26.1 {
 	/*public void begin(RenderPass renderPass, RenderType renderLayer, AbstractTexture abstractTexture) {
 		if (mesh != null) {
 			renderPass.setPipeline(renderLayer.pipeline());

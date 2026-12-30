@@ -5,7 +5,6 @@ import gg.essential.elementa.components.UIContainer;
 import gg.essential.elementa.components.UIWrappedText;
 import gg.essential.elementa.constraints.*;
 import gg.essential.universal.UMinecraft;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -30,6 +29,7 @@ import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
 import org.mtr.tool.GuiHelper;
 import org.mtr.widget.*;
+import org.mtr.tool.SystemHelper;
 
 import java.awt.*;
 import java.util.Random;
@@ -238,7 +238,7 @@ public final class DashboardScreen extends WindowBase {
 			.setWidth(new ScaleConstraint(new SubtractiveConstraint(new RelativeConstraint(), new PixelConstraint(40)), 0.4F));
 
 		transportSystemMapButton.setText(TranslationProvider.GUI_MTR_TRANSPORT_SYSTEM_MAP.getString());
-		transportSystemMapButton.onClick(() -> Util.getPlatform().openUri(String.format("http://localhost:%s", MTRClient.getServerPort())));
+		transportSystemMapButton.onClick(() -> SystemHelper.openUri(String.format("http://localhost:%s", MTRClient.getServerPort())));
 
 		final ButtonComponent resourcePackCreatorButton = (ButtonComponent) new ButtonComponent(false)
 			.setChildOf(buttonRow)
@@ -246,7 +246,7 @@ public final class DashboardScreen extends WindowBase {
 			.setWidth(new ScaleConstraint(new SubtractiveConstraint(new RelativeConstraint(), new PixelConstraint(40)), 0.4F));
 
 		resourcePackCreatorButton.setText(TranslationProvider.GUI_MTR_RESOURCE_PACK_CREATOR.getString());
-		resourcePackCreatorButton.onClick(() -> Util.getPlatform().openUri(String.format("http://localhost:%s/creator/", MTRClient.getServerPort())));
+		resourcePackCreatorButton.onClick(() -> SystemHelper.openUri(String.format("http://localhost:%s/creator/", MTRClient.getServerPort())));
 
 		final ButtonComponent optionsButton = (ButtonComponent) new ButtonComponent(false)
 			.setChildOf(buttonRow)

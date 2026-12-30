@@ -1,6 +1,6 @@
 plugins {
 	id("dev.kikugie.stonecutter")
-	id("net.neoforged.moddev") version "2.0.146" apply false
+	id("net.neoforged.moddev") version "2.0.152" apply false
 }
 
 stonecutter active "1.21.4-fabric"
@@ -16,6 +16,12 @@ stonecutter parameters {
 	// direction. Reversing it would rewrite unrelated names that merely contain the word, such as
 	// formatIdentifier, along with a log message that mentions it in prose.
 	if (current.parsed >= "26.1") {
+		// Two names that some of the rules below produce changed again in 26.4. A piece of source text can
+		// only be claimed by one rule, so those rules take the name from here instead of being repeated.
+		val permissionLevels = if (current.parsed >= "26.4") "net.minecraft.commands.CommandPermissionLevels" else "Commands"
+		val mainCamera = if (current.parsed >= "26.4") "mainCamera()" else "getMainCamera()"
+		val translucentCull = if (current.parsed >= "26.4") "entityTranslucentCull" else "entityTranslucentCullItemTarget"
+
 		replacements {
 			// The direction is fixed forwards; the guard above already restricts this to 26.1 and newer.
 			string(true) { replace("ResourceLocation", "Identifier") }
@@ -79,7 +85,7 @@ stonecutter parameters {
 			string(true) { replace("RenderType.entityCutout(", "RenderTypes.entityCutout(") }
 			string(true) { replace("RenderType.text(", "RenderTypes.text(") }
 			string(true) { replace("RenderType.lines(", "RenderTypes.lines(") }
-			string(true) { replace("RenderType.itemEntityTranslucentCull(", "RenderTypes.entityTranslucentCullItemTarget(") }
+			string(true) { replace("RenderType.itemEntityTranslucentCull(", "RenderTypes.$translucentCull(") }
 
 			// ServerPlayer.level() now returns a ServerLevel directly, so the separate accessor went.
 			string(true) { replace("serverPlayerEntity.serverLevel()", "serverPlayerEntity.level()") }
@@ -89,8 +95,8 @@ stonecutter parameters {
 			string(true) { replace("getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)", "getGameRules().get(GameRules.ADVANCE_TIME)") }
 
 			// Command permissions moved from a numeric level to a named check.
-			string(true) { replace("serverCommandSource -> serverCommandSource.hasPermission(4)", "Commands.hasPermission(Commands.LEVEL_OWNERS)") }
-			string(true) { replace("serverCommandSource -> serverCommandSource.hasPermission(2)", "Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)") }
+			string(true) { replace("serverCommandSource -> serverCommandSource.hasPermission(4)", "Commands.hasPermission($permissionLevels.LEVEL_OWNERS)") }
+			string(true) { replace("serverCommandSource -> serverCommandSource.hasPermission(2)", "Commands.hasPermission($permissionLevels.LEVEL_GAMEMASTERS)") }
 
 			// ResourceKey follows ResourceLocation: its accessor is identifier() now. Anchored to the
 			// dimension key, because other types in this codebase still have a location() of their own.
@@ -120,7 +126,7 @@ stonecutter parameters {
 			string(true) { replace("putLongArray(KEY_TRACK_FLOOR_POS, trackPositionsList)", "putLongArray(KEY_TRACK_FLOOR_POS, trackPositionsList.stream().mapToLong(Long::longValue).toArray())") }
 
 			// The texture constructor takes a name for debugging alongside the image.
-			string(true) { replace("new DynamicTexture(newNativeImage)", "new DynamicTexture(() -> \"MTR dynamic texture\", newNativeImage)") }
+			string(true) { replace("new DynamicTexture(nativeImage)", "new DynamicTexture(() -> \"MTR dynamic texture\", nativeImage)") }
 
 			// The server field on a player is private now; the level it is in still exposes the server.
 			string(true) { replace("context.player().server", "context.player().level().getServer()") }
@@ -128,11 +134,6 @@ stonecutter parameters {
 
 			// Render targets take a name for debugging, as the textures do.
 			string(true) { replace("new TextureTarget(", "new TextureTarget(\"MTR preview\", ") }
-
-			// Widgets follow the same retained model as everything else drawn on screen: what was a
-			// render method is now an extraction one. Only the name changed, the arguments being the
-			// same once the graphics context rename above has applied.
-			string(true) { replace("renderWidget(", "extractWidgetRenderState(") }
 
 			// The interface matrix is two dimensional now. Every transform in these two screens passes
 			// zero for the translation's third axis and one for the scale's, so flattening them costs
@@ -157,9 +158,9 @@ stonecutter parameters {
 			// than rewritten as a bare token, because the old names all survive on other types this code
 			// calls in the very same expressions: Entity kept getYRot, which the vehicle rendering reads
 			// off the player one argument away from reading it off the camera.
-			string(true) { replace("getMainCamera().getPosition()", "getMainCamera().position()") }
-			string(true) { replace("getMainCamera().getBlockPosition()", "getMainCamera().blockPosition()") }
-			string(true) { replace("getMainCamera().getYRot()", "getMainCamera().yRot()") }
+			string(true) { replace("getMainCamera().getPosition()", "$mainCamera.position()") }
+			string(true) { replace("getMainCamera().getBlockPosition()", "$mainCamera.blockPosition()") }
+			string(true) { replace("getMainCamera().getYRot()", "$mainCamera.yRot()") }
 			string(true) { replace("camera.getPosition()", "camera.position()") }
 			string(true) { replace("camera.getYRot()", "camera.yRot()") }
 			string(true) { replace("biomeEffects.getGrassColorOverride()", "biomeEffects.grassColorOverride()") }
@@ -199,24 +200,40 @@ stonecutter parameters {
 			string(true) { replace("RenderSystem.disableScissor()", "RenderSystem.disableScissorForRenderTypeDraws()") }
 
 			// The renderer is asked whether it draws off screen at all, rather than being asked about one
-			// block entity. All three overrides here answered true unconditionally, so nothing is lost.
+			// block entity. All overrides here answer true unconditionally, so nothing is lost.
 			string(true) { replace("shouldRenderOffScreen(T blockEntity)", "shouldRenderOffScreen()") }
+			string(true) { replace("shouldRenderOffScreen(BlockEyeCandy.EyeCandyBlockEntity blockEntity)", "shouldRenderOffScreen()") }
 
-			// Screens extract render state instead of drawing, so their entry points were renamed. The
-			// three argument render(context, mouseX, mouseY) that the widgets in this mod declare is
-			// their own and keeps its name, which is why the parameter list is spelled out in full here.
+			// Screens and widgets extract render state instead of drawing, so their entry points were
+			// renamed. The three argument render(context, mouseX, mouseY) that the widgets in this mod
+			// declare is their own and keeps its name, which is why the parameter list is spelled out in
+			// full here.
 			//
-			// The two declarations carry the parameter type through themselves. Patterns are matched
-			// against the original text and replacements are not looked at again, so the rule that
-			// renames GuiGraphics on its own never sees a span another rule has already claimed.
-			string(true) { replace("void render(GuiGraphics context, int mouseX, int mouseY, float delta)", "void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)") }
-			string(true) { replace("super.render(context, mouseX, mouseY, delta)", "super.extractRenderState(context, mouseX, mouseY, delta)") }
-			string(true) { replace("void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)", "void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)") }
-			string(true) { replace("renderBackground(context, mouseX, mouseY, delta)", "extractBackground(context, mouseX, mouseY, delta)") }
-
+			// The declarations carry the parameter type through themselves. Patterns are matched against
+			// the original text and replacements are not looked at again, so the rule that renames
+			// GuiGraphics on its own never sees a span another rule has already claimed.
+			//
 			// blitSprite selects the pipeline directly now instead of being handed a factory that built a
 			// render type from the texture.
-			string(true) { replace("context.blitSprite(RenderType::guiTextured, ", "context.blitSprite(RenderPipelines.GUI_TEXTURED, ") }
+			if (current.parsed < "26.4") {
+				string(true) { replace("renderWidget(", "extractWidgetRenderState(") }
+				string(true) { replace("void render(GuiGraphics context, int mouseX, int mouseY, float delta)", "void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)") }
+				string(true) { replace("super.render(context, mouseX, mouseY, delta)", "super.extractRenderState(context, mouseX, mouseY, delta)") }
+				string(true) { replace("void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)", "void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)") }
+				string(true) { replace("renderBackground(context, mouseX, mouseY, delta)", "extractBackground(context, mouseX, mouseY, delta)") }
+				string(true) { replace("context.blitSprite(RenderType::guiTextured, ", "context.blitSprite(RenderPipelines.GUI_TEXTURED, ") }
+			} else {
+				// The mouse position is asked of the context from 26.4 instead of being passed along.
+				val mouse = "final int mouseX = context.mouseX();\n\t\tfinal int mouseY = context.mouseY();"
+				string(true) { replace("void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {", "void extractWidgetRenderState(GuiGraphicsExtractor context) {\n\t\t$mouse") }
+				string(true) { replace("renderWidget(context, mouseX, mouseY, delta)", "extractWidgetRenderState(context)") }
+				string(true) { replace("renderWidget(context, mouseX, mouseY, 0)", "extractWidgetRenderState(context)") }
+				string(true) { replace("void render(GuiGraphics context, int mouseX, int mouseY, float delta) {", "void extractRenderState(GuiGraphicsExtractor context) {\n\t\t$mouse") }
+				string(true) { replace("super.render(context, mouseX, mouseY, delta)", "super.extractRenderState(context)") }
+				string(true) { replace("void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta)", "void extractBackground(GuiGraphicsExtractor context)") }
+				string(true) { replace("renderBackground(context, mouseX, mouseY, delta)", "extractBackground(context)") }
+				string(true) { replace("context.blitSprite(RenderType::guiTextured, ", "context.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, ") }
+			}
 
 			// A player entity answers for the level it is in directly; the command sender wording went
 			// with the command source abstraction that no longer sits on the entity.
@@ -269,9 +286,93 @@ stonecutter parameters {
 
 			// A player no longer reaches its server through a field of its own.
 			string(true) { replace("runServer(((ServerPlayer) player).server, (ServerPlayer) player)", "runServer(((ServerPlayer) player).level().getServer(), (ServerPlayer) player)") }
+		}
+	}
 
-			// The second texture site, matching the one already rewritten above.
-			string(true) { replace("new DynamicTexture(NativeImage.read(byteBuffer))", "new DynamicTexture(() -> \"MTR resource pack preview\", NativeImage.read(byteBuffer))") }
+	if (current.parsed >= "26.4") {
+		replacements {
+			// The low level graphics types moved out of Blaze3D into a library of their own, Renderpearl,
+			// in 26.3. The type names are unchanged, so only the import lines differ.
+			string(true) { replace("com.mojang.blaze3d.buffers.", "com.mojang.renderpearl.api.buffers.") }
+			string(true) { replace("com.mojang.blaze3d.textures.", "com.mojang.renderpearl.api.textures.") }
+			string(true) { replace("com.mojang.blaze3d.systems.RenderPass", "com.mojang.renderpearl.api.commands.RenderPass") }
+			string(true) { replace("com.mojang.blaze3d.systems.ScissorState", "com.mojang.renderpearl.util.ScissorState") }
+			string(true) { replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.renderer.pipeline.RenderPipelines") }
+
+			// Renamed with an unchanged constructor.
+			string(true) { replace("PlaceOnWaterBlockItem", "PlaceOnFluidBlockItem") }
+
+			// The heads-up display was split from the rest of the interface, and its events with it.
+			string(true) { replace("RenderGuiEvent", "RenderHudEvent") }
+
+			// Piston reactions were renamed to say what happens to the block.
+			string(true) { replace("PushReaction.BLOCK", "PushReaction.IMMOVEABLE") }
+			string(true) { replace("PushReaction.NORMAL", "PushReaction.PUSH_PULL") }
+
+			// Whether a fluid is falling follows from its level now instead of being passed in.
+			string(true) { replace("Fluids.WATER.getSource(false)", "Fluids.WATER.getSource()") }
+
+			// The current screen belongs to the interface now rather than to the client.
+			string(true) { replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(") }
+			string(true) { replace("minecraftClient.setScreen(", "minecraftClient.gui.setScreen(") }
+			string(true) { replace("Minecraft.getInstance().screen", "Minecraft.getInstance().gui.screen()") }
+			string(true) { replace("minecraftClient.screen", "minecraftClient.gui.screen()") }
+
+			// The accessors lost their prefix. The remaining reads of the camera are covered further up,
+			// together with the camera's own accessors.
+			string(true) { replace("gameRenderer.getMainCamera();", "gameRenderer.mainCamera();") }
+			string(true) { replace("getMainCamera().isDetached()", "mainCamera().isDetached()") }
+			string(true) { replace("levelRenderer.getLastViewDistance()", "levelExtractor.lastViewDistance()") }
+
+			// Images are always read as RGBA, which is the only format this mod asked for.
+			string(true) { replace("NativeImage.read(NativeImage.Format.RGBA, ", "NativeImage.read(") }
+
+			// Rotating by a quaternion has a name of its own; mulPose is left for matrices.
+			string(true) { replace("matrixStack.mulPose(Axis.", "matrixStack.rotate(Axis.") }
+
+			// Commands only take the game's own argument types now. Brigadier's still compile, but the
+			// server refuses to start when it meets one.
+			string(true) { replace("com.mojang.brigadier.arguments.StringArgumentType", "net.minecraft.commands.arguments.StringArgument") }
+			string(true) { replace("StringArgumentType", "StringArgument") }
+
+			// There is no buffer source any more. The mod has one of its own, which submits what is
+			// written into it.
+			string(true) { replace("net.minecraft.client.renderer.MultiBufferSource", "org.mtr.render.SubmitBufferSource") }
+			string(true) { replace("MultiBufferSource", "SubmitBufferSource") }
+			string(true) { replace("Minecraft.getInstance().renderBuffers().bufferSource()", "org.mtr.render.SubmitBufferSource.getCurrent()") }
+			string(true) { replace("minecraftClient.renderBuffers().bufferSource()", "org.mtr.render.SubmitBufferSource.getCurrent()") }
+
+			// What the interface is drawn with is described by a type of its own.
+			string(true) { replace(" RenderPipeline pipeline", " net.minecraft.client.gui.GuiPipeline pipeline") }
+			string(true) { replace("(RenderPipeline pipeline", "(net.minecraft.client.gui.GuiPipeline pipeline") }
+
+			// Elementa components describe themselves to an extractor instead of drawing. They carry on
+			// drawing here, into a buffer source that does the describing. Effects are applied by Elementa
+			// itself now, rather than by every component that draws something of its own.
+			for (name in listOf("matrixStack", "uMatrixStack")) {
+				string(true) { replace("void draw(UMatrixStack $name) {", "void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {\n\t\tfinal UMatrixStack $name = org.mtr.render.GuiBufferSource.begin(extractor);") }
+				string(true) { replace("super.draw($name);", "super.extractComponent(extractor);") }
+				string(true) { replace("\t\tbeforeDrawCompat($name);\n", "") }
+			}
+			string(true) { replace("void beforeDraw(UMatrixStack matrixStack) {", "void extractComponent(gg.essential.elementa.renderer.ElementaExtractor extractor) {") }
+			string(true) { replace("super.beforeDraw(matrixStack);", "super.extractComponent(extractor);") }
+
+			// The uniforms written for each draw were renamed, keeping the same values.
+			string(true) { replace("DynamicUniforms;", "DynamicGpuData;") }
+			string(true) { replace("DynamicUniforms.Transform", "DynamicGpuData.Transform") }
+			string(true) { replace("RenderSystem.getModelViewMatrix()", "RenderSystem.getModelViewStack()") }
+
+			// Saving a block entity for the client asks for less than a full lookup.
+			string(true) { replace("getUpdateTag(HolderLookup.Provider registries)", "getUpdateTag(net.minecraft.core.HolderGetter.Provider registries)") }
+
+			// The visibility of a widget is set through a method now.
+			string(true) { replace("button.visible = visible;", "button.setVisible(visible);") }
+			string(true) { replace("buttonGroup.visible = visible;", "buttonGroup.setVisible(visible);") }
+
+			// The drawing mode of a vertex format became an enum of its own. It is written out in full
+			// because the nested name was reached through an import that is still needed for the format.
+			string(true) { replace("com.mojang.blaze3d.vertex.VertexFormat.Mode", "com.mojang.renderpearl.api.pipeline.PrimitiveTopology") }
+			string(true) { replace("VertexFormat.Mode", "com.mojang.renderpearl.api.pipeline.PrimitiveTopology") }
 		}
 	}
 }

@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +36,7 @@ import org.mtr.core.tool.Angle;
 import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
 import org.mtr.data.RailType;
+import org.mtr.font.FontRenderHelper;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.item.ItemBrush;
 import org.mtr.item.ItemNodeModifierBase;
@@ -93,7 +95,8 @@ public final class RenderRails implements IGui {
 		final ObjectArrayList<Rail> railsToRender = new ObjectArrayList<>();
 		MinecraftClientData.getInstance().railWrapperList.values().forEach(railWrapper -> {
 			final Rail rail = railWrapper.getRail();
-			if (CullingHelper.getDistanceFromCameraToBox(rail.railMath.minX, rail.railMath.minY, rail.railMath.minZ, rail.railMath.maxX, rail.railMath.maxY, rail.railMath.maxZ) <= renderDistance) {
+			// The render distance has no vertical limit, so the height of the rail is left out
+			if (CullingHelper.getDistanceFromCameraToBox(rail.railMath.minX, Double.NEGATIVE_INFINITY, rail.railMath.minZ, rail.railMath.maxX, Double.POSITIVE_INFINITY, rail.railMath.maxZ) <= renderDistance) {
 				railsToRender.add(rail);
 			}
 		});
@@ -410,11 +413,11 @@ public final class RenderRails implements IGui {
 	private static int renderRailStat(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, String title, String data, int line) {
 		int newLine = line - 9;
 		final Font textRenderer = Minecraft.getInstance().font;
-		textRenderer.drawInBatch(data, -textRenderer.width(data) / 2F, newLine, ARGB_WHITE, true, matrixStack.last().pose(), vertexConsumerProvider, Font.DisplayMode.NORMAL, 0, DEFAULT_LIGHT);
+		FontRenderHelper.drawInWorld(matrixStack, vertexConsumerProvider, Component.literal(data).getVisualOrderText(), -textRenderer.width(data) / 2F, newLine, ARGB_WHITE, true, DEFAULT_LIGHT);
 		matrixStack.pushPose();
 		matrixStack.scale(0.5F, 0.5F, 0.5F);
 		newLine -= 5;
-		textRenderer.drawInBatch(title, -textRenderer.width(title) / 2F, newLine * 2, ARGB_WHITE, true, matrixStack.last().pose(), vertexConsumerProvider, Font.DisplayMode.NORMAL, 0, DEFAULT_LIGHT);
+		FontRenderHelper.drawInWorld(matrixStack, vertexConsumerProvider, Component.literal(title).getVisualOrderText(), -textRenderer.width(title) / 2F, newLine * 2, ARGB_WHITE, true, DEFAULT_LIGHT);
 		matrixStack.popPose();
 		return newLine - 1;
 	}

@@ -130,6 +130,7 @@ public class VehicleRidingMovement {
 		if (canMountOn(vehicleId)) {
 			for (final AABB floorOrDoorway : openFloorsAndDoorways) {
 				if (RenderVehicleHelper.boxContains(floorOrDoorway, x, y, z)) {
+					final boolean justMounted = ridingVehicleId == 0;
 					ridingDepotId = depotId;
 					ridingSidingId = sidingId;
 					ridingVehicleId = vehicleId;
@@ -142,7 +143,8 @@ public class VehicleRidingMovement {
 					ridingPositionCache = null;
 					ridingYawDifference = null;
 					previousVehicleYaw = yaw;
-					if (ridingVehicleId == 0) {
+					// Tell the server right away, otherwise a player standing still will be kicked for flying
+					if (justMounted) {
 						sendUpdate(false);
 					}
 				}

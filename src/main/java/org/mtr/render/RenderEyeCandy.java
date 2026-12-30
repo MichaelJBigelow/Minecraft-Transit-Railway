@@ -56,6 +56,14 @@ public class RenderEyeCandy extends BlockEntityRendererExtension<BlockEyeCandy.E
 		}
 	}
 
+	/**
+	 * Objects can be a lot larger than the block, or moved away from it
+	 */
+	@Override
+	public boolean shouldRenderOffScreen(BlockEyeCandy.EyeCandyBlockEntity blockEntity) {
+		return true;
+	}
+
 	@Override
 	public boolean shouldRender(BlockEyeCandy.EyeCandyBlockEntity entity, Vec3 position) {
 		return true;

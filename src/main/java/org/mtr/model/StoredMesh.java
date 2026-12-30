@@ -94,11 +94,19 @@ public final class StoredMesh {
 	// colour the older code set no longer existing.
 	public void draw(RenderPass renderPass, GpuBufferSlice transform) {
 		if (buffer != null) {
+//? if >= 26.4 {
+			renderPass.setVertexBuffer(0, buffer.slice());
+//? } else {
 			renderPass.setVertexBuffer(0, buffer);
+//? }
 			final RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(drawMode);
 			renderPass.setIndexBuffer(autoStorageIndexBuffer.getBuffer(indexCount), autoStorageIndexBuffer.type());
 			renderPass.setUniform("DynamicTransforms", transform);
+//? if >= 26.4 {
+			renderPass.drawIndexed(indexCount, 1, 0, 0, 0);
+//? } else {
 			renderPass.drawIndexed(0, 0, indexCount, 1);
+//? }
 		}
 	}
 *///? } else {

@@ -68,6 +68,17 @@ public class CustomResourceLoader {
 	 * fetches always return identical content.
 	 */
 	private static final ConcurrentMap<String, String> RESOURCE_CACHE = new ConcurrentHashMap<>();
+	private static final ResourceProvider RESOURCE_PROVIDER = new ResourceProvider() {
+		@Override
+		public String get(ResourceLocation identifier) {
+			return readResource(identifier);
+		}
+
+		@Override
+		public byte[] getBytes(ResourceLocation identifier) {
+			return readResourceBytes(identifier);
+		}
+	};
 	private static final Object2ObjectAVLTreeMap<TransportMode, ObjectArrayList<VehicleResource>> VEHICLES = new Object2ObjectAVLTreeMap<>();
 	private static final Object2ObjectAVLTreeMap<TransportMode, Object2ObjectAVLTreeMap<String, ObjectBooleanImmutablePair<VehicleResource>>> VEHICLES_CACHE = new Object2ObjectAVLTreeMap<>();
 	private static final Object2ObjectAVLTreeMap<TransportMode, Object2ObjectAVLTreeMap<String, Object2ObjectAVLTreeMap<String, ObjectArrayList<String>>>> VEHICLES_TAGS = new Object2ObjectAVLTreeMap<>();
@@ -118,13 +129,13 @@ public class CustomResourceLoader {
 
 		final ObjectArrayList<SignResource> defaultSigns = new ObjectArrayList<>();
 
-		final RailResource defaultRailResource = new RailResource(DEFAULT_RAIL_ID, "Default", CustomResourceLoader::readResource);
+		final RailResource defaultRailResource = new RailResource(DEFAULT_RAIL_ID, "Default", RESOURCE_PROVIDER);
 		RAILS.add(defaultRailResource);
 		RAILS_CACHE.put(DEFAULT_RAIL_ID, defaultRailResource);
 
 		ResourceManagerHelper.readAllResources(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, CUSTOM_RESOURCES_ID + ".json"), inputStream -> {
 			try {
-				final CustomResources customResources = CustomResourcesConverter.convert(Config.readResource(inputStream).getAsJsonObject(), CustomResourceLoader::readResource);
+				final CustomResources customResources = CustomResourcesConverter.convert(Config.readResource(inputStream).getAsJsonObject(), RESOURCE_PROVIDER);
 				customResources.iterateVehicles(vehicleResource -> registerVehicle(vehicleResource, false));
 				customResources.iterateSigns(signResource -> {
 					if (signResource.isDefault) {
@@ -154,7 +165,7 @@ public class CustomResourceLoader {
 		// TODO temporary code for loading models pending migration
 		ResourceManagerHelper.readAllResources(ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, CUSTOM_RESOURCES_PENDING_MIGRATION_ID + ".json"), inputStream -> {
 			try {
-				CustomResourcesConverter.convert(Config.readResource(inputStream).getAsJsonObject(), CustomResourceLoader::readResource).iterateVehicles(vehicleResource -> registerVehicle(vehicleResource, false));
+				CustomResourcesConverter.convert(Config.readResource(inputStream).getAsJsonObject(), RESOURCE_PROVIDER).iterateVehicles(vehicleResource -> registerVehicle(vehicleResource, false));
 			} catch (Exception e) {
 				MTR.LOGGER.error("Failed to parse pending-migration custom resources from {}.json — skipping this resource pack entry", CUSTOM_RESOURCES_PENDING_MIGRATION_ID, e);
 			}
@@ -166,12 +177,12 @@ public class CustomResourceLoader {
 		CustomResourcesConverter.convertRails(railResource -> {
 			RAILS.add(railResource);
 			RAILS_CACHE.put(railResource.getId(), railResource);
-		}, CustomResourceLoader::readResource);
+		}, RESOURCE_PROVIDER);
 
 		CustomResourcesConverter.convertObjects(objectResource -> {
 			OBJECTS.add(objectResource);
 			OBJECTS_CACHE.put(objectResource.getId(), objectResource);
-		}, CustomResourceLoader::readResource);
+		}, RESOURCE_PROVIDER);
 
 		VEHICLES.forEach((transportMode, vehicleResources) -> validateDataset("Vehicle", vehicleResources, VehicleResource::getId));
 		validateDataset("Sign", SIGNS, signResource -> signResource.signId);
@@ -409,5 +420,21 @@ public class CustomResourceLoader {
 				return ResourceManagerHelper.readResource(identifier);
 			}
 		});
+	}
+
+	/**
+	 * Read a resource that is not text. Not cached, because each one is only read by a single model.
+	 */
+	private static byte[] readResourceBytes(ResourceLocation identifier) {
+		if (Keys.DEBUG) {
+			try {
+				return Files.readAllBytes(Minecraft.getInstance().gameDirectory.toPath().resolve("../src/main/resources/assets").resolve(identifier.getNamespace()).resolve(identifier.getPath()));
+			} catch (Exception e) {
+				MTR.LOGGER.error("Failed to read debug-mode resource [{}] from the development source tree", identifier, e);
+				return new byte[0];
+			}
+		} else {
+			return ResourceManagerHelper.readResourceBytes(identifier);
+		}
 	}
 }

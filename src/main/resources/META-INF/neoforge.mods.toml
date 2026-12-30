@@ -10,6 +10,7 @@ displayName = "${mod_name}"
 authors = "${mod_author}"
 description = "${mod_description}"
 logoFile = "assets/mtr/textures/block/sign/logo.png"
+iconFile = "assets/mtr/textures/block/sign/logo.png"
 
 [["dependencies.${mod_id}"]]
 modId = "neoforge"

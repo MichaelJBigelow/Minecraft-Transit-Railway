@@ -55,6 +55,7 @@ public abstract class BlockTrainSensorBase extends Block implements EntityBlock 
 *///? } else {
 			final long[] routeIdsArray = nbtCompound.getLongArray(KEY_ROUTE_IDS);
 //? }
+			filterRouteIds.clear();
 			for (final long routeId : routeIdsArray) {
 				filterRouteIds.add(routeId);
 			}

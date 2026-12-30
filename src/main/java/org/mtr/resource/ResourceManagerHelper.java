@@ -63,6 +63,22 @@ public final class ResourceManagerHelper {
 	}
 
 	/**
+	 * Read the resource identified by {@code identifier} as it is. Returns an empty array if the
+	 * resource is missing or reading fails.
+	 */
+	public static byte[] readResourceBytes(ResourceLocation identifier) {
+		final byte[][] bytes = {new byte[0]};
+		readResource(identifier, inputStream -> {
+			try {
+				bytes[0] = IOUtils.toByteArray(inputStream);
+			} catch (Exception e) {
+				MTR.LOGGER.error("Failed to read resource [{}]", identifier, e);
+			}
+		});
+		return bytes[0];
+	}
+
+	/**
 	 * Read <b>every</b> resource matching the identifier across all active resource packs,
 	 * invoking the consumer once per pack. Used to merge data from packs that all ship the
 	 * same well-known manifest path (e.g. {@code mtr:mtr_custom_resources.json}).

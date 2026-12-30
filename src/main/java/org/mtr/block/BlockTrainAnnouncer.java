@@ -67,6 +67,7 @@ public class BlockTrainAnnouncer extends BlockTrainSensorBase {
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
+			super.readNbt(nbtCompound);
 //? if >= 26.1 {
 /*			message = nbtCompound.getStringOr(KEY_MESSAGE, "");
 			soundId = nbtCompound.getStringOr(KEY_SOUND_ID, "");
@@ -80,6 +81,7 @@ public class BlockTrainAnnouncer extends BlockTrainSensorBase {
 
 		@Override
 		protected void writeNbt(CompoundTag nbtCompound) {
+			super.writeNbt(nbtCompound);
 			nbtCompound.putString(KEY_MESSAGE, message);
 			nbtCompound.putString(KEY_SOUND_ID, soundId);
 			nbtCompound.putInt(KEY_DELAY, delay);

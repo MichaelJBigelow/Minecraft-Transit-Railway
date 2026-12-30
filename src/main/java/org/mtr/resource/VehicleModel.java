@@ -1,7 +1,6 @@
 package org.mtr.resource;
 
 import net.minecraft.resources.ResourceLocation;
-import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.core.serializer.JsonReader;
@@ -160,7 +159,7 @@ public final class VehicleModel extends VehicleModelSchema {
 	 * on the file extension:
 	 * <ul>
 	 *   <li>{@code .bbmodel} → {@link BlockbenchModelLoader}</li>
-	 *   <li>{@code .obj}     → {@link ObjModelLoader}</li>
+	 *   <li>{@code .obj}, {@code .mqo}, {@code .mqoz} → {@link ObjModelLoader}</li>
 	 *   <li>anything else    → an empty Blockbench loader, with an error logged</li>
 	 * </ul>
 	 *
@@ -177,19 +176,11 @@ public final class VehicleModel extends VehicleModelSchema {
 			// thread — see docs/PERFORMANCE.md §1.2.
 			blockbenchModelLoader.loadModel(() -> new BlockbenchModel(new JsonReader(Utilities.parseJson(resourceProvider.get(CustomResourceTools.formatIdentifierWithDefault(modelResource, "bbmodel"))))));
 			modelLoaderBase = blockbenchModelLoader;
-		} else if (modelResource.endsWith(".obj")) {
-			final ObjModelLoader objModelLoader = new ObjModelLoader(texture);
-			// Resource fetch itself happens here (cheap when cached, off the main thread
-			// once the cache is warm); the heavy ObjReader / MtlReader / face walk runs on
-			// the worker — see docs/PERFORMANCE.md §1.2.
-			objModelLoader.loadModel(
-				resourceProvider.get(CustomResourceTools.formatIdentifierWithDefault(modelResource, "obj")),
-				mtlString -> resourceProvider.get(CustomResourceTools.getResourceFromSamePath(modelResource, mtlString, "mtl")),
-				textureString -> StringUtils.isEmpty(textureString) ? ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png") : StringUtils.equals(textureString, "default.png") ? texture : CustomResourceTools.getResourceFromSamePath(modelResource, textureString, "png"),
-				true, flipTextureV
-			);
+		} else if (ModelResourceLoader.isSupportedModelResource(modelResource)) {
+			// The heavy ObjReader / MtlReader / face walk runs on the worker — see
+			// docs/PERFORMANCE.md §1.2.
 			// TODO transform object if needed
-			modelLoaderBase = objModelLoader;
+			modelLoaderBase = ModelResourceLoader.loadModel(modelResource, texture, flipTextureV, resourceProvider);
 		} else {
 			MTR.LOGGER.error("[{}] Invalid model!", texture.toString());
 			final BlockbenchModelLoader blockbenchModelLoader = new BlockbenchModelLoader(texture);

@@ -17,8 +17,14 @@ repositories {
 	// Transport Simulation Core can be built from source and published locally, which is the only
 	// route that works without GitHub credentials. Restricted to that single module so every other
 	// dependency keeps resolving from its canonical remote instead of a stale local artifact.
+	//
+	// UniversalCraft has no official NeoForge build for Minecraft 26.4, so that one is also built from
+	// its published source and installed locally.
 	mavenLocal {
-		content { includeModule("org.mtr", "transport-simulation-core") }
+		content {
+			includeModule("org.mtr", "transport-simulation-core")
+			includeModule("gg.essential", "universalcraft-26.4-neoforge")
+		}
 	}
 	mavenCentral()
 	maven { url = uri("https://repo.codemc.org/repository/maven-public") } // Occlusion Culling
@@ -113,6 +119,20 @@ dependencies {
 neoForge {
 	version = property("dependency.neoforge") as String
 
+	// Each side and Minecraft version gets its own game directory, so worlds are never opened by a
+	// different version by accident.
+	runs {
+		register("client") {
+			client()
+			gameDirectory = rootProject.file("run/${sc.current.version}-client")
+		}
+		register("server") {
+			server()
+			programArgument("--nogui")
+			gameDirectory = rootProject.file("run/${sc.current.version}-server")
+		}
+	}
+
 	mods {
 		register(property("mod.id") as String) {
 			sourceSet(sourceSets["main"])
@@ -162,6 +182,20 @@ tasks {
 		if (sc.current.parsed >= "1.21.4") {
 			filesMatching("data/mtr/recipe/*.json") {
 				filter(mapOf("renameItems" to (sc.current.parsed >= "26.1")), org.mtr.RecipeIngredientFilter::class.java)
+			}
+		}
+
+		// Loot tables changed shape by 26.4 and the old names are skipped in silence, so they are rewritten
+		// as well. The game looks for the drops of a block in "blocks" while the source keeps them in
+		// "block", where they are never found, so they are moved on the way.
+		if (sc.current.parsed >= "26.4") {
+			filesMatching("data/mtr/loot_table/block/*.json") {
+				filter(org.mtr.LootTableFilter::class.java)
+				path = path.replace("/loot_table/block/", "/loot_table/blocks/")
+			}
+			// The side of a quartz pillar was renamed too, which left the station colored one untextured.
+			filesMatching("assets/mtr/models/block/station_color_quartz_pillar*.json") {
+				filter { line -> line.replace("block/quartz_pillar\"", "block/quartz_pillar_side\"") }
 			}
 		}
 

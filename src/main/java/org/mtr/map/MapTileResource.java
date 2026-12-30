@@ -14,6 +14,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import org.jspecify.annotations.Nullable;
+//? if >= 26.4 {
+/*import com.mojang.blaze3d.platform.NativeImage;
+import gg.essential.universal.utils.ReleasedDynamicTexture;
+*///? }
 import org.mtr.cache.CachedFileResource;
 import org.mtr.libraries.it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -25,8 +29,15 @@ import java.nio.file.Path;
 
 public final class MapTileResource extends CachedFileResource {
 
+//? if >= 26.4 {
+	/*// Every pixel used to be a quad in a mesh that stayed on the GPU. Menus can no longer draw such a mesh,
+	// so the tile is an image instead, which looks the same.
+	@Nullable
+	private ReleasedDynamicTexture texture;
+*///? } else {
 	@Nullable
 	private StoredMesh vertexBuffer;
+//? }
 
 	private final Level world;
 	private final MapTileProvider.MapType mapType;
@@ -136,6 +147,38 @@ public final class MapTileResource extends CachedFileResource {
 		return imageConverter.modified ? imageConverter.convert() : oldData;
 	}
 
+//? if >= 26.4 {
+	/*@Override
+	protected void dataUpdated(byte @Nullable [] data) {
+		if (data == null) {
+			texture = null;
+		} else {
+			final int[] pixels = new ImageConverter(data).pixels;
+			final NativeImage nativeImage = new NativeImage(MapTileProvider.TILE_SIZE, MapTileProvider.TILE_SIZE, true);
+			boolean hasPixels = false;
+
+			for (int i = 0; i < pixels.length; i++) {
+				if (pixels[i] >>> 24 != 0) {
+					nativeImage.setPixel(i % MapTileProvider.TILE_SIZE, i / MapTileProvider.TILE_SIZE, pixels[i]);
+					hasPixels = true;
+				}
+			}
+
+			if (hasPixels) {
+				// Uploads the image when it is first drawn, and releases it once it is no longer used
+				texture = new ReleasedDynamicTexture(nativeImage);
+			} else {
+				nativeImage.close();
+				texture = null;
+			}
+		}
+	}
+
+	@Nullable
+	public ReleasedDynamicTexture getTexture() {
+		return texture;
+	}
+*///? } else {
 	@Override
 	protected void dataUpdated(byte @Nullable [] data) {
 		if (data == null) {
@@ -193,6 +236,7 @@ public final class MapTileResource extends CachedFileResource {
 	public StoredMesh getVertexBuffer() {
 		return vertexBuffer;
 	}
+//? }
 
 	/**
 	 * Get the block colour at the specified position, taking into account grass, foliage, and water colours.

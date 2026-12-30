@@ -18,7 +18,10 @@ public class ReloadCustomResourcesScreen extends ScreenBase implements IGui {
 
 	@Override
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+//? if < 26.1 {
+		// The game has already drawn the background from 26.1, and refuses to blur what is behind it twice
 		renderBackground(context, mouseX, mouseY, delta);
+//? }
 		context.drawCenteredString(Minecraft.getInstance().font, resourceReloadingInProgressText, width / 2, height / 2 - TEXT_HEIGHT / 2, ARGB_WHITE);
 		super.render(context, mouseX, mouseY, delta);
 

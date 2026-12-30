@@ -49,7 +49,8 @@ import org.mtr.fabric.MTRFabric;
 //? }
 
 //? if neoforge {
-/*import net.minecraft.client.renderer.ItemBlockRenderTypes;
+/*import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.fml.loading.FMLPaths;
 import org.mtr.neoforge.ModEventBus;
@@ -69,8 +70,12 @@ public final class RegistryClient {
 //? }
 
 //? if neoforge {
-		/*ModEventBusClient.BLOCK_ENTITY_RENDERERS.add(event -> event.registerBlockEntityRenderer(blockEntityType.get(), factory));
-//
+/*//? if >= 26.4 {
+		// The game links a renderer to its block entity type by giving both the same name.
+		ModEventBusClient.BLOCK_ENTITY_RENDERERS.add(registerHelper -> registerHelper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType.get()), factory));
+//? } else {
+		ModEventBusClient.BLOCK_ENTITY_RENDERERS.add(event -> event.registerBlockEntityRenderer(blockEntityType.get(), factory));
+//? }
 *///? }
 	}
 

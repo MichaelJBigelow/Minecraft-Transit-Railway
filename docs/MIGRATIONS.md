@@ -223,32 +223,25 @@ yourself wanting to call `get()` on a `VehicleModel`'s loader, you almost certai
 - [`VehicleModel.getModelLoaderBase`](../common/src/main/java/org/mtr/resource/VehicleModel.java) lines 133–159.
 - [`StoredModelResourceBase.load`](../common/src/main/java/org/mtr/resource/StoredModelResourceBase.java) lines 20–45.
 
-Both branches do the same `.bbmodel` / `.obj` / fallback dispatch, call
-`new BlockbenchModelLoader(...)` or `new ObjModelLoader(...)`, and route the same texture
-resolvers in. Both carry the same `// TODO transform object if needed` comment (line 38 of
-`StoredModelResourceBase`, line 149 of `VehicleModel`). The duplication is the reason
-those two TODOs are stuck — fixing one requires touching the other.
+Both branches do the same `.bbmodel` / OBJ / fallback dispatch and call
+`new BlockbenchModelLoader(...)` themselves. The OBJ half is already shared:
+[`ModelResourceLoader`](../src/main/java/org/mtr/resource/ModelResourceLoader.java) decides
+whether a resource is supported (`.obj`, and Metasequoia's `.mqo` and `.mqoz`, which are converted
+to OBJ first) and routes the texture and material resolvers in. The Blockbench half is still
+duplicated, and so is the `// TODO transform object if needed` comment at both call sites.
 
 **Finish line**
 
-Extract a single static factory:
-
-```java
-package org.mtr.resource;
-
-public final class ModelLoaderFactory {
-	public static ModelLoaderBase create(String modelResource, String textureResource, ResourceProvider resourceProvider, boolean flipTextureV) { … }
-}
-```
-
-…and route both call sites through it. Resolve the `// TODO transform object if needed`
-once at that single site (the open question is whether OBJ vertices need a coordinate-system
-flip; the answer is the same wherever the OBJ comes from).
+Move the `.bbmodel` branch into `ModelResourceLoader` too, returning a `ModelLoaderBase`, and route
+both call sites through it. Resolve the `// TODO transform object if needed` once at that single
+site (the open question is whether OBJ vertices need a coordinate-system flip; the answer is the
+same wherever the OBJ comes from).
 
 **Pitfall**
 
 If you need to add a new model format (e.g. `.gltf`), do **not** add it in both call sites
-separately. Extract the factory **first**, then add the new branch in one place.
+separately. Add it to `ModelResourceLoader`, as was done for `.mqo` and `.mqoz`. The website has a
+list of accepted file types of its own, in `edit.component.ts` and `manage-resources.dialog.ts`.
 
 ## 7. `StoredModelResourceBase.preload()` is a no-op marked `// TODO`
 
@@ -656,6 +649,13 @@ never showed it because the meshes were built extended from the start. `NewOptim
 keeps one mesh per layout its layer has been seen to report, reading the layout just before each
 batch and building a missing one ahead of the pass. The general rule: read `renderLayer.format()`
 at draw time, never cache it.
+
+Iris also draws the world a second time for shadows, and that covers only terrain, entities and
+block entities. Up to 4.0 the mod drew through a dummy entity and got its shadows that way; the
+events it draws from now are not fired for them. On 26.4.1 `IrisShadows` registers the callback
+Iris has for this, by reflection because Iris is optional, and draws what `MainRenderer` gathered
+for the frame again without simulating anything. The option to disable shadows for shaders is read
+there. The older versions have nothing like this yet, so the option does nothing on them.
 
 The same rule cuts the other way for a buffered draw: a vertex missing an element the format
 declares is refused outright rather than defaulted. The line layer's new width element took the

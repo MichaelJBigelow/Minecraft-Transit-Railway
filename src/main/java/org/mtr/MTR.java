@@ -151,7 +151,7 @@ public final class MTR {
 					// Generate depot(s) by name
 					.then(depotOperationFromCommand(Commands.literal("generatePath"), DepotOperation.GENERATE))
 					// Clear depot(s) by name
-					.then(depotOperationFromCommand(Commands.literal("clearTrains"), DepotOperation.CLEAR))
+					.then(depotOperationFromCommand(Commands.literal("clearVehicles"), DepotOperation.CLEAR))
 					// Instant deploy depot(s) by name
 					.then(depotOperationFromCommand(Commands.literal("instantDeploy"), DepotOperation.INSTANT_DEPLOY))
 					// Force copy a world backup from one folder another

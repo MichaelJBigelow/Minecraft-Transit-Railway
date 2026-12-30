@@ -16,6 +16,7 @@ import java.awt.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Wavefront OBJ loader producing {@link NewOptimizedModelGroup}s grouped by material.
@@ -62,11 +63,19 @@ public final class ObjModelLoader extends ModelLoaderBase {
 	 *                        opposite corner
 	 */
 	public void loadModel(String objString, Function<String, String> mtlResolver, Function<String, ResourceLocation> textureResolver, boolean splitModel, boolean flipTextureV) {
+		loadModel(() -> objString, mtlResolver, textureResolver, splitModel, flipTextureV);
+	}
+
+	/**
+	 * Same as {@link #loadModel(String, Function, Function, boolean, boolean)}, but the OBJ text is
+	 * also produced on the worker thread. Use this if it has to be converted from another format.
+	 */
+	public void loadModel(Supplier<String> objSupplier, Function<String, String> mtlResolver, Function<String, ResourceLocation> textureResolver, boolean splitModel, boolean flipTextureV) {
 		if (canLoadModel()) {
 			parseStarted();
 			MainRenderer.WORKER_THREAD.worker.submit(() -> {
 				try {
-					final Obj sourceObj = ObjReader.read(IOUtils.toInputStream(objString, StandardCharsets.UTF_8));
+					final Obj sourceObj = ObjReader.read(IOUtils.toInputStream(objSupplier.get(), StandardCharsets.UTF_8));
 					final Object2ObjectOpenHashMap<String, Mtl> materials = new Object2ObjectOpenHashMap<>();
 					sourceObj.getMtlFileNames().forEach(mtlFileName -> {
 						try {
@@ -151,8 +160,9 @@ public final class ObjModelLoader extends ModelLoaderBase {
 
 	private static StoredVertexData writeVertex(Obj obj, ObjFace face, int faceVertexIndex, boolean flipTextureV, @Nullable Color color) {
 		final FloatTuple vertex = obj.getVertex(face.getVertexIndex(faceVertexIndex));
-		final FloatTuple uv = obj.getTexCoord(face.getTexCoordIndex(faceVertexIndex));
-		final FloatTuple normal = obj.getNormal(face.getNormalIndex(faceVertexIndex));
+		// Faces that only have a colour may leave these out
+		final FloatTuple uv = face.containsTexCoordIndices() ? obj.getTexCoord(face.getTexCoordIndex(faceVertexIndex)) : FloatTuples.create(0, 0);
+		final FloatTuple normal = face.containsNormalIndices() ? obj.getNormal(face.getNormalIndex(faceVertexIndex)) : FloatTuples.create(0, 1, 0);
 		return new StoredVertexData(
 			vertex.getX(), vertex.getY(), vertex.getZ(),
 			color == null ? new Color(0xFF, 0xFF, 0xFF, 0xFF) : color,

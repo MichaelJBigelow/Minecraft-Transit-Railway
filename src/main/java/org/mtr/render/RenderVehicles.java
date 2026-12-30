@@ -478,7 +478,7 @@ public final class RenderVehicles {
 			final StoredMatrixTransformations storedMatrixTransformations = getStoredMatrixTransformations(offsetVector == null, playerRenderingPositionAndRotation, -oscillationAmount / 2);
 
 			// Render player
-			MainRenderer.scheduleRender(QueuedRenderLayer.INTERIOR, (matrixStack, vertexConsumer, offset) -> {
+			MainRenderer.scheduleEntityRender(QueuedRenderLayer.INTERIOR, (matrixStack, offset) -> {
 				storedMatrixTransformations.transform(matrixStack, offset);
 				Drawing.rotateXDegrees(matrixStack, 180);
 				Drawing.rotateYRadians(matrixStack, (float) (Math.PI + additionalRotation));

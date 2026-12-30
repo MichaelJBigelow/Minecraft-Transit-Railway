@@ -73,15 +73,17 @@ public abstract class ItemNodeModifierBase extends ItemBlockClickingBase {
 	@Override
 	protected boolean clickCondition(UseOnContext context) {
 		final Level world = context.getLevel();
-		final Block blockStart = world.getBlockState(context.getClickedPos()).getBlock();
-		if (blockStart instanceof BlockNode blockNode) {
-			if (blockNode.transportMode == TransportMode.AIRPLANE) {
-				return forAirplaneNode;
-			} else {
-				return blockNode.transportMode.continuousMovement ? forContinuousMovementNode : forNonContinuousMovementNode;
-			}
+		return world.getBlockState(context.getClickedPos()).getBlock() instanceof BlockNode blockNode && isForNode(blockNode);
+	}
+
+	/**
+	 * @return whether this item can be used on the type of node
+	 */
+	protected final boolean isForNode(BlockNode blockNode) {
+		if (blockNode.transportMode == TransportMode.AIRPLANE) {
+			return forAirplaneNode;
 		} else {
-			return false;
+			return blockNode.transportMode.continuousMovement ? forContinuousMovementNode : forNonContinuousMovementNode;
 		}
 	}
 

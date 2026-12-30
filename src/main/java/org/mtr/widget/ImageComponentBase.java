@@ -11,6 +11,10 @@ import gg.essential.universal.vertex.UBufferBuilder;
 import gg.essential.universal.vertex.UBuiltBuffer;
 import gg.essential.universal.vertex.UVertexConsumer;
 import kotlin.Unit;
+//? if >= 26.4 {
+/*import gg.essential.universal.render.UGpuSampler;
+import org.mtr.render.GuiBufferSource;
+*///? }
 import lombok.Setter;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -32,9 +36,11 @@ public abstract class ImageComponentBase extends UIComponent {
 	private int activeTextureIndex;
 	private final ReleasedDynamicTexture[] releasedDynamicTextures;
 
+//? if < 26.4 {
 	private static final URenderPipeline COLOR_QUAD_PIPELINE = createRenderPipeline("mtr:color_quad", UGraphics.CommonVertexFormats.POSITION_COLOR, false);
 	private static final URenderPipeline COLOR_QUAD_PIPELINE_ALPHA = createRenderPipeline("mtr:color_quad", UGraphics.CommonVertexFormats.POSITION_COLOR, true);
 	private static final URenderPipeline TEXTURE_COLOR_QUAD_PIPELINE = createRenderPipeline("mtr:texture_color_quad", UGraphics.CommonVertexFormats.POSITION_TEXTURE_COLOR, false);
+//? }
 	private static final int CYLINDER_EDGES = 16;
 
 	public ImageComponentBase(ReleasedDynamicTexture... releasedDynamicTextures) {
@@ -78,6 +84,19 @@ public abstract class ImageComponentBase extends UIComponent {
 
 	public abstract void renderTexture(UMatrixStack matrixStack, UVertexConsumer vertexConsumer);
 
+//? if >= 26.4 {
+	/*// The sampler that dynamic textures use on the other versions
+	private static final UGpuSampler DYNAMIC_TEXTURE_SAMPLER = UGpuSampler.Companion.get(UGpuSampler.AddressMode.REPEAT, UGpuSampler.AddressMode.REPEAT, UGpuSampler.FilterMode.LINEAR, UGpuSampler.FilterMode.NEAREST, true);
+
+	// Everything is blended now, which makes no difference to colors that are opaque
+	public static void drawRectangle(Consumer<UVertexConsumer> consumer, boolean hasAlpha) {
+		GuiBufferSource.draw(null, DYNAMIC_TEXTURE_SAMPLER, consumer);
+	}
+
+	public static void drawTexture(ReleasedDynamicTexture releasedDynamicTexture, Consumer<UVertexConsumer> consumer) {
+		GuiBufferSource.draw(releasedDynamicTexture.getGpuTextureView(), DYNAMIC_TEXTURE_SAMPLER, consumer);
+	}
+*///? } else {
 	public static void drawRectangle(Consumer<UVertexConsumer> consumer, boolean hasAlpha) {
 		final UBufferBuilder bufferBuilder = UBufferBuilder.create(UGraphics.DrawMode.QUADS, UGraphics.CommonVertexFormats.POSITION_COLOR);
 		consumer.accept(bufferBuilder);
@@ -116,6 +135,7 @@ public abstract class ImageComponentBase extends UIComponent {
 			MTR.LOGGER.error("", e);
 		}
 	}
+//? }
 
 	public static void drawShadedQuad(UMatrixStack matrixStack, UVertexConsumer vertexConsumer, double x1, double y1, double z1, double x2, double y2, double z2, double x3, double y3, double z3, double x4, double y4, double z4, Color color) {
 		final Vec3 v1 = new Vec3(x2 - x1, y2 - y1, z2 - z1);
@@ -205,6 +225,7 @@ public abstract class ImageComponentBase extends UIComponent {
 		}
 	}
 
+//? if < 26.4 {
 	private static URenderPipeline createRenderPipeline(String id, UGraphics.CommonVertexFormats commonVertexFormats, boolean hasAlpha) {
 		final URenderPipeline.Builder builder = URenderPipeline.Companion.builderWithDefaultShader(id, UGraphics.DrawMode.QUADS, commonVertexFormats);
 		builder.setDepthTest(URenderPipeline.DepthTest.LessOrEqual);
@@ -214,4 +235,5 @@ public abstract class ImageComponentBase extends UIComponent {
 		}
 		return builder.build();
 	}
+//? }
 }

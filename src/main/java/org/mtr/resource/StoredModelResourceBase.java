@@ -1,16 +1,13 @@
 package org.mtr.resource;
 
 import net.minecraft.resources.ResourceLocation;
-import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
-import org.mtr.MTR;
 import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.model.BlockbenchModelLoader;
 import org.mtr.model.NewOptimizedModel;
-import org.mtr.model.ObjModelLoader;
 import org.mtr.render.MainRenderer;
 import org.mtr.render.StoredMatrixTransformations;
 
@@ -36,7 +33,7 @@ public interface StoredModelResourceBase {
 	@Nullable
 	default Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> load(String modelResource, String textureResource, boolean flipTextureV, double modelYOffset, ResourceProvider resourceProvider) {
 		final boolean isBlockbench = modelResource.endsWith(".bbmodel");
-		final boolean isObj = modelResource.endsWith(".obj");
+		final boolean isObj = ModelResourceLoader.isSupportedModelResource(modelResource);
 		final ResourceLocation defaultTexture = CustomResourceTools.formatIdentifierWithDefault(textureResource, "png");
 		final Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>> models;
 
@@ -46,15 +43,8 @@ public interface StoredModelResourceBase {
 			blockbenchModelLoader.loadModel(() -> new BlockbenchModel(new JsonReader(Utilities.parseJson(resourceProvider.get(CustomResourceTools.formatIdentifierWithDefault(modelResource, "bbmodel"))))));
 			models = blockbenchModelLoader.get();
 		} else if (isObj) {
-			final ObjModelLoader objModelLoader = new ObjModelLoader(defaultTexture);
-			objModelLoader.loadModel(
-				resourceProvider.get(CustomResourceTools.formatIdentifierWithDefault(modelResource, "obj")),
-				mtlString -> resourceProvider.get(CustomResourceTools.getResourceFromSamePath(modelResource, mtlString, "mtl")),
-				textureString -> StringUtils.isEmpty(textureString) ? ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png") : (StringUtils.equals(textureString, "default.png") ? defaultTexture : CustomResourceTools.getResourceFromSamePath(modelResource, textureString, "png")),
-				true, flipTextureV
-			);
 			// TODO transform object if needed
-			models = objModelLoader.get();
+			models = ModelResourceLoader.loadModel(modelResource, defaultTexture, flipTextureV, resourceProvider).get();
 		} else {
 			models = null;
 		}

@@ -79,7 +79,7 @@
 
 ### Upload handling notes
 
-- Supported imported resources include `.png`, `.bbmodel`, `.obj`, `.mtl`, and `.json` metadata where applicable.
+- Supported imported resources include `.png`, `.bbmodel`, `.obj`, `.mqo`, `.mqoz`, `.mtl`, and `.json` metadata where applicable.
 - Export writes generated content and `pack.mcmeta`, then opens the local resource-pack folder.
 
 ## Response semantics

@@ -5,13 +5,18 @@ import net.minecraft.resources.ResourceLocation;
 //? if >= 26.1 {
 /*import net.minecraft.client.renderer.rendertype.RenderTypes;
 *///? }
+import org.mtr.MTR;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.resource.RenderStage;
+import org.mtr.tool.GuiHelper;
 
 import java.util.function.Supplier;
 
 public class MoreRenderLayers {
 
+//? if >= 26.4 {
+	/*private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png");
+*///? }
 	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> LIGHT_CACHE = new Object2ObjectOpenHashMap<>();
 	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> LIGHT_TRANSLUCENT_CACHE = new Object2ObjectOpenHashMap<>();
 	private static final Object2ObjectOpenHashMap<ResourceLocation, RenderType> LIGHT_2_CACHE = new Object2ObjectOpenHashMap<>();
@@ -70,6 +75,28 @@ public class MoreRenderLayers {
 
 	public static RenderType getExteriorTranslucent(ResourceLocation texture) {
 		return checkCache(texture, () -> RenderType.itemEntityTranslucentCull(texture), EXTERIOR_TRANSLUCENT_CACHE);
+	}
+
+	/**
+	 * The render layers a railway sign is drawn with in the world, first the plain background and then
+	 * the images on it. Up to 26.1 the interface layers were usable for this. From 26.4 those no longer
+	 * test depth and have no part in the game's order independent transparency, so the unlit world
+	 * layers are used instead, which look the same.
+	 */
+	public static RenderType getSignBackground() {
+//? if >= 26.4 {
+		/*return getLight(WHITE_TEXTURE, false);
+*///? } else {
+		return GuiHelper.getGuiRenderType();
+//? }
+	}
+
+	public static RenderType getSignTexture(ResourceLocation texture) {
+//? if >= 26.4 {
+		/*return getLight(texture, true);
+*///? } else {
+		return GuiHelper.getGuiTexturedRenderType(texture);
+//? }
 	}
 
 	private static RenderType checkCache(ResourceLocation identifier, Supplier<RenderType> supplier, Object2ObjectOpenHashMap<ResourceLocation, RenderType> cache) {

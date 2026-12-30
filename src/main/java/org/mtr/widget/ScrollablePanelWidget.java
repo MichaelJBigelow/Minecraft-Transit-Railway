@@ -1,5 +1,6 @@
 package org.mtr.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -90,7 +91,7 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
 //? }
-		if (scrolling && button == 0) {
+		if (scrolling && button == InputConstants.MOUSE_BUTTON_LEFT) {
 			final int h = height - scrollerHeight();
 			if (h > 0) {
 				scrollAmount = Math.clamp((mouseY - getY() - scrollerHeight() / 2.0) / h * maxScroll(), 0, maxScroll());

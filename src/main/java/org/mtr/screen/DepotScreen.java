@@ -18,6 +18,7 @@ import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.Long2LongAVLTreeMap;
+import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
@@ -358,28 +359,29 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 			calendar.set(Calendar.MILLISECOND, 0);
 			final int departure = (int) (calendar.getTimeInMillis() % Utilities.MILLIS_PER_DAY);
 			final int multiple;
-			final int interval;
+			final long interval;
 
 			if (departureSplit.length > 1) {
 				final String[] intervalSplit = departureSplit[1].split("\\*");
-				multiple = Integer.parseInt(intervalSplit[0]) + 1;
+				multiple = Math.min(Utilities.MILLIS_PER_DAY / Utilities.MILLIS_PER_SECOND, Integer.parseInt(intervalSplit[0]) + 1);
 				final String[] timeSplit2 = intervalSplit[1].split(":");
-				interval = (Integer.parseInt(timeSplit2[0]) * 3600 + Integer.parseInt(timeSplit2[1]) * 60 + Integer.parseInt(timeSplit2[2])) * 1000;
+				interval = (Integer.parseInt(timeSplit2[0]) * 3600L + Integer.parseInt(timeSplit2[1]) * 60L + Integer.parseInt(timeSplit2[2])) * Utilities.MILLIS_PER_SECOND;
 			} else {
 				multiple = 1;
 				interval = 0;
 			}
 
 			if (addToList || removeFromList) {
+				final LongLinkedOpenHashSet departures = new LongLinkedOpenHashSet();
 				for (int i = 0; i < multiple; i++) {
-					final int rawDeparture = (departure + i * interval) % Utilities.MILLIS_PER_DAY;
-					if (addToList) {
-						if (!data.getRealTimeDepartures().contains(rawDeparture)) {
-							data.getRealTimeDepartures().add(rawDeparture);
-						}
-					} else {
-						data.getRealTimeDepartures().rem(rawDeparture);
-					}
+					departures.add((departure + i * interval) % Utilities.MILLIS_PER_DAY);
+				}
+				if (addToList) {
+					// Only add the ones that aren't in the list yet
+					departures.removeAll(data.getRealTimeDepartures());
+					data.getRealTimeDepartures().addAll(departures);
+				} else {
+					data.getRealTimeDepartures().removeAll(departures);
 				}
 				setRealTimeDeparturesListItems();
 			}

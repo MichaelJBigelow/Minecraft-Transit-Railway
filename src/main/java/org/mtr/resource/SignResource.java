@@ -25,6 +25,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import org.mtr.render.MoreRenderLayers;
 import org.mtr.render.SpecialSignPlatformRenderer;
 import org.mtr.render.SpecialSignRouteRenderer;
 import org.mtr.render.SpecialSignStationExitRenderer;
@@ -48,6 +49,7 @@ public final class SignResource extends SignResourceSchema {
 	 */
 	public final boolean isDefault;
 	public final String signId;
+	private final int backgroundColorInt;
 
 	public static final float SMALL_SIGN_PADDING = 0.125F;
 
@@ -69,6 +71,7 @@ public final class SignResource extends SignResourceSchema {
 		hasCustomText = !customText.isEmpty() || signType != SignType.NORMAL;
 		isDefault = id.startsWith("!");
 		signId = isDefault ? id.substring(1) : id;
+		backgroundColorInt = CustomResourceTools.colorStringToInt(backgroundColor);
 	}
 
 	public boolean getFlipTexture() {
@@ -92,7 +95,7 @@ public final class SignResource extends SignResourceSchema {
 	}
 
 	public int getBackgroundColor() {
-		return CustomResourceTools.colorStringToInt(backgroundColor);
+		return backgroundColorInt;
 	}
 
 	public static void render(PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, BlockPos blockPos, LongAVLTreeSet[] selectedIds, @Nullable String[] signIds, float signSize, float zOffset, boolean renderPlaceholder) {
@@ -121,7 +124,7 @@ public final class SignResource extends SignResourceSchema {
 
 		// Draw background
 		if (renderBackground) {
-			new Drawing(matrixStack, vertexConsumerProvider.getBuffer(GuiHelper.getGuiRenderType())).setVerticesWH(x, y, signResources.length * signSize, signSize).setColor(GuiHelper.BLACK_COLOR | backgroundColor).draw();
+			new Drawing(matrixStack, vertexConsumerProvider.getBuffer(MoreRenderLayers.getSignBackground())).setVerticesWH(x, y, signResources.length * signSize, signSize).setColor(GuiHelper.BLACK_COLOR | backgroundColor).draw();
 		}
 
 		final ObjectArrayList<Consumer<PoseStack>> deferredRenders = new ObjectArrayList<>();
@@ -131,7 +134,7 @@ public final class SignResource extends SignResourceSchema {
 			final SignResource signResource = signResources[i];
 
 			if (signResource != null) {
-				final Drawing textureDrawing = new Drawing(matrixStack, vertexConsumerProvider.getBuffer(GuiHelper.getGuiTexturedRenderType(signResource.textureId)));
+				final Drawing textureDrawing = new Drawing(matrixStack, vertexConsumerProvider.getBuffer(MoreRenderLayers.getSignTexture(signResource.textureId)));
 				final ResourceLocation font = signResource.font.isEmpty() ? FontRenderHelper.MTR_FONT : ResourceLocation.parse(signResource.font);
 
 				if (signResource.signType == SignType.NORMAL) {

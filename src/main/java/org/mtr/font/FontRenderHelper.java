@@ -112,6 +112,20 @@ public final class FontRenderHelper {
 		return new FloatFloatImmutablePair(totalWidth, y);
 	}
 
+	/**
+	 * Draws one line of text exactly where the matrix stack points, without any layout.
+	 *
+	 * @param vertexConsumerProvider where to draw to, or {@code null} for the game's own
+	 */
+	public static void drawInWorld(PoseStack matrixStack, @Nullable MultiBufferSource vertexConsumerProvider, FormattedCharSequence orderedText, float x, float y, int color, boolean drawShadow, int light) {
+		final MultiBufferSource newVertexConsumerProvider = vertexConsumerProvider == null ? Minecraft.getInstance().renderBuffers().bufferSource() : vertexConsumerProvider;
+//? if >= 26.4 {
+		/*newVertexConsumerProvider.submitText(matrixStack, orderedText, x, y, color, drawShadow, light);
+*///? } else {
+		Minecraft.getInstance().font.drawInBatch(orderedText, x, y, color, drawShadow, matrixStack.last().pose(), newVertexConsumerProvider, Font.DisplayMode.NORMAL, 0, light);
+//? }
+	}
+
 	private static float[] renderRaw(@Nullable GuiGraphics context, @Nullable PoseStack matrixStack, @Nullable MultiBufferSource vertexConsumerProvider, FormattedCharSequence orderedText, float x, float y, float z, float xScale, float yScale, boolean isDefaultFont, boolean drawShadow, @Nullable Color color, int light) {
 		if (matrixStack != null && color != null) {
 			matrixStack.pushPose();
@@ -119,8 +133,7 @@ public final class FontRenderHelper {
 			matrixStack.scale(xScale / GuiHelper.MINECRAFT_FONT_SIZE, yScale / GuiHelper.MINECRAFT_FONT_SIZE, 1);
 //? if >= 26.1 {
 			/*if (context == null) {
-				final MultiBufferSource newVertexConsumerProvider = vertexConsumerProvider == null ? Minecraft.getInstance().renderBuffers().bufferSource() : vertexConsumerProvider;
-				Minecraft.getInstance().font.drawInBatch(orderedText, isDefaultFont ? 0.5F : 0, 1, color.getRGB(), drawShadow, matrixStack.last().pose(), newVertexConsumerProvider, Font.DisplayMode.NORMAL, 0, light);
+				drawInWorld(matrixStack, vertexConsumerProvider, orderedText, isDefaultFont ? 0.5F : 0, 1, color.getRGB(), drawShadow, light);
 			} else {
 				// The offsets the batch drawing would have applied are folded into the matrix, because a
 				// screen takes whole pixels for its position and carries everything else in the matrix.
@@ -140,8 +153,7 @@ public final class FontRenderHelper {
 				));
 			}
 *///? } else {
-			final MultiBufferSource newVertexConsumerProvider = vertexConsumerProvider == null ? Minecraft.getInstance().renderBuffers().bufferSource() : vertexConsumerProvider;
-			Minecraft.getInstance().font.drawInBatch(orderedText, isDefaultFont ? 0.5F : 0, 1, color.getRGB(), drawShadow, matrixStack.last().pose(), newVertexConsumerProvider, Font.DisplayMode.NORMAL, 0, light);
+			drawInWorld(matrixStack, vertexConsumerProvider, orderedText, isDefaultFont ? 0.5F : 0, 1, color.getRGB(), drawShadow, light);
 //? }
 			matrixStack.popPose();
 		}

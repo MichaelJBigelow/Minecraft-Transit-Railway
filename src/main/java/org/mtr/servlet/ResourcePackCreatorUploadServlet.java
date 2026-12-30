@@ -1,11 +1,9 @@
 package org.mtr.servlet;
 
 import gg.essential.universal.UMinecraft;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.io.IOUtils;
-import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.client.CustomResourceLoader;
 import org.mtr.core.serializer.JsonReader;
@@ -22,6 +20,7 @@ import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
 import org.mtr.libraries.jakarta.servlet.http.Part;
 import org.mtr.resource.*;
 import org.mtr.screen.ReloadCustomResourcesScreen;
+import org.mtr.tool.SystemHelper;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -80,15 +79,11 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 		}
 	}
 
-	@Nullable
-	static String getModel(String name) {
-		return MODELS.get(name);
-	}
-
 	private static void reset() {
 		final ObjectArrayList<String> texturesToDestroy = new ObjectArrayList<>(TEXTURES.keySet());
 		resourceWrapper = null;
 		MODELS.clear();
+		MODEL_BYTES.clear();
 		TEXTURES.clear();
 
 		try {
@@ -128,7 +123,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 
 						if (name.equals(String.format("%s:%s.json", MTR.MOD_ID, CustomResourceLoader.CUSTOM_RESOURCES_ID))) {
 							customResourcesObject = Utilities.parseJson(content);
-						} else if (name.endsWith(".png") || name.endsWith(".bbmodel") || name.endsWith(".obj") || name.endsWith(".mtl")) {
+						} else if (name.endsWith(".png") || name.endsWith(".bbmodel") || ModelResourceLoader.isSupportedModelResource(name) || name.endsWith(".mtl")) {
 							resourceUploadTasks.add(() -> uploadResource(name, bytes, content));
 						} else if (name.endsWith(".json")) {
 							jsonCache.put(name, content);
@@ -194,10 +189,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				final ObjectArrayList<VehicleResource> vehicles = new ObjectArrayList<>();
 				final Object2ObjectArrayMap<String, ModelProperties> modelPropertiesMap = new Object2ObjectArrayMap<>();
 				final Object2ObjectArrayMap<String, PositionDefinitions> positionDefinitionsMap = new Object2ObjectArrayMap<>();
-				new ResourceWrapper(new JsonReader(vehiclesFlattened), new ObjectArrayList<>(), new ObjectArrayList<>()).iterateVehicles(vehicleResourceWrapper -> vehicles.add(vehicleResourceWrapper.toVehicleResource(identifier -> {
-					final String modelString = ResourcePackCreatorUploadServlet.getModel(identifier.toString());
-					return modelString == null ? ResourceManagerHelper.readResource(identifier) : modelString;
-				}, modelPropertiesMap, positionDefinitionsMap)));
+				new ResourceWrapper(new JsonReader(vehiclesFlattened), new ObjectArrayList<>(), new ObjectArrayList<>()).iterateVehicles(vehicleResourceWrapper -> vehicles.add(vehicleResourceWrapper.toVehicleResource(RESOURCE_PROVIDER, modelPropertiesMap, positionDefinitionsMap)));
 				final CustomResources customResources = new CustomResources(vehicles, new ObjectArrayList<>());
 				final String resourcePackFolder = String.format("%s/resourcepacks", Minecraft.getInstance().gameDirectory);
 				final String filePath = String.format("%s/%s-%s.zip", resourcePackFolder, name, DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now()));
@@ -210,6 +202,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 					writeToZipOutputStream(modelPropertiesMap, zipOutputStream, modelProperties -> IOUtils.write(Utilities.getJsonObjectFromData(modelProperties).toString(), zipOutputStream, StandardCharsets.UTF_8));
 					writeToZipOutputStream(positionDefinitionsMap, zipOutputStream, positionDefinitions -> IOUtils.write(Utilities.getJsonObjectFromData(positionDefinitions).toString(), zipOutputStream, StandardCharsets.UTF_8));
 					writeToZipOutputStream(MODELS, zipOutputStream, modelString -> IOUtils.write(modelString, zipOutputStream, StandardCharsets.UTF_8));
+					writeToZipOutputStream(MODEL_BYTES, zipOutputStream, modelBytes -> IOUtils.write(modelBytes, zipOutputStream));
 					writeToZipOutputStream(TEXTURES, zipOutputStream, textureBytes -> IOUtils.write(textureBytes, zipOutputStream));
 
 					zipOutputStream.putNextEntry(new ZipEntry(String.format("assets/%s/%s.json", MTR.MOD_ID, CustomResourceLoader.CUSTOM_RESOURCES_ID)));
@@ -235,7 +228,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 					MTR.LOGGER.error("", e);
 				}
 
-				Util.getPlatform().openFile(new File(resourcePackFolder));
+				SystemHelper.openFile(new File(resourcePackFolder));
 			});
 
 			returnStandardResponse(httpServletResponse, asyncContext, null);

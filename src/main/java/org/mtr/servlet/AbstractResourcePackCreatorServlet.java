@@ -3,8 +3,6 @@ package org.mtr.servlet;
 import com.mojang.blaze3d.platform.NativeImage;
 import gg.essential.universal.UMinecraft;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
@@ -20,9 +18,9 @@ import org.mtr.libraries.jakarta.servlet.AsyncContext;
 import org.mtr.libraries.jakarta.servlet.http.HttpServlet;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
-import org.mtr.model.ObjModelLoader;
 import org.mtr.resource.*;
 import org.mtr.screen.ReloadCustomResourcesScreen;
+import org.mtr.tool.TextureHelper;
 
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
@@ -30,7 +28,25 @@ import java.nio.file.Path;
 public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 
 	protected static final Object2ObjectAVLTreeMap<String, String> MODELS = new Object2ObjectAVLTreeMap<>();
+	protected static final Object2ObjectAVLTreeMap<String, byte[]> MODEL_BYTES = new Object2ObjectAVLTreeMap<>();
 	protected static final Object2ObjectAVLTreeMap<String, byte[]> TEXTURES = new Object2ObjectAVLTreeMap<>();
+
+	/**
+	 * Reads uploaded models first, then those in the active resource packs
+	 */
+	protected static final ResourceProvider RESOURCE_PROVIDER = new ResourceProvider() {
+		@Override
+		public String get(ResourceLocation identifier) {
+			final String modelString = MODELS.get(identifier.toString());
+			return modelString == null ? ResourceManagerHelper.readResource(identifier) : modelString;
+		}
+
+		@Override
+		public byte[] getBytes(ResourceLocation identifier) {
+			final byte[] modelBytes = MODEL_BYTES.get(identifier.toString());
+			return modelBytes == null ? ResourceManagerHelper.readResourceBytes(identifier) : modelBytes;
+		}
+	};
 
 	@Nullable
 	protected static ResourceWrapper resourceWrapper;
@@ -69,10 +85,10 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 					final ByteBuffer byteBuffer = ByteBuffer.allocateDirect(bytes.length);
 					byteBuffer.put(bytes);
 					byteBuffer.rewind();
-					final AbstractTexture abstractTexture = new DynamicTexture(NativeImage.read(byteBuffer));
+					final NativeImage nativeImage = NativeImage.read(byteBuffer);
 					final Minecraft minecraftClient = Minecraft.getInstance();
 					minecraftClient.execute(() -> {
-						minecraftClient.getTextureManager().register(identifier, abstractTexture);
+						TextureHelper.register(identifier, nativeImage);
 						MTR.LOGGER.info("Registered temporary texture [{}]", identifier.toString());
 					});
 				} catch (Exception e) {
@@ -86,10 +102,11 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 				new BlockbenchModel(new JsonReader(modelObject)).getOutlines().forEach(blockbenchOutline -> modelParts.add(blockbenchOutline.getName()));
 				resourceWrapper.addModelResource(new ModelWrapper(name, modelParts));
 				MODELS.put(name, modelObject.toString());
-			} else if (name.endsWith(".obj")) {
-				final ObjModelLoader objModelLoader = new ObjModelLoader(ResourceLocation.parse(""));
-				objModelLoader.loadModel(content, mtlString -> "", textureString -> ResourceLocation.parse(""), true, false);
-				resourceWrapper.addModelResource(new ModelWrapper(name, objModelLoader.getNames()));
+			} else if (name.endsWith(".mqoz")) {
+				resourceWrapper.addModelResource(new ModelWrapper(name, ModelResourceLoader.getModelParts(name, bytes)));
+				MODEL_BYTES.put(name, bytes);
+			} else if (ModelResourceLoader.isSupportedModelResource(name)) {
+				resourceWrapper.addModelResource(new ModelWrapper(name, ModelResourceLoader.getModelParts(name, bytes)));
 				MODELS.put(name, content);
 			} else if (name.endsWith(".mtl")) {
 				MODELS.put(name, content);
@@ -114,10 +131,7 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 		CustomResourceLoader.clearCustomVehicles(refreshVehicleId);
 		new ResourceWrapper(new JsonReader(vehiclesFlattened), new ObjectArrayList<>(), new ObjectArrayList<>()).iterateVehicles(vehicleResourceWrapper -> {
 			if (refreshVehicleId.isEmpty() || vehicleResourceWrapper.getId().equals(refreshVehicleId)) {
-				CustomResourceLoader.registerVehicle(vehicleResourceWrapper.toVehicleResource(identifier -> {
-					final String modelString = ResourcePackCreatorUploadServlet.getModel(identifier.toString());
-					return modelString == null ? ResourceManagerHelper.readResource(identifier) : modelString;
-				}, null, null));
+				CustomResourceLoader.registerVehicle(vehicleResourceWrapper.toVehicleResource(RESOURCE_PROVIDER, null, null));
 			}
 		});
 	}

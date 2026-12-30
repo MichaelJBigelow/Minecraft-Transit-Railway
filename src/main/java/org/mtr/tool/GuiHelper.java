@@ -21,14 +21,20 @@ import java.awt.*;
 
 //? if >= 26.1 {
 /*import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.joml.Matrix3x2f;
+//? if >= 26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import org.mtr.render.MoreRenderLayers;
+//? } else {
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.util.Util;
 import java.util.function.Function;
+//? }
 *///? }
 
 //? if < 1.21.4 {
@@ -102,7 +108,7 @@ public final class GuiHelper {
 	private static final int SHADOW_COLOR_DARK = 0x11000000;
 	private static final int SHADOW_COLOR_LIGHT = 0x11FFFFFF;
 
-//? if >= 26.1 {
+//? if >= 26.1 && < 26.4 {
 	/*private static final RenderType GUI = RenderType.create("mtr_gui", RenderSetup.builder(RenderPipelines.GUI).createRenderSetup());
 	private static final Function<ResourceLocation, RenderType> GUI_TEXTURED_26 = Util.memoize(resourceLocation -> RenderType.create("mtr_gui_textured", RenderSetup.builder(RenderPipelines.GUI_TEXTURED).withTexture("Sampler0", resourceLocation).createRenderSetup()));
 *///? }
@@ -194,7 +200,9 @@ public final class GuiHelper {
 	 * here so that the call sites read the same on every version.</p>
 	 */
 	public static Drawing guiDrawing(GuiGraphics context, PoseStack matrixStack) {
-//? if >= 26.1 {
+//? if >= 26.4 {
+		/*return new Drawing(matrixStack, new GuiQuadRecorder(context, GuiPipeline.DEFAULT, TextureSetup.noTexture(), false));
+*///? } else if >= 26.1 {
 		/*return new Drawing(matrixStack, new GuiQuadRecorder(context, RenderPipelines.GUI, TextureSetup.noTexture(), false));
 *///? } else {
 		return new Drawing(matrixStack, getGuiRenderType());
@@ -205,7 +213,11 @@ public final class GuiHelper {
 	 * Starts drawing a textured shape into a screen, as {@link #guiDrawing} does for a flat one.
 	 */
 	public static Drawing guiTexturedDrawing(GuiGraphics context, PoseStack matrixStack, ResourceLocation identifier) {
-//? if >= 26.1 {
+//? if >= 26.4 {
+		/*// Asked for here for the same reason as below
+		final TextureHandle textureHandle = Minecraft.getInstance().getTextureManager().getTexture(identifier);
+		return new Drawing(matrixStack, new GuiQuadRecorder(context, GuiPipeline.TEXTURED, TextureSetup.singleTexture(textureHandle.textureView(), textureHandle.sampler()), true));
+*///? } else if >= 26.1 {
 		/*// Asked for here rather than inside the recorder, because this loads the texture the first
 		// time it is wanted and that has to happen before anything starts drawing.
 		final AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(identifier);
@@ -324,7 +336,11 @@ public final class GuiHelper {
 *///? }
 
 	public static RenderType getGuiRenderType() {
-//? if >= 26.1 {
+//? if >= 26.4 {
+		/*// Interface layers only exist inside the game's own interface now. Elementa menus are drawn
+		// through GuiBufferSource instead, which just reads the texture from a layer.
+		return MoreRenderLayers.getSignBackground();
+*///? } else if >= 26.1 {
 		/*return GUI;
 *///? } else {
 		return RenderType.gui();
@@ -332,7 +348,9 @@ public final class GuiHelper {
 	}
 
 	public static RenderType getGuiTexturedRenderType(ResourceLocation texture) {
-//? if >= 26.1 {
+//? if >= 26.4 {
+		/*return MoreRenderLayers.getSignTexture(texture);
+*///? } else if >= 26.1 {
 		/*return GUI_TEXTURED_26.apply(texture);
 *///? } else if >= 1.21.4 {
 		return RenderType.guiTextured(texture);

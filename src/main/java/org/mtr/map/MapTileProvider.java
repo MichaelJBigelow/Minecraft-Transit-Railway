@@ -5,6 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
+//? if >= 26.4 {
+/*import gg.essential.universal.utils.ReleasedDynamicTexture;
+*///? }
 import org.mtr.MTR;
 import org.mtr.cache.CachedFileProvider;
 
@@ -29,7 +32,11 @@ public final class MapTileProvider extends CachedFileProvider<MapTileResource> {
 	}
 
 	@Nullable
+//? if >= 26.4 {
+	/*public ReleasedDynamicTexture getTile(BlockPos blockPos) {
+*///? } else {
 	public StoredMesh getTile(BlockPos blockPos) {
+//? }
 		final int chunkX = Math.floorDiv(blockPos.getX(), TILE_SIZE);
 		final int y = mapType == MapType.DYNAMIC ? blockPos.getY() : 0;
 		final int chunkZ = Math.floorDiv(blockPos.getZ(), TILE_SIZE);
@@ -38,7 +45,11 @@ public final class MapTileProvider extends CachedFileProvider<MapTileResource> {
 			chunkX, y, chunkZ,
 			cacheDirectory.resolve(String.format("%s_%s_%s_%s", mapType.toString().toLowerCase(Locale.ENGLISH), chunkX, y, chunkZ))
 		));
+//? if >= 26.4 {
+		/*return mapTileResource == null ? null : mapTileResource.getTexture();
+*///? } else {
 		return mapTileResource == null ? null : mapTileResource.getVertexBuffer();
+//? }
 	}
 
 	public enum MapType {TERRAIN, ELEVATION, SATELLITE, DYNAMIC}

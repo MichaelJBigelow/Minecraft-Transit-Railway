@@ -22,7 +22,11 @@ import com.mojang.blaze3d.ProjectionType;
 /*import com.mojang.blaze3d.vertex.VertexSorting;
  *///? }
 
-//? if >= 26.1 {
+//? if >= 26.4 {
+/*import gg.essential.universal.render.UGpuTextureView;
+import org.mtr.render.GuiBufferSource;
+import org.mtr.render.PreviewTarget;
+*///? } else if >= 26.1 {
 /*import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -47,15 +51,20 @@ public final class PreviewBoxComponent extends SlotBackgroundComponent {
 
 	private float zoom = 1;
 
+//? if >= 26.4 {
+	/*@Nullable
+	private PreviewTarget previewTarget;
+*///? } else {
 	@Nullable
 	private RenderTarget framebuffer;
+//? }
 
 	private final Consumer<PoseStack> onDraw;
 
 	private static final int PAN_MULTIPLIER = 32;
 	private static final int ROTATION_MULTIPLIER = 1;
 
-//? if >= 26.1 {
+//? if >= 26.1 && < 26.4 {
 	/*// A projection is handed to the renderer as a slice of a uniform buffer now rather than as a
 	// matrix, and that buffer has to be held somewhere. One is shared by every preview box: the
 	// matrix is written afresh on each pass and consumed by the draws that same pass, and previews
@@ -108,6 +117,17 @@ public final class PreviewBoxComponent extends SlotBackgroundComponent {
 	@Override
 	public void draw(UMatrixStack matrixStack) {
 		super.draw(matrixStack);
+//? if >= 26.4 {
+		/*final double scaleFactor = Minecraft.getInstance().getWindow().getGuiScale();
+		final int width = (int) Math.round((getWidth() - 2) * scaleFactor);
+		final int height = (int) Math.round((getHeight() - 2) * scaleFactor);
+		if (width > 0 && height > 0) {
+			// The camera sits at the origin here, without the depth offset that the interface has elsewhere
+			previewTarget = PreviewTarget.resize(previewTarget, width, height);
+			final UGpuTextureView textureView = previewTarget.draw(createMatrixStack(zoom - 10), onDraw);
+			GuiBufferSource.draw(textureView, GuiBufferSource.NEAREST_SAMPLER, vertexConsumer -> drawTexturedQuad(matrixStack, vertexConsumer, getLeft() + 1, getTop() + 1, getRight() - 1, getBottom() - 1, 0, 1, 1, 0));
+		}
+*///? } else {
 		drawFrameBuffer();
 		if (framebuffer != null) {
 //? if >= 26.1 {
@@ -119,6 +139,7 @@ public final class PreviewBoxComponent extends SlotBackgroundComponent {
 			ImageComponentBase.drawTexture(framebuffer::getColorTextureId, vertexConsumer -> drawTexturedQuad(matrixStack, vertexConsumer, getLeft() + 1, getTop() + 1, getRight() - 1, getBottom() - 1, 0, 1, 1, 0));
 //? }
 		}
+//? }
 	}
 
 	public void updateFrom(PreviewBoxComponent previewBoxComponent) {
@@ -129,6 +150,15 @@ public final class PreviewBoxComponent extends SlotBackgroundComponent {
 		zoom = previewBoxComponent.zoom;
 	}
 
+	private PoseStack createMatrixStack(double z) {
+		final PoseStack matrixStack = new PoseStack();
+		matrixStack.translate(panX, -panY, z);
+		Drawing.rotateXDegrees(matrixStack, rotationY);
+		Drawing.rotateYDegrees(matrixStack, rotationX);
+		return matrixStack;
+	}
+
+//? if < 26.4 {
 	private void drawFrameBuffer() {
 //? if >= 26.1 {
 		/*// Nothing is bound any more. Which target is drawn into is stated by overriding the output
@@ -197,11 +227,7 @@ public final class PreviewBoxComponent extends SlotBackgroundComponent {
 		RenderSystem.setProjectionMatrix(new Matrix4f().perspective((float) Math.toRadians(60), (float) framebuffer.width / framebuffer.height, 0.01F, 1000), VertexSorting.DISTANCE_TO_ORIGIN);
 *///? }
 
-		final PoseStack matrixStack = new PoseStack();
-		matrixStack.translate(panX, -panY, 10990 + zoom); // TODO figure out why is this Z offset needed?
-		Drawing.rotateXDegrees(matrixStack, rotationY);
-		Drawing.rotateYDegrees(matrixStack, rotationX);
-		onDraw.accept(matrixStack);
+		onDraw.accept(createMatrixStack(10990 + zoom)); // TODO figure out why is this Z offset needed?
 
 //? if >= 26.1 {
 		/*RenderSystem.outputColorTextureOverride = oldColorTextureOverride;
@@ -221,6 +247,8 @@ public final class PreviewBoxComponent extends SlotBackgroundComponent {
 		RenderSystem.setProjectionMatrix(oldMatrix4f, oldVertexSorting);
 *///? }
 	}
+
+//? }
 
 	private static float getPlayerYaw() {
 		final LocalPlayer clientPlayerEntity = Minecraft.getInstance().player;

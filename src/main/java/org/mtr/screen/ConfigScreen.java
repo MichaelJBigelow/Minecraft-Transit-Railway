@@ -3,7 +3,6 @@ package org.mtr.screen;
 import gg.essential.elementa.constraints.PixelConstraint;
 import gg.essential.elementa.constraints.RelativeConstraint;
 import gg.essential.elementa.constraints.SiblingConstraint;
-import net.minecraft.Util;
 import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
 import org.mtr.client.DynamicTextureCache;
@@ -14,6 +13,7 @@ import org.mtr.tool.GuiHelper;
 import org.mtr.widget.ButtonComponent;
 import org.mtr.widget.CheckboxComponent;
 import org.mtr.widget.NumberInputComponent;
+import org.mtr.tool.SystemHelper;
 
 /**
  * Elementa configuration screen for client-side toggles and numeric options.
@@ -48,7 +48,7 @@ public final class ConfigScreen extends SingleTabBackgroundScreenBase {
 			.setWidth(new RelativeConstraint());
 
 		supportButton.setText(TranslationProvider.OPTIONS_MTR_SUPPORT_PATREON.getString());
-		supportButton.onClick(() -> Util.getPlatform().openUri("https://www.patreon.com/minecraft_transit_railway"));
+		supportButton.onClick(() -> SystemHelper.openUri("https://www.patreon.com/minecraft_transit_railway"));
 	}
 
 	@Override

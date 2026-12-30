@@ -1,5 +1,6 @@
 package org.mtr.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -208,7 +209,7 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 		if (visible) {
 			if (isMouseOver(mouseX, mouseY)) {
 				setFocused(true);
-				if (button == 1) {
+				if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 					setText(getText(), "", true);
 					return true;
 				} else {

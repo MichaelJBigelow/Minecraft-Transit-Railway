@@ -59,6 +59,7 @@ public class BlockTrainScheduleSensor extends BlockTrainPoweredSensorBase {
 
 		@Override
 		protected void readNbt(CompoundTag nbtCompound) {
+			super.readNbt(nbtCompound);
 //? if >= 26.1 {
 /*			seconds = nbtCompound.getIntOr(KEY_SECONDS, 0);
 			realtimeOnly = nbtCompound.getBooleanOr(KEY_REALTIME_ONLY, false);
@@ -70,6 +71,7 @@ public class BlockTrainScheduleSensor extends BlockTrainPoweredSensorBase {
 
 		@Override
 		protected void writeNbt(CompoundTag nbtCompound) {
+			super.writeNbt(nbtCompound);
 			nbtCompound.putInt(KEY_SECONDS, seconds);
 			nbtCompound.putBoolean(KEY_REALTIME_ONLY, realtimeOnly);
 		}
