@@ -74,7 +74,14 @@ with `Could not find gg.essential:universalcraft-26.4-neoforge`. Switch to upstr
 once there is one.
 
 UniversalCraft is licensed under the LGPL-3.0. Anyone who distributes a mod file that contains this build
-must also offer its source.
+must also offer its source, so the build puts the `sources` jar from the local Maven repository into the mod
+file. Install that jar together with the main one, and keep it in step with the code it was built from.
+
+### Licence notices
+
+The build copies `LICENSE` and the `licenses/` folder into the mod file. When a bundled library or font
+changes, update `licenses/THIRD_PARTY_NOTICES.md`. After rebuilding the website, copy
+`website/dist/website/3rdpartylicenses.txt` to `licenses/website.txt`.
 
 ## First-time setup
 

@@ -130,6 +130,8 @@ This project is licensed under the [MIT License](https://opensource.org/licenses
 - [Noto](https://fonts.google.com/noto)
 - [正風毛筆字體](https://github.com/max32002/masafont)
 
+The mod file also contains other libraries, some under different licences. They are listed in [licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md).
+
 ## Questions? Comments? Complaints?
 
 Let's connect.

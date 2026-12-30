@@ -93,6 +93,12 @@ dependencies {
 	testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.14.4")
 }
 
+// UniversalCraft is under the LGPL and this mod ships a modified build of it, so its source has to be
+// offered to everyone who gets the mod file. The source travels inside the file.
+val universalCraftSource = configurations.detachedConfiguration(
+	dependencies.create("gg.essential:universalcraft-26.4-neoforge:${property("dependency.universal_craft")}:sources")
+).apply { isTransitive = false }
+
 neoForge {
 	version = property("dependency.neoforge") as String
 
@@ -136,6 +142,15 @@ tasks {
 
 		filesMatching("META-INF/neoforge.mods.toml") {
 			expand(properties)
+		}
+
+		// Added here rather than in shadowJar so that this LICENSE is the one kept at the top of the jar.
+		// Occlusion Culling has a file of the same name; its notice is in THIRD_PARTY_NOTICES.md.
+		from("LICENSE")
+		from("licenses") { into("META-INF/licenses") }
+		from(universalCraftSource) {
+			into("META-INF/licenses")
+			rename { "universalcraft-source.zip" }
 		}
 	}
 
