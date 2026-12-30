@@ -27,12 +27,12 @@ public final class RailResource extends RailResourceSchema implements StoredMode
 	}
 
 	/**
-	 * Used to create the default rail
+	 * Used to create the default rail, which intentionally has no model
 	 */
 	public RailResource(String id, String name, ResourceProvider resourceProvider) {
 		super(id, name, "777777", "", "", false, 0, 0, 0, resourceProvider);
 		shouldPreload = false;
-		modelLoaderBase = VehicleModel.getModelLoaderBase(modelResource, textureResource, resourceProvider, flipTextureV);
+		modelLoaderBase = VehicleModel.getEmptyModelLoaderBase(CustomResourceTools.formatIdentifierWithDefault(textureResource, "png"));
 		modelSupplier = modelLoaderBase::get;
 	}
 

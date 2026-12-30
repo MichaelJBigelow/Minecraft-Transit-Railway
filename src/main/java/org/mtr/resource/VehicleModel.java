@@ -183,11 +183,18 @@ public final class VehicleModel extends VehicleModelSchema {
 			modelLoaderBase = ModelResourceLoader.loadModel(modelResource, texture, flipTextureV, resourceProvider);
 		} else {
 			MTR.LOGGER.error("[{}] Invalid model!", texture.toString());
-			final BlockbenchModelLoader blockbenchModelLoader = new BlockbenchModelLoader(texture);
-			blockbenchModelLoader.loadModel(() -> new BlockbenchModel(new JsonReader(new JsonObject())));
-			modelLoaderBase = blockbenchModelLoader;
+			modelLoaderBase = getEmptyModelLoaderBase(texture);
 		}
 
 		return modelLoaderBase;
+	}
+
+	/**
+	 * @return a loader without any geometry, for resources that intentionally have no model
+	 */
+	static ModelLoaderBase getEmptyModelLoaderBase(Identifier texture) {
+		final BlockbenchModelLoader blockbenchModelLoader = new BlockbenchModelLoader(texture);
+		blockbenchModelLoader.loadModel(() -> new BlockbenchModel(new JsonReader(new JsonObject())));
+		return blockbenchModelLoader;
 	}
 }
