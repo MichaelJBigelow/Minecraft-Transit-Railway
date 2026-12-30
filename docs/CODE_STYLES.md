@@ -3,7 +3,7 @@
 > Conventions enforced across the Minecraft Transit Railway codebase. New rules land here as
 > they're agreed.
 
-These rules apply to **both** the Java code in `common/src/main/java/org/mtr/...` and the
+These rules apply to **both** the Java code in `src/main/java/org/mtr/...` and the
 Angular frontend in `website/` unless otherwise noted. Anything not listed here defers to the
 project's compiler/linter settings (Java 25 `javac` warnings, Angular CLI/TypeScript checks).
 
@@ -69,8 +69,7 @@ bikeshedding and makes refactor-rename across the file trivial.
   [OneBusAway specification](https://developer.onebusaway.org/api/where).
 - **CSS / SCSS class names**: `kebab-case`.
 - **Transloco i18n keys**: `camelCase`. Same no-abbreviation rule as identifiers
-  (`directions.routesAlternative`, **not** `directions.routesAlt`). See
-  [`website/src/assets/i18n/en.json`](../website/src/assets/i18n/en.json).
+  (`directions.routesAlternative`, **not** `directions.routesAlt`).
 
 ### 1.4 British English in prose, American English in identifiers
 
@@ -310,7 +309,7 @@ classloader along.
 	  classes where the boilerplate is otherwise pure noise. Records are still preferred for
 	  immutable value types in Java 21.
   - The schema-generated classes under
-    [`common/src/main/java/org/mtr/generated/`](../common/src/main/java/org/mtr/generated/)
+    [`src/main/java/org/mtr/generated/`](../src/main/java/org/mtr/generated/)
     are Lombok-free by design — they're produced by generation tasks in `buildSrc/`.
 
 ### 3.7 JSpecify nullness
@@ -329,7 +328,7 @@ import org.jspecify.annotations.NullMarked;
 - Do not use `Optional` for fields or method parameters — `Optional` is for return values
   only (Java's official guidance). Use `@Nullable` instead.
 - The schema-generated classes under
-  [`common/src/main/java/org/mtr/generated/`](../common/src/main/java/org/mtr/generated/) and
+  [`src/main/java/org/mtr/generated/`](../src/main/java/org/mtr/generated/) and
   the generated `package-info.java` files are also JSpecify-annotated; the generator
   task emits the correct imports automatically.
 - The frontend's TypeScript counterpart is `strictNullChecks: true` (already on by default
@@ -370,7 +369,7 @@ templates.
 
 ### 3.11 Schema-driven code is generated, not hand-written
 
-Anything under `common/src/main/java/org/mtr/generated/` and
+Anything under `src/main/java/org/mtr/generated/` and
 `website/src/app/entity/generated/` is produced by the `Generator` task in `buildSrc/`. **Do
 not edit these files by hand** — they will be overwritten on the next build. Edit the
 authoring JSON schema under `buildSrc/src/main/resources/schema/<area>/` instead, then run

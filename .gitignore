@@ -28,7 +28,7 @@ bin/
 
 *.DS_Store
 
-# fabric
+# test runs and generated files
 
 run/
 generated/

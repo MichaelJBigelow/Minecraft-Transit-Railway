@@ -39,27 +39,18 @@ body:
         If the game has crashed, you should also upload the crash report here, located in the `.minecraft/crash-reports` folder.
     validations:
       required: true
-  - type: dropdown
-    attributes:
-      label: Mod Loader
-      description: Which mod loader were you using when you encountered the bug?
-      options:
-        - "Fabric"
-        - "Forge"
-    validations:
-      required: true
   - type: input
     attributes:
-      label: Minecraft Version
-      description: Which Minecraft version were you using when you encountered the bug?
-      placeholder: "1.20.4"
+      label: NeoForge Version
+      description: Which NeoForge version were you using when you encountered the bug? This mod only supports Minecraft 26.4.1.
+      placeholder: "26.4.1.5-beta"
     validations:
       required: true
   - type: input
     attributes:
       label: Minecraft Transit Railway Version
       description: What version of the Minecraft Transit Railway mod were you using when you encountered the bug?
-      placeholder: "4.0.0"
+      placeholder: "4.1.0-beta.3"
     validations:
       required: true
   - type: input

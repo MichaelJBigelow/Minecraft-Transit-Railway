@@ -42,22 +42,22 @@ render-thread GPU upload, and frame render-queue draining, see
 ## Message and data flow
 
 - Player/client interactions trigger handlers in the mod.
-- Packet flows route Minecraft client/server requests via classes in `common/src/main/java/org/mtr/packet/`.
-- Operation responses are post-processed in `common/src/main/java/org/mtr/servlet/MinecraftOperationProcessor.java` and fan out to players as needed.
-- Persistent Minecraft-only settings are stored in `common/src/main/java/org/mtr/data/PersistentStateData.java`.
+- Packet flows route Minecraft client/server requests via classes in `src/main/java/org/mtr/packet/`.
+- Operation responses are post-processed in `src/main/java/org/mtr/servlet/MinecraftOperationProcessor.java` and fan out to players as needed.
+- Persistent Minecraft-only settings are stored in `src/main/java/org/mtr/data/PersistentStateData.java`.
 
 ## Resource and schema flow
 
 - Authoring schemas live under `buildSrc/src/main/resources/schema/`.
 - Build tasks generate Java and TypeScript model classes from schema definitions.
-- Generated Java code lands in `common/src/main/java/org/mtr/generated/`.
+- Generated Java code lands in `src/main/java/org/mtr/generated/`.
 - Generated TypeScript code lands in `website/src/app/entity/generated/`.
 
 See [SCHEMA.md](SCHEMA.md) for the regeneration workflow and guardrails.
 
 ## HTTP/servlet surface inside the mod
 
-Servlet handlers for local tooling live in `common/src/main/java/org/mtr/servlet/`, including:
+Servlet handlers for local tooling live in `src/main/java/org/mtr/servlet/`, including:
 
 - `ClientServlet`
 - `ResourcePackCreatorOperationServlet`
