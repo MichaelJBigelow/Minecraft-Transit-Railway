@@ -53,6 +53,13 @@ public final class EventRegistryServer {
 		MainEventBus.playerDisconnectRunnable = consumer;
 	}
 
+	/**
+	 * Called after a player has moved to another dimension.
+	 */
+	public static void registerPlayerChangedDimension(Consumer<ServerPlayer> consumer) {
+		MainEventBus.playerChangedDimensionConsumer = consumer;
+	}
+
 	public static void registerChunkLoad(BiConsumer<ServerLevel, ChunkAccess> consumer) {
 		ModEventBus.chunkLoadConsumer = consumer;
 	}

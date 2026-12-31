@@ -19,7 +19,7 @@ public final class PacketUpdatePIDSConfig extends BlockEntityPacketHandler {
 	public PacketUpdatePIDSConfig(PacketBufferReceiver packetBufferReceiver) {
 		blockPos = BlockPos.of(packetBufferReceiver.readLong());
 
-		final int maxMessages = packetBufferReceiver.readInt();
+		final int maxMessages = packetBufferReceiver.readLength(Integer.BYTES);
 		messages = new String[maxMessages];
 		for (int i = 0; i < maxMessages; i++) {
 			messages[i] = packetBufferReceiver.readString();

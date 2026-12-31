@@ -15,6 +15,8 @@ import org.mtr.core.tool.Utilities;
 
 public final class PacketUpdateVehicleRidingEntities extends PacketRequestResponseBase implements Utilities {
 
+	private final long sidingId;
+	private final long vehicleId;
 	private final boolean dismount;
 
 	public static PacketUpdateVehicleRidingEntities create(long sidingId, long vehicleId, int ridingCar, double x, double y, double z, boolean isOnGangway, boolean isDriver, boolean manualAccelerate, boolean manualBrake, boolean manualToggleDoors, boolean manualToggleAto, boolean doorOverride) {
@@ -23,36 +25,48 @@ public final class PacketUpdateVehicleRidingEntities extends PacketRequestRespon
 		if (clientPlayerEntity != null) {
 			updateVehicleRidingEntities.add(new VehicleRidingEntity(clientPlayerEntity.getUUID(), ridingCar, x, y, z, isOnGangway, isDriver, manualAccelerate, manualBrake, manualToggleDoors, manualToggleAto, doorOverride));
 		}
-		return new PacketUpdateVehicleRidingEntities(Utilities.getJsonObjectFromData(updateVehicleRidingEntities).toString(), ridingCar < 0);
+		return new PacketUpdateVehicleRidingEntities(Utilities.getJsonObjectFromData(updateVehicleRidingEntities).toString(), sidingId, vehicleId, ridingCar < 0);
 	}
 
 	public PacketUpdateVehicleRidingEntities(PacketBufferReceiver packetBufferReceiver) {
 		super(packetBufferReceiver);
+		sidingId = packetBufferReceiver.readLong();
+		vehicleId = packetBufferReceiver.readLong();
 		dismount = packetBufferReceiver.readBoolean();
 	}
 
-	private PacketUpdateVehicleRidingEntities(String content, boolean dismount) {
+	private PacketUpdateVehicleRidingEntities(String content, long sidingId, long vehicleId, boolean dismount) {
 		super(content);
+		this.sidingId = sidingId;
+		this.vehicleId = vehicleId;
 		this.dismount = dismount;
 	}
 
 	@Override
 	public void write(PacketBufferSender packetBufferSender) {
 		super.write(packetBufferSender);
+		packetBufferSender.writeLong(sidingId);
+		packetBufferSender.writeLong(vehicleId);
 		packetBufferSender.writeBoolean(dismount);
 	}
 
 	@Override
 	protected void runServerOutbound(ServerLevel serverWorld, @Nullable ServerPlayer serverPlayerEntity) {
-		super.runServerOutbound(serverWorld, serverPlayerEntity);
+		if (serverPlayerEntity != null && serverPlayerEntity.hasDisconnected()) {
+			// This was still queued when the player left; the player has already been dismounted and must not be put back
+			return;
+		}
+
+		// The player may have left the dimension of the vehicle by the time the dismount arrives
+		super.runServerOutbound(dismount && serverPlayerEntity != null ? MTR.getRidingWorld(serverPlayerEntity) : serverWorld, serverPlayerEntity);
 		if (serverPlayerEntity != null) {
-			MTR.updateRidingEntity(serverPlayerEntity, dismount);
+			MTR.updateRidingEntity(serverPlayerEntity, serverWorld, sidingId, vehicleId, dismount);
 		}
 	}
 
 	@Override
 	protected PacketRequestResponseBase getInstance(String content) {
-		return new PacketUpdateVehicleRidingEntities(content, dismount);
+		return new PacketUpdateVehicleRidingEntities(content, sidingId, vehicleId, dismount);
 	}
 
 	@Override

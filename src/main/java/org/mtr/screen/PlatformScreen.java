@@ -36,7 +36,7 @@ public final class PlatformScreen extends NameColorDataScreenBase<Platform> {
 	public PlatformScreen(Platform platform, @Nullable WindowBase previousScreen) {
 		super(platform, ObjectImmutableList.of(
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.BRUSH_TEXTURE.get(), TranslationProvider.GUI_MTR_PLATFORM.getString())
-		), TranslationProvider.GUI_MTR_PLATFORM_NUMBER, name -> (Utilities.formatName(platform.getStationName()) + "   " + TranslationProvider.GUI_MTR_PLATFORM.getString(Utilities.formatName(name))).trim(), null, previousScreen);
+		), TranslationProvider.GUI_MTR_PLATFORM_NUMBER, name -> (DataHelper.formatName(platform.getStationName()) + "   " + TranslationProvider.GUI_MTR_PLATFORM.getString(DataHelper.formatName(name))).trim(), null, previousScreen);
 
 		if (!platform.getTransportMode().continuousMovement) {
 			GuiHelper.createLabel(firstTabScrollComponent, TranslationProvider.GUI_MTR_DWELL_TIME.getString());
@@ -77,7 +77,7 @@ public final class PlatformScreen extends NameColorDataScreenBase<Platform> {
 
 		final ObjectArrayList<ObjectArrayList<ObjectObjectImmutablePair<String, @Nullable Color>>> lines = new ObjectArrayList<>();
 		platform.routes.stream().sorted().forEach(route -> {
-			final String routeNumber = Utilities.formatName(route.getRouteNumber());
+			final String routeNumber = DataHelper.formatName(route.getRouteNumber());
 			lines.add(ObjectArrayList.of(
 				new ObjectObjectImmutablePair<>("- ", new Color(route.getColor())),
 				new ObjectObjectImmutablePair<>(DataHelper.getNameOrUntitled(DataHelper.formatNameOnly(route.getName()) + (routeNumber.isEmpty() ? "" : " " + routeNumber)), null)

@@ -37,6 +37,7 @@ import org.mtr.packet.PacketTurnOnBlockEntity;
 import org.mtr.registry.RegistryClient;
 import org.mtr.render.DrivingGuiRenderer;
 import org.mtr.resource.VehicleResource;
+import org.mtr.tool.DataHelper;
 
 public class VehicleExtension extends Vehicle implements Utilities {
 
@@ -331,7 +332,7 @@ public class VehicleExtension extends Vehicle implements Utilities {
 	}
 
 	private static String formatRouteName(String routeName) {
-		return routeName.split("\\|\\|")[0];
+		return DataHelper.splitNameAndSuffix(routeName)[0];
 	}
 
 	private static String getInterchangeText(ObjectArrayList<String> names) {

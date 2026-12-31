@@ -17,6 +17,7 @@ import org.mtr.packet.PacketCheckRouteIdHasDisabledAnnouncements;
 import org.mtr.packet.PacketSetRouteIdHasDisabledAnnouncements;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.ButtonComponent;
@@ -41,7 +42,7 @@ public final class RouteScreen extends NameColorDataScreenBase<Route> {
 		super(route, ObjectImmutableList.of(
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.BRUSH_TEXTURE.get(), TranslationProvider.GUI_MTR_ROUTES.getString()),
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.POPPY_TEXTURE.get(), TranslationProvider.GUI_MTR_ROUTE_COLOR.getString())
-		), TranslationProvider.GUI_MTR_ROUTE_NAME, Utilities::formatName, TranslationProvider.GUI_MTR_ROUTE_COLOR, previousScreen);
+		), TranslationProvider.GUI_MTR_ROUTE_NAME, DataHelper::formatName, TranslationProvider.GUI_MTR_ROUTE_COLOR, previousScreen);
 
 		GuiHelper.createLabel(firstTabScrollComponent, TranslationProvider.GUI_MTR_ROUTE_NUMBER.getString());
 
@@ -141,7 +142,7 @@ public final class RouteScreen extends NameColorDataScreenBase<Route> {
 
 	@Override
 	protected void close() {
-		data.setRouteNumber(routeNumberTextInput.getText());
+		data.setRouteNumber(DataHelper.emptyIfBlankName(routeNumberTextInput.getText()));
 		data.setRouteType(routeType);
 		data.setHidden(isHiddenCheckbox.isChecked());
 

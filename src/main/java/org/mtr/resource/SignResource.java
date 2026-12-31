@@ -242,7 +242,7 @@ public final class SignResource extends SignResourceSchema {
 
 			minecraftClientData.simplifiedRoutes.forEach(simplifiedRoute -> {
 				if (simplifiedRoute.getPlatforms().stream().anyMatch(simplifiedRoutePlatform -> platformIds.contains(simplifiedRoutePlatform.getPlatformId()))) {
-					routeNamesForColor.computeIfAbsent(simplifiedRoute.getColor(), key -> new ObjectOpenHashSet<>()).add(simplifiedRoute.getName().split("\\|\\|")[0]);
+					routeNamesForColor.computeIfAbsent(simplifiedRoute.getColor(), key -> new ObjectOpenHashSet<>()).add(DataHelper.splitNameAndSuffix(simplifiedRoute.getName())[0]);
 				}
 			});
 

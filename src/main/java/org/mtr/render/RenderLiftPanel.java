@@ -28,6 +28,7 @@ import org.mtr.font.FontRenderHelper;
 import org.mtr.font.FontRenderOptions;
 import org.mtr.item.ItemLiftButtonsLinkModifier;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.Drawing;
 
 import java.awt.*;
@@ -124,7 +125,7 @@ public class RenderLiftPanel<T extends BlockLiftPanelBase.BlockEntityBase> exten
 		final String floorDescription = liftDetails.right().right();
 		final boolean noFloorNumber = floorNumber.isEmpty();
 		final boolean noFloorDisplay = floorDescription.isEmpty();
-		final int lineCount = (noFloorNumber ? 0 : floorNumber.split("\\|").length) + (noFloorDisplay ? 0 : floorDescription.split("\\|").length);
+		final int lineCount = (noFloorNumber ? 0 : DataHelper.splitLanguages(floorNumber).length) + (noFloorDisplay ? 0 : DataHelper.splitLanguages(floorDescription).length);
 		final float lineHeight = 1F / lineCount;
 		final float gameTick = MTRClient.getGameTick();
 		final boolean goingUp = liftDirection == LiftDirection.UP;

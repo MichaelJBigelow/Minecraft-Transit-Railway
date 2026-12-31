@@ -10,12 +10,12 @@ import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Home;
 import org.mtr.core.data.Position;
 import org.mtr.core.operation.UpdateDataRequest;
-import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.NumberInputComponent;
@@ -33,7 +33,7 @@ public final class HomeScreen extends NameColorDataScreenBase<Home> {
 		super(home, ObjectImmutableList.of(
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.BRUSH_TEXTURE.get(), TranslationProvider.GUI_MTR_HOME.getString()),
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.POPPY_TEXTURE.get(), TranslationProvider.GUI_MTR_HOME_COLOR.getString())
-		), TranslationProvider.GUI_MTR_HOME_NAME, name -> TranslationProvider.GUI_MTR_HOME.getString(Utilities.formatName(name)), TranslationProvider.GUI_MTR_HOME_COLOR, previousScreen);
+		), TranslationProvider.GUI_MTR_HOME_NAME, name -> TranslationProvider.GUI_MTR_HOME.getString(DataHelper.formatName(name)), TranslationProvider.GUI_MTR_HOME_COLOR, previousScreen);
 
 		GuiHelper.createLabel(firstTabScrollComponent, TranslationProvider.GUI_MTR_Y_BOUNDS.getString());
 

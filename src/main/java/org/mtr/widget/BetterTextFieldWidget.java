@@ -129,7 +129,7 @@ public final class BetterTextFieldWidget extends ClickableWidgetBase {
 		if (scale != 1) {
 			matrixStack.scale(scale, scale, 1);
 		}
-		context.text(textRenderer, label, 0, 0, GuiHelper.LIGHT_GRAY_COLOR, false);
+		GuiHelper.drawText(context, matrixStack, label, 0, 0, GuiHelper.LIGHT_GRAY_COLOR, false);
 		matrixStack.popPose();
 
 		// Draw text

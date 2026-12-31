@@ -89,12 +89,12 @@ public final class RegistryServer {
 		ModEventBus.PAYLOAD_HANDLERS.add(payloadRegistrar -> payloadRegistrar.playBidirectional(MTR.PACKET_IDENTIFIER_C2S, StreamCodec.composite(ByteBufCodecs.BYTE_ARRAY, CustomPacketC2S::buffer, CustomPacketC2S::new), (customPacketC2S, context) -> {
 			final Player player = context.player();
 			if (player instanceof ServerPlayer) {
-				PacketBufferReceiver.receive(customPacketC2S.buffer(), packetBufferReceiver -> {
+				((ServerPlayer) player).level().getServer().execute(() -> PacketChunkAssembler.get(context.connection().channel(), PacketChunkAssembler.MAX_PENDING_CHUNKS_SERVER).receive(customPacketC2S.buffer(), packetBufferReceiver -> {
 					final Function<PacketBufferReceiver, ? extends PacketHandler> getInstance = ModEventBus.PACKETS.get(packetBufferReceiver.readString());
 					if (getInstance != null) {
 						getInstance.apply(packetBufferReceiver).runServer(((ServerPlayer) player).level().getServer(), (ServerPlayer) player);
 					}
-				}, ((ServerPlayer) player).level().getServer()::execute);
+				}));
 			}
 		}, (customPacketC2S, context) -> {
 		}));

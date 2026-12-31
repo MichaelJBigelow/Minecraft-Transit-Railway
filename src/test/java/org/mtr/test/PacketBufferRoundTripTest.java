@@ -3,8 +3,8 @@ package org.mtr.test;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
+import org.mtr.packet.PacketChunkAssembler;
 
 import java.util.Random;
 
@@ -43,8 +43,9 @@ public final class PacketBufferRoundTripTest {
 		Assertions.assertTrue(wire.size() > 3, "the packet should have needed several chunks, got " + wire.size());
 
 		final boolean[] completed = {false};
+		final PacketChunkAssembler packetChunkAssembler = new PacketChunkAssembler(PacketChunkAssembler.MAX_PENDING_CHUNKS_CLIENT);
 		for (final byte[] chunk : wire) {
-			PacketBufferReceiver.receive(chunk, receiver -> {
+			packetChunkAssembler.receive(chunk, receiver -> {
 				for (int i = 0; i < count; i++) {
 					Assertions.assertEquals(longs[i], receiver.readLong(), "long " + i);
 					Assertions.assertEquals(ints[i], receiver.readInt(), "int " + i);
@@ -53,7 +54,7 @@ public final class PacketBufferRoundTripTest {
 					Assertions.assertEquals(i / 3D, receiver.readDouble(), "double " + i);
 				}
 				completed[0] = true;
-			}, Runnable::run);
+			});
 		}
 
 		Assertions.assertTrue(completed[0], "the receiver never saw the last chunk");

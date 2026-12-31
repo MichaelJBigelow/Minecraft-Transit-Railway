@@ -24,8 +24,10 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.config.Config;
 import org.mtr.core.Main;
 import org.mtr.core.data.Position;
+import org.mtr.core.data.VehicleRidingEntity;
 import org.mtr.core.operation.DepotOperationByName;
 import org.mtr.core.operation.SetTime;
+import org.mtr.core.operation.UpdateVehicleRidingEntities;
 import org.mtr.core.serializer.SerializedDataBase;
 import org.mtr.core.servlet.OperationProcessor;
 import org.mtr.core.servlet.QueueObject;
@@ -93,7 +95,7 @@ public final class MTR {
 	private static final int MILLIS_PER_MC_DAY = SECONDS_PER_MC_HOUR * Utilities.MILLIS_PER_SECOND * Utilities.HOURS_PER_DAY;
 	private static final Object2ObjectArrayMap<ServerLevel, RailActionModule> RAIL_ACTION_MODULES = new Object2ObjectArrayMap<>();
 	private static final ObjectArrayList<String> WORLD_ID_LIST = new ObjectArrayList<>();
-	private static final Object2ObjectAVLTreeMap<UUID, Runnable> RIDING_PLAYERS = new Object2ObjectAVLTreeMap<>();
+	private static final Object2ObjectAVLTreeMap<UUID, RidingPlayer> RIDING_PLAYERS = new Object2ObjectAVLTreeMap<>();
 
 	public static void init() {
 		LOGGER.info("Starting Minecraft with arguments:\n{}", String.join("\n", ManagementFactory.getRuntimeMXBean().getInputArguments()));
@@ -199,6 +201,7 @@ public final class MTR {
 			// Start up the backend
 			RAIL_ACTION_MODULES.clear();
 			WORLD_ID_LIST.clear();
+			RIDING_PLAYERS.clear();
 			minecraftServer.getAllLevels().forEach(serverWorld -> {
 				RAIL_ACTION_MODULES.put(serverWorld, new RailActionModule(serverWorld));
 				WORLD_ID_LIST.add(getWorldId(serverWorld));
@@ -272,7 +275,7 @@ public final class MTR {
 				}
 			}
 
-			RIDING_PLAYERS.values().forEach(Runnable::run);
+			RIDING_PLAYERS.values().forEach(ridingPlayer -> updatePlayer(ridingPlayer.serverPlayerEntity, true));
 		});
 
 		EventRegistryServer.registerEndWorldTick(serverWorld -> {
@@ -288,7 +291,13 @@ public final class MTR {
 		});
 
 		EventRegistryServer.registerPlayerJoin((minecraftServer, serverPlayerEntity) -> updatePlayer(serverPlayerEntity, false));
-		EventRegistryServer.registerPlayerDisconnect((minecraftServer, serverPlayerEntity) -> RIDING_PLAYERS.remove(serverPlayerEntity.getUUID()));
+		EventRegistryServer.registerPlayerDisconnect((minecraftServer, serverPlayerEntity) -> forceDismount(serverPlayerEntity));
+		EventRegistryServer.registerPlayerChangedDimension(serverPlayerEntity -> {
+			if (forceDismount(serverPlayerEntity)) {
+				// Leave the "changing dimension" state alone; the game clears it once the client confirms the teleport
+				resetMovement(serverPlayerEntity, false);
+			}
+		});
 	}
 
 	public static void getRailActionModule(ServerLevel serverWorld, Consumer<RailActionModule> consumer) {
@@ -316,13 +325,27 @@ public final class MTR {
 		return world.isInsideBuildHeight(blockPos) && world.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ())) != null;
 	}
 
-	public static void updateRidingEntity(ServerPlayer serverPlayerEntity, boolean dismount) {
+	/**
+	 * Remembers which vehicle a player is riding, so that the simulator can be told if the player leaves without dismounting.
+	 */
+	public static void updateRidingEntity(ServerPlayer serverPlayerEntity, ServerLevel serverWorld, long sidingId, long vehicleId, boolean dismount) {
 		if (dismount) {
 			RIDING_PLAYERS.remove(serverPlayerEntity.getUUID());
 			updatePlayer(serverPlayerEntity, false);
 		} else {
-			RIDING_PLAYERS.put(serverPlayerEntity.getUUID(), () -> updatePlayer(serverPlayerEntity, true));
+			if (getRidingWorld(serverPlayerEntity) != serverWorld) {
+				forceDismount(serverPlayerEntity);
+			}
+			RIDING_PLAYERS.put(serverPlayerEntity.getUUID(), new RidingPlayer(serverPlayerEntity, serverWorld, sidingId, vehicleId));
 		}
+	}
+
+	/**
+	 * @return the dimension of the vehicle that the player is riding, or the player's own dimension if the player isn't riding anything
+	 */
+	public static ServerLevel getRidingWorld(ServerPlayer serverPlayerEntity) {
+		final RidingPlayer ridingPlayer = RIDING_PLAYERS.get(serverPlayerEntity.getUUID());
+		return ridingPlayer == null ? serverPlayerEntity.level() : ridingPlayer.serverWorld;
 	}
 
 	public static String getWorldId(Level world) {
@@ -402,11 +425,36 @@ public final class MTR {
 		return 1;
 	}
 
+	/**
+	 * Tells the simulator that a player is no longer on a vehicle, for when the client can't do so.
+	 * The simulator never forgets a rider on its own, and a vehicle with a driver on board stays in manual mode.
+	 *
+	 * @return whether the player was riding a vehicle
+	 */
+	private static boolean forceDismount(ServerPlayer serverPlayerEntity) {
+		final RidingPlayer ridingPlayer = RIDING_PLAYERS.remove(serverPlayerEntity.getUUID());
+		if (ridingPlayer == null) {
+			return false;
+		} else {
+			final UpdateVehicleRidingEntities updateVehicleRidingEntities = new UpdateVehicleRidingEntities(ridingPlayer.sidingId, ridingPlayer.vehicleId);
+			updateVehicleRidingEntities.add(new VehicleRidingEntity(serverPlayerEntity.getUUID(), -1, 0, 0, 0, false, false, false, false, false, false, false));
+			sendMessageC2S(OperationProcessor.UPDATE_RIDING_ENTITIES, ridingPlayer.serverWorld.getServer(), ridingPlayer.serverWorld, updateVehicleRidingEntities, null, null);
+			return true;
+		}
+	}
+
 	private static void updatePlayer(ServerPlayer serverPlayerEntity, boolean isRiding) {
+		resetMovement(serverPlayerEntity, isRiding);
+		((PlayerTeleportationStateAccessor) serverPlayerEntity).setIsChangingDimension(isRiding);
+	}
+
+	private static void resetMovement(ServerPlayer serverPlayerEntity, boolean isRiding) {
 		serverPlayerEntity.fallDistance = 0;
 		serverPlayerEntity.setNoGravity(isRiding);
 		serverPlayerEntity.noPhysics = isRiding;
-		((PlayerTeleportationStateAccessor) serverPlayerEntity).setIsChangingDimension(isRiding);
+	}
+
+	private record RidingPlayer(ServerPlayer serverPlayerEntity, ServerLevel serverWorld, long sidingId, long vehicleId) {
 	}
 
 	private enum DepotOperation {

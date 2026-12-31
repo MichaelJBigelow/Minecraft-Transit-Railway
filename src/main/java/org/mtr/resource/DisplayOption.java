@@ -1,16 +1,16 @@
 package org.mtr.resource;
 
 import org.jspecify.annotations.Nullable;
-import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
+import org.mtr.tool.DataHelper;
 
 import java.util.function.Function;
 
 public enum DisplayOption {
 
 	NONE(null),
-	SINGLE_LINE(Utilities::formatName), UPPER_CASE(String::toUpperCase), SPACE_CJK(text -> {
-		final String[] textSplit = text.split("\\|");
+	SINGLE_LINE(DataHelper::formatName), UPPER_CASE(String::toUpperCase), SPACE_CJK(text -> {
+		final String[] textSplit = DataHelper.splitLanguages(text);
 		for (int i = 0; i < textSplit.length; i++) {
 			if (textSplit[i].length() == 2 && IGui.isCjk(textSplit[i])) {
 				textSplit[i] = String.format("%s %s", textSplit[i].charAt(0), textSplit[i].charAt(1));
@@ -24,8 +24,8 @@ public enum DisplayOption {
 	ALIGN_LEFT(null), ALIGN_RIGHT(null),
 	ALIGN_TOP(null), ALIGN_BOTTOM(null),
 	CYCLE_LANGUAGES(text -> {
-		final String[] textSplit = text.split("\\|");
-		return textSplit.length == 0 ? "" : textSplit[(int) ((System.currentTimeMillis() / 1000) % textSplit.length)];
+		final String[] textSplit = DataHelper.splitLanguages(text);
+		return textSplit[(int) ((System.currentTimeMillis() / 1000) % textSplit.length)];
 	});
 
 	@Nullable

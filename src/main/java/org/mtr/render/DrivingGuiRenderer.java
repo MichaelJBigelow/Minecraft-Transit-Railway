@@ -141,7 +141,7 @@ public final class DrivingGuiRenderer {
 				matrixStack.translate(-radius + 10 + IGui.LINE_HEIGHT / 2F, 0, 0);
 				Drawing.rotateZDegrees(matrixStack, -SPEEDOMETER_START_ANGLE - (float) i * SPEEDOMETER_SPAN / maxSpeedKilometersPerHour);
 				matrixStack.scale(0.5F, 0.5F, 1);
-				drawCenteredText(context, String.valueOf(i), IGui.ARGB_WHITE);
+				drawCenteredText(context, matrixStack, String.valueOf(i), IGui.ARGB_WHITE);
 				matrixStack.popPose();
 				Drawing.rotateZDegrees(matrixStack, (float) SPEEDOMETER_TICK_INTERVAL * 4 * SPEEDOMETER_SPAN / maxSpeedKilometersPerHour);
 			}
@@ -152,27 +152,27 @@ public final class DrivingGuiRenderer {
 			matrixStack.translate(-radius * 0.3F, -TOOL_SIZE * 0.05F - SMALL_LINE_SPACING, 0);
 			final int notch = vehicleExtraData.getPowerLevel();
 			final int notchColor = notch < -Vehicle.MAX_POWER_LEVEL ? 0xFFFF0000 : (notch < 0 ? ORANGE_COLOR : (notch > 0 ? BLUE_COLOR : IGui.ARGB_WHITE));
-			drawCenteredText(context, notch < -Vehicle.MAX_POWER_LEVEL ? "E" : (notch < 0 ? "B" + -notch : (notch > 0 ? "P" + notch : "N")), notchColor);
+			drawCenteredText(context, matrixStack, notch < -Vehicle.MAX_POWER_LEVEL ? "E" : (notch < 0 ? "B" + -notch : (notch > 0 ? "P" + notch : "N")), notchColor);
 			if (notch != 0 && notch >= -Vehicle.MAX_POWER_LEVEL) {
 				matrixStack.translate(0, SMALL_LINE_SPACING, 0);
 				matrixStack.scale(0.5F, 0.5F, 1);
-				drawCenteredText(context, String.format("(%s%%)", Math.abs(notch) * 100 / Vehicle.POWER_LEVEL_RATIO), notchColor);
+				drawCenteredText(context, matrixStack, String.format("(%s%%)", Math.abs(notch) * 100 / Vehicle.POWER_LEVEL_RATIO), notchColor);
 			}
 			matrixStack.popPose();
 
 			// Draw ATO status
 			matrixStack.pushPose();
 			matrixStack.translate(0, -TOOL_SIZE * 0.15F - SMALL_LINE_SPACING, 0);
-			drawCenteredText(context, "ATO", vehicleExtraData.getIsCurrentlyManual() ? 0xFF222222 : 0xFF00FF00);
+			drawCenteredText(context, matrixStack, "ATO", vehicleExtraData.getIsCurrentlyManual() ? 0xFF222222 : 0xFF00FF00);
 			matrixStack.popPose();
 
 			// Draw door status
 			matrixStack.pushPose();
 			matrixStack.translate(radius * 0.3F, -TOOL_SIZE * 0.05F - SMALL_LINE_SPACING, 0);
-			drawCenteredText(context, vehicleExtraData.getDoorMultiplier() > 0 ? "DO" : "DC", IGui.ARGB_WHITE);
+			drawCenteredText(context, matrixStack, vehicleExtraData.getDoorMultiplier() > 0 ? "DO" : "DC", IGui.ARGB_WHITE);
 			matrixStack.translate(0, SMALL_LINE_SPACING, 0);
 			matrixStack.scale(0.5F, 0.5F, 1);
-			drawCenteredText(context, String.format("(%s%%)", (int) Math.round(vehicle.persistentVehicleData.getDoorValue() * 100)), IGui.ARGB_WHITE);
+			drawCenteredText(context, matrixStack, String.format("(%s%%)", (int) Math.round(vehicle.persistentVehicleData.getDoorValue() * 100)), IGui.ARGB_WHITE);
 			matrixStack.popPose();
 
 			// Draw digital speed
@@ -180,10 +180,10 @@ public final class DrivingGuiRenderer {
 			matrixStack.translate(0, TOOL_SIZE * 0.1F, 0);
 			final double speedKilometersPerHour = vehicle.getSpeed() * 3600;
 			final int speedColor = vehicle.getSpeedLimitKilometersPerHour() > 0 && speedKilometersPerHour > vehicle.getSpeedLimitKilometersPerHour() ? ORANGE_COLOR : IGui.ARGB_WHITE;
-			drawCenteredText(context, String.valueOf(Utilities.round(speedKilometersPerHour, 1)), speedColor);
+			drawCenteredText(context, matrixStack, String.valueOf(Utilities.round(speedKilometersPerHour, 1)), speedColor);
 			matrixStack.translate(0, SMALL_LINE_SPACING, 0);
 			matrixStack.scale(0.5F, 0.5F, 1);
-			drawCenteredText(context, "km/h", speedColor);
+			drawCenteredText(context, matrixStack, "km/h", speedColor);
 			matrixStack.popPose();
 
 			// Draw speedometer needle
@@ -218,7 +218,7 @@ public final class DrivingGuiRenderer {
 				matrixStack.pushPose();
 				matrixStack.translate(platformIndicatorX - PADDING / 2F, platformIndicatorY + positionY + 0.5, 0);
 				matrixStack.scale(0.5F, 0.5F, 1);
-				context.text(textRenderer, text, -textWidth, -IGui.TEXT_HEIGHT / 2, IGui.ARGB_WHITE, true);
+				GuiHelper.drawText(context, matrixStack, text, -textWidth, -IGui.TEXT_HEIGHT / 2, IGui.ARGB_WHITE, true);
 				matrixStack.popPose();
 			}
 		}
@@ -230,8 +230,7 @@ public final class DrivingGuiRenderer {
 		DrivingGuiRenderer.vehicle = vehicle;
 	}
 
-	private static void drawCenteredText(GuiGraphicsExtractor context, String text, int color) {
-		final Font textRenderer = Minecraft.getInstance().font;
-		context.text(textRenderer, text, -textRenderer.width(text) / 2, -IGui.TEXT_HEIGHT / 2, color, false);
+	private static void drawCenteredText(GuiGraphicsExtractor context, PoseStack matrixStack, String text, int color) {
+		GuiHelper.drawText(context, matrixStack, text, -Minecraft.getInstance().font.width(text) / 2, -IGui.TEXT_HEIGHT / 2, color, false);
 	}
 }

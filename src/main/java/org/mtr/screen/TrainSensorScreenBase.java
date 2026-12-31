@@ -12,7 +12,6 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.block.BlockTrainSensorBase;
 import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Route;
-import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -115,7 +114,7 @@ public abstract class TrainSensorScreenBase<T extends BlockTrainSensorBase.Block
 		if (!routeIdsKey.equals(oldRouteIdsKey)) {
 			final ObjectArrayList<ObjectArrayList<ObjectObjectImmutablePair<String, @Nullable Color>>> lines = new ObjectArrayList<>();
 			filterRouteIds.longStream().mapToObj(MinecraftClientData.getDashboardInstance().routeIdMap::get).filter(Objects::nonNull).sorted().forEach(route -> {
-				final String routeNumber = Utilities.formatName(route.getRouteNumber());
+				final String routeNumber = DataHelper.formatName(route.getRouteNumber());
 				lines.add(ObjectArrayList.of(
 					new ObjectObjectImmutablePair<>("- ", new Color(route.getColor())),
 					new ObjectObjectImmutablePair<>(DataHelper.getNameOrUntitled(DataHelper.formatNameOnly(route.getName()) + (routeNumber.isEmpty() ? "" : " " + routeNumber)), null)

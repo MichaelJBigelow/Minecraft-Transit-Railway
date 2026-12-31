@@ -18,6 +18,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.CheckboxComponent;
@@ -40,7 +41,7 @@ public final class LandmarkScreen extends NameColorDataScreenBase<Landmark> {
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.BRUSH_TEXTURE.get(), TranslationProvider.GUI_MTR_LANDMARK.getString()),
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.POPPY_TEXTURE.get(), TranslationProvider.GUI_MTR_LANDMARK_COLOR.getString()),
 			new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.CLOCK_TEXTURE.get(), TranslationProvider.GUI_MTR_DENSITIES.getString())
-		), TranslationProvider.GUI_MTR_LANDMARK_NAME, name -> TranslationProvider.GUI_MTR_LANDMARK.getString(Utilities.formatName(name)), TranslationProvider.GUI_MTR_LANDMARK_COLOR, previousScreen);
+		), TranslationProvider.GUI_MTR_LANDMARK_NAME, name -> TranslationProvider.GUI_MTR_LANDMARK.getString(DataHelper.formatName(name)), TranslationProvider.GUI_MTR_LANDMARK_COLOR, previousScreen);
 
 		GuiHelper.createLabel(firstTabScrollComponent, TranslationProvider.GUI_MTR_Y_BOUNDS.getString());
 

@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.core.data.Route;
 import org.mtr.font.FontRenderHelper;
 import org.mtr.font.FontRenderOptions;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 
 public final class SpecialSignRouteRenderer extends SpecialSignRouteStationExitRendererBase<Route> {
@@ -48,6 +49,6 @@ public final class SpecialSignRouteRenderer extends SpecialSignRouteStationExitR
 
 	@Override
 	protected String getOverlayText(@Nullable Route data, String customText) {
-		return data == null ? customText : data.getName().split("\\|\\|")[0];
+		return data == null ? customText : DataHelper.splitNameAndSuffix(data.getName())[0];
 	}
 }

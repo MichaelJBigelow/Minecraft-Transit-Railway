@@ -26,6 +26,7 @@ import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.mtr.packet.PacketOpenBlockEntityScreen;
+import org.mtr.tool.DataHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -165,7 +166,9 @@ public abstract class BlockPIDSBase extends Block implements EntityBlock {
 		}
 
 		public void setData(String[] messages, boolean[] hideArrivalArray, LongAVLTreeSet platformIds, int displayPage) {
-			System.arraycopy(messages, 0, this.messages, 0, Math.min(messages.length, this.messages.length));
+			for (int i = 0; i < Math.min(messages.length, this.messages.length); i++) {
+				this.messages[i] = DataHelper.emptyIfBlankName(messages[i]);
+			}
 			System.arraycopy(hideArrivalArray, 0, this.hideArrivalArray, 0, Math.min(hideArrivalArray.length, this.hideArrivalArray.length));
 			final LongAVLTreeSet platformIdsCopy = new LongAVLTreeSet(platformIds);
 			this.platformIds.clear();

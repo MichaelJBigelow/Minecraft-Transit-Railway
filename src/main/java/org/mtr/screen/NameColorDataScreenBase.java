@@ -9,6 +9,7 @@ import org.mtr.core.data.NameColorDataBase;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.widget.BackgroundComponent;
 import org.mtr.widget.ColorInputComponent;
@@ -90,7 +91,7 @@ public abstract class NameColorDataScreenBase<T extends NameColorDataBase> exten
 
 	@Override
 	public final void onScreenClose() {
-		data.setName(nameTextInput.getText());
+		data.setName(DataHelper.emptyIfBlankName(nameTextInput.getText()));
 		if (colorInputComponent != null) {
 			data.setColor(colorInputComponent.getSelectedColor().getRGB());
 		}

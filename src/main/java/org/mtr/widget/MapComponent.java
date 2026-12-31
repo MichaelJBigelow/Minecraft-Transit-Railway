@@ -40,6 +40,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectAVLTreeMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
+import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectSet;
 import org.mtr.map.MapTileProvider;
 import org.mtr.registry.UConverters;
 import org.mtr.screen.*;
@@ -377,30 +378,12 @@ public final class MapComponent extends UIComponent {
 		// Stations, depots, homes, and landmarks
 		final boolean canHoverAreas = !showPopup && editingArea == null && editingRoute == null && hoverPlatforms.isEmpty() && hoverSidings.isEmpty();
 		if (showStations) {
-			final ObjectArraySet<Station> stations = new ObjectArraySet<>(MinecraftClientData.getDashboardInstance().stations);
-			if (editingArea != null && editingArea instanceof Station) {
-				stations.add((Station) editingArea);
-			}
-			drawAreas(drawing, deferredRenders, stations, canHoverAreas ? hoverStationsHomesLandmarks : null, mouseX, mouseY);
-
-			final ObjectArraySet<Home> homes = new ObjectArraySet<>(MinecraftClientData.getDashboardInstance().homes);
-			if (editingArea != null && editingArea instanceof Home) {
-				homes.add((Home) editingArea);
-			}
-			drawAreas(drawing, deferredRenders, homes, canHoverAreas ? hoverStationsHomesLandmarks : null, mouseX, mouseY);
-
-			final ObjectArraySet<Landmark> landmarks = new ObjectArraySet<>(MinecraftClientData.getDashboardInstance().landmarks);
-			if (editingArea != null && editingArea instanceof Landmark) {
-				landmarks.add((Landmark) editingArea);
-			}
-			drawAreas(drawing, deferredRenders, landmarks, canHoverAreas ? hoverStationsHomesLandmarks : null, mouseX, mouseY);
+			drawAreas(drawing, deferredRenders, withEditingArea(MinecraftClientData.getDashboardInstance().stations, Station.class), canHoverAreas ? hoverStationsHomesLandmarks : null, mouseX, mouseY);
+			drawAreas(drawing, deferredRenders, withEditingArea(MinecraftClientData.getDashboardInstance().homes, Home.class), canHoverAreas ? hoverStationsHomesLandmarks : null, mouseX, mouseY);
+			drawAreas(drawing, deferredRenders, withEditingArea(MinecraftClientData.getDashboardInstance().landmarks, Landmark.class), canHoverAreas ? hoverStationsHomesLandmarks : null, mouseX, mouseY);
 		}
 		if (showDepots) {
-			final ObjectArraySet<Depot> depots = new ObjectArraySet<>(MinecraftClientData.getDashboardInstance().depots);
-			if (editingArea != null && editingArea instanceof Depot) {
-				depots.add((Depot) editingArea);
-			}
-			drawAreas(drawing, deferredRenders, depots, canHoverAreas ? hoverDepots : null, mouseX, mouseY);
+			drawAreas(drawing, deferredRenders, withEditingArea(MinecraftClientData.getDashboardInstance().depots, Depot.class), canHoverAreas ? hoverDepots : null, mouseX, mouseY);
 		}
 
 		// Hover popup
@@ -469,6 +452,19 @@ public final class MapComponent extends UIComponent {
 		} else {
 			guiAnimationScale.animate(scale, ANIMATION_DURATION_FAST);
 		}
+	}
+
+	/**
+	 * After the server sends back an area that was saved, the client data holds a new object with the same ID, so the area being edited replaces it.
+	 */
+	private <T extends SimpleAreaBase> ObjectArraySet<T> withEditingArea(ObjectSet<T> areas, Class<T> areaClass) {
+		final ObjectArraySet<T> newAreas = new ObjectArraySet<>(areas);
+		final SimpleAreaBase currentEditingArea = editingArea;
+		if (areaClass.isInstance(currentEditingArea)) {
+			newAreas.removeIf(area -> area.getId() == currentEditingArea.getId());
+			newAreas.add(areaClass.cast(currentEditingArea));
+		}
+		return newAreas;
 	}
 
 	private <T extends SimpleAreaBase, U extends T> void drawAreas(Drawing drawing, ObjectArrayList<Consumer<PoseStack>> deferredRenders, ObjectArraySet<U> areas, @Nullable ObjectArraySet<T> hoverDataList, float mouseX, float mouseY) {

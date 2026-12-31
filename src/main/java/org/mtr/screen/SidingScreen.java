@@ -18,6 +18,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.*;
@@ -59,7 +60,7 @@ public final class SidingScreen extends NameColorDataScreenBase<Siding> {
 	private static final int LEFT_WIDTH = 96;
 
 	public SidingScreen(Siding siding, @Nullable WindowBase previousScreen) {
-		super(siding, getTabs(siding), TranslationProvider.GUI_MTR_SIDING_NUMBER, name -> (Utilities.formatName(siding.getDepotName()) + "   " + TranslationProvider.GUI_MTR_SIDING.getString(Utilities.formatName(name))).trim(), null, previousScreen);
+		super(siding, getTabs(siding), TranslationProvider.GUI_MTR_SIDING_NUMBER, name -> (DataHelper.formatName(siding.getDepotName()) + "   " + TranslationProvider.GUI_MTR_SIDING.getString(DataHelper.formatName(name))).trim(), null, previousScreen);
 
 		selectedVehiclesText = GuiHelper.createLabel(firstTabScrollComponent, "");
 

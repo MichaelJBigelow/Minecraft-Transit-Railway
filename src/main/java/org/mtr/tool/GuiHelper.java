@@ -7,7 +7,6 @@ import gg.essential.elementa.constraints.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.mtr.core.tool.Utilities;
@@ -23,6 +22,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix4f;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureHandle;
 import org.mtr.render.MoreRenderLayers;
@@ -376,31 +376,16 @@ public final class GuiHelper {
 	}
 
 	/**
-	 * Draws text (in a GUI) with the Minecraft font from double coordinates. No shadow is drawn.
+	 * Draws text (in a GUI) with the Minecraft font, moved, scaled and rotated by a matrix stack from {@link #guiPoseStack}.
+	 *
+	 * <p>That matrix stack is a copy, and {@link GuiGraphicsExtractor#text} only looks at the interface's own matrix, so calling it directly ignores every transform made to the copy.</p>
 	 */
-	public static void drawText(GuiGraphicsExtractor context, @Nullable String text, double x, double y, double z, int color) {
-		drawText(context, text, null, x, y, z, color);
-	}
-
-	/**
-	 * Draws text (in a GUI) with the Minecraft font from double coordinates. No shadow is drawn.
-	 */
-	public static void drawText(GuiGraphicsExtractor context, @Nullable Component text, double x, double y, double z, int color) {
-		drawText(context, null, text, x, y, z, color);
-	}
-
-	private static void drawText(GuiGraphicsExtractor context, @Nullable String text1, @Nullable Component text2, double x, double y, double z, int color) {
-		if ((text1 != null || text2 != null) && (color & 0xFF000000) != 0) {
-			final PoseStack matrixStack = asPoseStack(context.pose());
-			matrixStack.pushPose();
-			matrixStack.translate(x, y, z);
-			if (text1 != null) {
-				context.text(Minecraft.getInstance().font, text1, 0, 0, color, false);
-			} else {
-				context.text(Minecraft.getInstance().font, text2, 0, 0, color, false);
-			}
-			matrixStack.popPose();
-		}
+	public static void drawText(GuiGraphicsExtractor context, PoseStack matrixStack, String text, int x, int y, int color, boolean shadow) {
+		final Matrix4f matrix4f = matrixStack.last().pose();
+		context.pose().pushMatrix();
+		context.pose().set(new Matrix3x2f(matrix4f.m00(), matrix4f.m01(), matrix4f.m10(), matrix4f.m11(), matrix4f.m30(), matrix4f.m31()));
+		context.text(Minecraft.getInstance().font, text, x, y, color, shadow);
+		context.pose().popMatrix();
 	}
 
 	private static class CirclePart {

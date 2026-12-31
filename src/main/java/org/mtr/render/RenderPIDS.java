@@ -26,6 +26,7 @@ import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongCollection;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.Drawing;
 
 import java.awt.*;
@@ -118,13 +119,14 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 			final int languageTicks = (int) Math.floor(MTRClient.getGameTick()) / SWITCH_LANGUAGE_TICKS;
 			final ArrivalResponse arrivalResponse;
 			final String customMessage = entity.getMessage(i);
+			final boolean hasCustomMessage = !DataHelper.isBlankName(customMessage);
 			final String[] destinationSplit;
-			final String[] customMessageSplit = customMessage.split("\\|");
+			final String[] customMessageSplit = DataHelper.splitLanguages(customMessage);
 			final boolean renderCustomMessage;
 			final int languageIndex;
 
 			if (entity.getHideArrival(i)) {
-				if (customMessage.isEmpty()) {
+				if (!hasCustomMessage) {
 					continue;
 				}
 				arrivalResponse = null;
@@ -134,18 +136,18 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 			} else {
 				arrivalResponse = Utilities.getElement(arrivalResponseList, arrivalIndex);
 				if (arrivalResponse == null) {
-					if (customMessage.isEmpty() || customMessageSplit.length == 0) {
+					if (!hasCustomMessage) {
 						continue;
 					}
 					destinationSplit = new String[0];
 					renderCustomMessage = true;
 					languageIndex = languageTicks % customMessageSplit.length;
 				} else {
-					final String[] tempDestinationSplit = arrivalResponse.getDestination().split("\\|");
+					final String[] tempDestinationSplit = DataHelper.splitLanguages(arrivalResponse.getDestination());
 					if (arrivalResponse.getRouteNumber().isEmpty()) {
 						destinationSplit = tempDestinationSplit;
 					} else {
-						final String[] tempNumberSplit = arrivalResponse.getRouteNumber().split("\\|");
+						final String[] tempNumberSplit = DataHelper.splitLanguages(arrivalResponse.getRouteNumber());
 						int destinationIndex = 0;
 						int numberIndex = 0;
 						final ObjectArrayList<String> newDestinations = new ObjectArrayList<>();
@@ -161,7 +163,7 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 						}
 						destinationSplit = newDestinations.toArray(new String[0]);
 					}
-					final int messageCount = destinationSplit.length + (customMessage.isEmpty() ? 0 : customMessageSplit.length);
+					final int messageCount = destinationSplit.length + (hasCustomMessage ? customMessageSplit.length : 0);
 					renderCustomMessage = languageTicks % messageCount >= destinationSplit.length;
 					languageIndex = (languageTicks % messageCount) - (renderCustomMessage ? destinationSplit.length : 0);
 					if (!isSingleArrival && (!entity.alternateLines() || i % 2 == 1)) {
@@ -220,7 +222,7 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 							for (int j = 0; j < STATIONS_PER_PAGE; j++) {
 								final SimplifiedRoutePlatform simplifiedRoutePlatform = Utilities.getElement(stations, j + callingAtPage * STATIONS_PER_PAGE);
 								if (simplifiedRoutePlatform != null) {
-									final String[] stationNameSplit = simplifiedRoutePlatform.getStationName().split("\\|");
+									final String[] stationNameSplit = DataHelper.splitLanguages(simplifiedRoutePlatform.getStationName());
 									lines.add(stationNameSplit[languageTicks % stationNameSplit.length]);
 								}
 							}

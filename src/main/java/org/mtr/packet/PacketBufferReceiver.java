@@ -1,25 +1,25 @@
 package org.mtr.packet;
 
 import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
-import org.mtr.libraries.it.unimi.dsi.fastutil.longs.Long2ObjectAVLTreeMap;
 
-import java.util.function.Consumer;
-
+/**
+ * Reads the values of a packet that has been put back together by {@link PacketChunkAssembler}.
+ */
 public final class PacketBufferReceiver {
 
-	private int receivedCount;
 	private int readIndex;
-	private final int count;
 	private final ByteBuf[] byteBufArray;
-	private final Consumer<PacketBufferReceiver> onComplete;
+	/**
+	 * For each chunk, the total number of bytes in the chunks after it.
+	 */
+	private final long[] bytesAfterChunk;
 
-	private static final Long2ObjectAVLTreeMap<PacketBufferReceiver> RECEIVED_PACKETS = new Long2ObjectAVLTreeMap<>();
-
-	private PacketBufferReceiver(int count, Consumer<PacketBufferReceiver> onComplete) {
-		this.count = count;
-		this.onComplete = onComplete;
-		byteBufArray = new ByteBuf[count];
+	PacketBufferReceiver(ByteBuf[] byteBufArray) {
+		this.byteBufArray = byteBufArray;
+		bytesAfterChunk = new long[byteBufArray.length];
+		for (int i = byteBufArray.length - 2; i >= 0; i--) {
+			bytesAfterChunk[i] = bytesAfterChunk[i + 1] + byteBufArray[i + 1].readableBytes();
+		}
 	}
 
 	public boolean readBoolean() {
@@ -52,8 +52,23 @@ public final class PacketBufferReceiver {
 		return byteBufArray[readIndex].readDouble();
 	}
 
+	/**
+	 * Reads the length of a list that comes next in the packet. Always use this before creating an array or a list with a size from the packet.
+	 *
+	 * @param minElementBytes the least number of bytes that each element takes up in the packet
+	 * @throws IllegalArgumentException if the rest of the packet is too short for that many elements
+	 */
+	public int readLength(int minElementBytes) {
+		final int length = readInt();
+		final long remainingBytes = byteBufArray[readIndex].readableBytes() + bytesAfterChunk[readIndex];
+		if (length < 0 || (long) length * minElementBytes > remainingBytes) {
+			throw new IllegalArgumentException(String.format("Invalid length %s in a packet with %s bytes left", length, remainingBytes));
+		}
+		return length;
+	}
+
 	public String readString() {
-		final int stringLength = readInt();
+		final int stringLength = readLength(Character.BYTES);
 		final char[] characters = new char[stringLength];
 		for (int i = 0; i < stringLength; i++) {
 			characters[i] = readChar();
@@ -70,28 +85,5 @@ public final class PacketBufferReceiver {
 		if (byteBufArray[readIndex].readableBytes() == 0) {
 			readIndex++;
 		}
-	}
-
-	private boolean receive(int index, ByteBuf byteBuf) {
-		byteBufArray[index] = byteBuf;
-		receivedCount++;
-		if (receivedCount == count) {
-			onComplete.accept(this);
-			return true;
-		} else {
-			return false;
-		}
-	}
-
-	public static void receive(byte[] bytes, Consumer<PacketBufferReceiver> onComplete, Consumer<Runnable> scheduler) {
-		scheduler.accept(() -> {
-			final ByteBuf byteBuf = Unpooled.copiedBuffer(bytes);
-			final long id = byteBuf.readLong();
-			final int index = byteBuf.readInt();
-			final int count = byteBuf.readInt();
-			if (RECEIVED_PACKETS.computeIfAbsent(id, key -> new PacketBufferReceiver(count, onComplete)).receive(index, byteBuf)) {
-				RECEIVED_PACKETS.remove(id);
-			}
-		});
 	}
 }

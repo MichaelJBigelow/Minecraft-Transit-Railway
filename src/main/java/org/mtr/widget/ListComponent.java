@@ -219,7 +219,7 @@ public final class ListComponent<T> extends UIComponent {
 			if (savedRail instanceof Platform) {
 				final ObjectObjectImmutablePair<IntArrayList, String> platformColorsAndDestinations = SignResource.getPlatformColorsAndDestinations(savedRail.getId());
 				colors = platformColorsAndDestinations.left();
-				text = platformColorsAndDestinations.right().isEmpty() ? TranslationProvider.GUI_MTR_EMPTY_PLATFORM.getString() : Utilities.formatName(platformColorsAndDestinations.right());
+				text = platformColorsAndDestinations.right().isEmpty() ? TranslationProvider.GUI_MTR_EMPTY_PLATFORM.getString() : DataHelper.formatName(platformColorsAndDestinations.right());
 			} else if (savedRail instanceof Siding siding) {
 				colors = savedRail.area == null ? new IntArrayList() : IntArrayList.of(savedRail.area.getColor());
 				final ObjectArrayList<String> vehicleNames = new ObjectArrayList<>();
@@ -285,7 +285,7 @@ public final class ListComponent<T> extends UIComponent {
 				}
 
 				if (route != null) {
-					final String routeName = Utilities.formatName(route.getName().split("\\|\\|")[0]);
+					final String routeName = DataHelper.formatName(route.getName());
 					if (!combinedRouteNames.contains(routeName)) {
 						combinedRouteNames.add(routeName);
 					}
@@ -298,7 +298,7 @@ public final class ListComponent<T> extends UIComponent {
 			String lastKey = null;
 
 			for (final Route route : sortedRoutes) {
-				final String[] routeNameSplit = route.getName().split("\\|\\|");
+				final String[] routeNameSplit = DataHelper.splitNameAndSuffix(route.getName());
 				final String routeKey = route.getColor() + "_" + routeNameSplit[0];
 				final ListItem<Route> lastListItem = Utilities.getElement(groupedRoutes, -1);
 				final ListItem<Route> currentListItem;
@@ -308,7 +308,7 @@ public final class ListComponent<T> extends UIComponent {
 						(drawing, x, y) -> drawing.setVerticesWH(x + GuiHelper.DEFAULT_PADDING, y + GuiHelper.DEFAULT_PADDING, GuiHelper.MINECRAFT_FONT_SIZE, GuiHelper.MINECRAFT_FONT_SIZE).setColor(route.getColor() | 0xFF000000).draw(),
 						null,
 						GuiHelper.DEFAULT_PADDING + GuiHelper.MINECRAFT_FONT_SIZE,
-						Utilities.formatName(routeNameSplit[0]),
+						DataHelper.formatName(routeNameSplit[0]),
 						routeKey,
 						new ObjectArrayList<>()
 					);
@@ -332,7 +332,7 @@ public final class ListComponent<T> extends UIComponent {
 			final Platform platform = routePlatformData.getPlatform();
 			final int stationColor = platform.area == null ? GuiHelper.BLACK_COLOR : (platform.area.getColor() | 0xFF000000);
 			final String customDestinationPrefix = routePlatformData.getCustomDestination().isEmpty() ? "" : (Route.destinationIsReset(routePlatformData.getCustomDestination()) ? "\"" : "*");
-			final String stationName = platform.area == null ? "" : Utilities.formatName(platform.area.getName());
+			final String stationName = platform.area == null ? "" : DataHelper.formatName(platform.area.getName());
 
 			dataList.add(ListItem.createChild(
 				(drawing, x, y) -> drawing.setVerticesWH(x + GuiHelper.DEFAULT_PADDING / 2F, y + GuiHelper.DEFAULT_PADDING / 2F, GuiHelper.DEFAULT_LINE_SIZE - GuiHelper.DEFAULT_PADDING, GuiHelper.DEFAULT_LINE_SIZE - GuiHelper.DEFAULT_PADDING).setColor(stationColor).draw(),
@@ -354,7 +354,7 @@ public final class ListComponent<T> extends UIComponent {
 			final int destinationsCount = stationExit.getDestinations().size();
 			final ObjectArrayList<String> titles = new ObjectArrayList<>();
 			if (destinationsCount > 0) {
-				titles.add(Utilities.formatName(stationExit.getDestinations().getFirst()));
+				titles.add(DataHelper.formatName(stationExit.getDestinations().getFirst()));
 			}
 			if (destinationsCount > 1) {
 				titles.add(String.format("(+%s)", destinationsCount - 1));
@@ -384,7 +384,7 @@ public final class ListComponent<T> extends UIComponent {
 					deferredDrawIcon,
 					GuiHelper.DEFAULT_PADDING + GuiHelper.MINECRAFT_FONT_SIZE,
 					String.join(" ", titles),
-					Utilities.formatName(stationExit.getName()),
+					DataHelper.formatName(stationExit.getName()),
 					destinationListItems
 				));
 			}
@@ -421,7 +421,7 @@ public final class ListComponent<T> extends UIComponent {
 	}
 
 	private static void drawPlatformNumber(PoseStack matrixStack, double x, double y, String name) {
-		FontRenderHelper.render(matrixStack, Utilities.formatName(name), FontRenderOptions.builder()
+		FontRenderHelper.render(matrixStack, DataHelper.formatName(name), FontRenderOptions.builder()
 			.horizontalPositioning(FontRenderOptions.Alignment.CENTER)
 			.verticalPositioning(FontRenderOptions.Alignment.CENTER)
 			.horizontalSpace(GuiHelper.MINECRAFT_TEXT_LINE_HEIGHT)

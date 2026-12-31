@@ -34,6 +34,7 @@ public final class MainEventBus {
 	public static Consumer<ServerLevel> endWorldTickRunnable = null;
 	public static BiConsumer<MinecraftServer, ServerPlayer> playerJoinRunnable = null;
 	public static BiConsumer<MinecraftServer, ServerPlayer> playerDisconnectRunnable = null;
+	public static Consumer<ServerPlayer> playerChangedDimensionConsumer = null;
 	public static Consumer<CommandDispatcher<CommandSourceStack>> commandConsumer = null;
 
 	@SubscribeEvent
@@ -104,6 +105,13 @@ public final class MainEventBus {
 	public static void playerDisconnect(PlayerEvent.PlayerLoggedOutEvent event) {
 		if (playerDisconnectRunnable != null && event.getEntity() instanceof ServerPlayer serverPlayerEntity) {
 			playerDisconnectRunnable.accept(serverPlayerEntity.level().getServer(), serverPlayerEntity);
+		}
+	}
+
+	@SubscribeEvent
+	public static void playerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+		if (playerChangedDimensionConsumer != null && event.getEntity() instanceof ServerPlayer serverPlayerEntity) {
+			playerChangedDimensionConsumer.accept(serverPlayerEntity);
 		}
 	}
 

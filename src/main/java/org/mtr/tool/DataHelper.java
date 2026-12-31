@@ -12,6 +12,43 @@ public final class DataHelper {
 
 	private static final GenericStringCache<String[]> STATION_EXIT_NAME_SPLIT_CACHE = new GenericStringCache<>(30000, false);
 
+	/**
+	 * Splits text at each {@code |}, which separates languages or lines.
+	 * Unlike {@link String#split(String)}, which returns an empty array for text made only of separators, the result always has at least one element.
+	 */
+	public static String[] splitLanguages(String text) {
+		return splitNeverEmpty(text, "\\|");
+	}
+
+	/**
+	 * Splits a name at each {@code ||}, which separates the visible name from the suffix that tells apart routes with the same name.
+	 * The result always has at least one element.
+	 */
+	public static String[] splitNameAndSuffix(String name) {
+		return splitNeverEmpty(name, "\\|\\|");
+	}
+
+	/**
+	 * Same as {@link org.mtr.core.tool.Utilities#formatName(String)}, but accepts a name made only of separators.
+	 */
+	public static String formatName(String name) {
+		return formatNameOnly(splitNameAndSuffix(name)[0]);
+	}
+
+	/**
+	 * @return whether the text has nothing to show, because it is empty or made only of separators
+	 */
+	public static boolean isBlankName(String text) {
+		return text.chars().allMatch(c -> c == '|');
+	}
+
+	/**
+	 * Use this before saving text that a player typed, so that text made only of separators is never stored.
+	 */
+	public static String emptyIfBlankName(String text) {
+		return isBlankName(text) ? "" : text;
+	}
+
 	public static String formatNameOnly(String name) {
 		return name.replace("|", " ");
 	}
@@ -21,11 +58,16 @@ public final class DataHelper {
 	}
 
 	public static String getNameOrUntitled(String name) {
-		return name.isEmpty() ? TranslationProvider.GUI_MTR_UNTITLED.getString() : name;
+		return isBlankName(name) ? TranslationProvider.GUI_MTR_UNTITLED.getString() : name;
 	}
 
 	public static String[] getSplitStationExitName(String stationExitName) {
 		return STATION_EXIT_NAME_SPLIT_CACHE.get(stationExitName, () -> splitStationExitName(stationExitName));
+	}
+
+	private static String[] splitNeverEmpty(String text, String regex) {
+		final String[] textSplit = text.split(regex);
+		return textSplit.length == 0 ? new String[]{""} : textSplit;
 	}
 
 	private static String[] splitStationExitName(String stationExitName) {

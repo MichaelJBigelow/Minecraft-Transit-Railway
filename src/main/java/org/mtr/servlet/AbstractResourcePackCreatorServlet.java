@@ -15,6 +15,7 @@ import org.mtr.libraries.com.google.gson.JsonObject;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectAVLTreeMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.jakarta.servlet.AsyncContext;
+import org.mtr.libraries.jakarta.servlet.ServletException;
 import org.mtr.libraries.jakarta.servlet.http.HttpServlet;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
@@ -22,6 +23,7 @@ import org.mtr.resource.*;
 import org.mtr.screen.ReloadCustomResourcesScreen;
 import org.mtr.tool.TextureHelper;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 
@@ -50,6 +52,19 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 
 	@Nullable
 	protected static ResourceWrapper resourceWrapper;
+
+	/**
+	 * The Resource Pack Creator changes files and screens on this computer, so players connected to a world hosted here must not be able to use it.
+	 * This checks a header and not the path, because a path can be written in many ways.
+	 */
+	@Override
+	protected void service(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws ServletException, IOException {
+		if (httpServletRequest.getHeader(RequestHelper.FORWARDED_HEADER) == null) {
+			super.service(httpServletRequest, httpServletResponse);
+		} else {
+			httpServletResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
+		}
+	}
 
 	protected static void returnStandardResponse(HttpServletResponse httpServletResponse, AsyncContext asyncContext, @Nullable String refreshVehicleId) {
 		if (resourceWrapper == null) {

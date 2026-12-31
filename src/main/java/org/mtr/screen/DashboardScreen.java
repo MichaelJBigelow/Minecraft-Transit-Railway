@@ -27,6 +27,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair
 import org.mtr.packet.PacketDeleteData;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.widget.*;
 import org.mtr.tool.SystemHelper;
@@ -43,6 +44,12 @@ public final class DashboardScreen extends WindowBase {
 	@Nullable
 	private Route editingRoute;
 	private int editingRoutePlatformIndex = -1;
+	/**
+	 * The area or route being edited as the server last knew it, or {@code null} if it is new.
+	 */
+	@Nullable
+	private String savedEditingData;
+	private boolean editingExistingData;
 
 	private final TransportMode transportMode;
 	private final boolean hasPermission = MinecraftClientData.hasPermission();
@@ -349,8 +356,27 @@ public final class DashboardScreen extends WindowBase {
 		}
 	}
 
+	/**
+	 * Saves the area or route being edited, no matter how the screen was closed.
+	 * This also runs when another screen opens on top, so the editing state is kept for when the dashboard comes back.
+	 */
+	@Override
+	public void onScreenClose() {
+		saveEditingRouteDestination();
+		sendEditingData();
+		super.onScreenClose();
+	}
+
 	private <T extends NameColorDataBase> void onDeleteData(T data, DeleteDataRequest deleteDataRequest) {
-		UMinecraft.setCurrentScreenObj(new DeleteConfirmationScreen(IGui.formatStationName(data.getName()), () -> RegistryClient.sendPacketToServer(new PacketDeleteData(deleteDataRequest)), this));
+		UMinecraft.setCurrentScreenObj(new DeleteConfirmationScreen(IGui.formatStationName(data.getName()), () -> {
+			RegistryClient.sendPacketToServer(new PacketDeleteData(deleteDataRequest));
+			if (editingArea != null && editingArea.getId() == data.getId() || editingRoute != null && editingRoute.getId() == data.getId()) {
+				// Forget the deleted data, otherwise it would be saved again
+				editingArea = null;
+				editingRoute = null;
+				stopEditingAndSelectTab(currentTab);
+			}
+		}, this));
 	}
 
 	private void startEditingDataNew(NameColorDataBase data, boolean fullHeight) {
@@ -417,6 +443,7 @@ public final class DashboardScreen extends WindowBase {
 		}
 
 		setEditingData(editingArea, null);
+		setSavedEditingData(editingArea);
 		mapComponent.startEditingArea(editingArea);
 	}
 
@@ -425,6 +452,7 @@ public final class DashboardScreen extends WindowBase {
 		setEditingData(null, editingRoute);
 
 		routeNameTextInput.setText(editingRoute.getName());
+		setSavedEditingData(editingRoute);
 		mapComponent.startEditingRoute(editingRoute);
 
 		routesTabContainer.hide(true);
@@ -446,9 +474,7 @@ public final class DashboardScreen extends WindowBase {
 
 	private void onDoneEditingRouteDestination() {
 		if (editingRoute != null) {
-			if (isValidRoutePlatformIndex()) {
-				editingRoute.getRoutePlatforms().get(editingRoutePlatformIndex).setCustomDestination(routeDestinationTextInput.getText());
-			}
+			saveEditingRouteDestination();
 			startEditingRoute(editingRoute);
 			routesTabContainer.hide(true);
 			routePlatformsTabContainer.unhide(true);
@@ -457,8 +483,35 @@ public final class DashboardScreen extends WindowBase {
 	}
 
 	private void setEditingData(@Nullable SimpleAreaBase editingArea, @Nullable Route editingRoute) {
-		if (this.editingArea != null) {
-			switch (this.editingArea) {
+		sendEditingData();
+		this.editingArea = editingArea;
+		this.editingRoute = editingRoute;
+		editingRoutePlatformIndex = -1;
+	}
+
+	private void setSavedEditingData(NameColorDataBase data) {
+		editingExistingData = dashboardContains(data);
+		savedEditingData = editingExistingData ? Utilities.getJsonObjectFromData(data).toString() : null;
+	}
+
+	/**
+	 * Sends the area or route being edited, but only if there is something to save. Otherwise, just looking at something could undo what another player has done to it in the meantime.
+	 */
+	private void sendEditingData() {
+		final NameColorDataBase data = editingArea == null ? editingRoute : editingArea;
+		if (data == null || editingExistingData && !dashboardContains(data)) {
+			// Nothing is being edited, or another player has deleted it
+			return;
+		}
+
+		final String newEditingData = Utilities.getJsonObjectFromData(data).toString();
+		if (newEditingData.equals(savedEditingData)) {
+			return;
+		}
+		savedEditingData = newEditingData;
+
+		if (editingArea != null) {
+			switch (editingArea) {
 				case Station station -> RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addStation(station)));
 				case Depot depot -> RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addDepot(depot)));
 				case Home home -> RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addHome(home)));
@@ -468,13 +521,27 @@ public final class DashboardScreen extends WindowBase {
 			}
 		}
 
-		if (this.editingRoute != null) {
-			RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(this.editingRoute)));
+		if (editingRoute != null) {
+			RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(editingRoute)));
 		}
+	}
 
-		this.editingArea = editingArea;
-		this.editingRoute = editingRoute;
-		editingRoutePlatformIndex = -1;
+	private static boolean dashboardContains(NameColorDataBase data) {
+		final MinecraftClientData dashboardData = MinecraftClientData.getDashboardInstance();
+		return switch (data) {
+			case Station station -> dashboardData.stationIdMap.containsKey(station.getId());
+			case Route route -> dashboardData.routeIdMap.containsKey(route.getId());
+			case Depot depot -> dashboardData.depotIdMap.containsKey(depot.getId());
+			case Home home -> dashboardData.homeIdMap.containsKey(home.getId());
+			case Landmark landmark -> dashboardData.landmarkIdMap.containsKey(landmark.getId());
+			default -> false;
+		};
+	}
+
+	private void saveEditingRouteDestination() {
+		if (editingRoute != null && isValidRoutePlatformIndex()) {
+			editingRoute.getRoutePlatforms().get(editingRoutePlatformIndex).setCustomDestination(DataHelper.emptyIfBlankName(routeDestinationTextInput.getText()));
+		}
 	}
 
 	private boolean isValidRoutePlatformIndex() {

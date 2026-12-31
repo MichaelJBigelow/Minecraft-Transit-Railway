@@ -15,6 +15,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.ints.IntArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.*;
 import org.mtr.resource.ResourceManagerHelper;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.RouteHelper;
 
 import java.util.Locale;
@@ -224,7 +225,7 @@ public class RouteMapGenerator implements IGui {
 	public static NativeImage generateLiftPanel(String text, int textColor) {
 		try {
 			final int width = Math.round(scale * 1.5F);
-			final int height = fontSizeSmall * 2 * text.split("\\|").length;
+			final int height = fontSizeSmall * 2 * DataHelper.splitLanguages(text).length;
 			final int[] dimensions = new int[2];
 			final byte[] pixels = DynamicTextureCache.instance.getTextPixels(text.toUpperCase(Locale.ENGLISH), dimensions, width, height, fontSizeSmall * 2, fontSizeSmall * 2, 0, HorizontalAlignment.CENTER);
 			final NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, width, height, false);
@@ -466,7 +467,7 @@ public class RouteMapGenerator implements IGui {
 					drawStation(nativeImage, x, y, heightScale, lines, passed);
 
 					final int[] dimensions = new int[2];
-					final byte[] pixels = clientCache.getTextPixels(key.split("\\|\\|")[0], dimensions, maxStringWidth, (int) ((fontSizeBig + fontSizeSmall) * DynamicTextureCache.LINE_HEIGHT_MULTIPLIER), fontSizeBig, fontSizeSmall, fontSizeSmall / 4, vertical ? HorizontalAlignment.RIGHT : HorizontalAlignment.CENTER);
+					final byte[] pixels = clientCache.getTextPixels(DataHelper.splitNameAndSuffix(key)[0], dimensions, maxStringWidth, (int) ((fontSizeBig + fontSizeSmall) * DynamicTextureCache.LINE_HEIGHT_MULTIPLIER), fontSizeBig, fontSizeSmall, fontSizeSmall / 4, vertical ? HorizontalAlignment.RIGHT : HorizontalAlignment.CENTER);
 					drawString(nativeImage, pixels, x, y + (textBelow ? lines * lineSpacing : -1) + (textBelow ? 1 : -1) * lineSize * 5 / 4, dimensions, HorizontalAlignment.CENTER, textBelow ? VerticalAlignment.TOP : VerticalAlignment.BOTTOM, currentStation ? ARGB_BLACK : 0, passed ? ARGB_LIGHT_GRAY : (currentStation ? ARGB_WHITE : ARGB_BLACK), vertical);
 				}));
 

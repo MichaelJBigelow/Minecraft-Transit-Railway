@@ -1,6 +1,7 @@
 package org.mtr.data;
 
 import net.minecraft.client.gui.components.Checkbox;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.jspecify.annotations.Nullable;
 import org.mtr.generated.lang.TranslationProvider;
@@ -38,7 +39,7 @@ public interface IGui {
 	}
 
 	static String textOrUntitled(String text) {
-		return text.isEmpty() ? TranslationProvider.GUI_MTR_UNTITLED.getString() : text;
+		return DataHelper.getNameOrUntitled(text);
 	}
 
 	static String formatVerticalChinese(String text) {

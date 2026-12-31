@@ -5,7 +5,9 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.Long2ObjectAVLTreeMap;
+import org.mtr.libraries.okhttp3.HttpUrl;
 import org.mtr.registry.RegistryServer;
+import org.mtr.servlet.RequestHelper;
 
 import java.util.Random;
 import java.util.function.BiConsumer;
@@ -51,11 +53,14 @@ public final class PacketForwardClientRequest extends PacketHandler {
 
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayer serverPlayerEntity) {
-		MTR.REQUEST_HELPER.sendRequest(
-			String.format("http://localhost:%s%s", MTR.getServerPort(), endpoint),
-			content.isEmpty() ? null : content,
-			(response, path) -> RegistryServer.sendPacketToClient(serverPlayerEntity, new PacketForwardClientRequest(response, path, callbackId))
-		);
+		final HttpUrl url = RequestHelper.getLocalUrl(MTR.getServerPort(), endpoint);
+		if (url != null) {
+			MTR.REQUEST_HELPER.sendRequest(
+				url,
+				content.isEmpty() ? null : content,
+				(response, path) -> RegistryServer.sendPacketToClient(serverPlayerEntity, new PacketForwardClientRequest(response, path, callbackId))
+			);
+		}
 	}
 
 	@Override

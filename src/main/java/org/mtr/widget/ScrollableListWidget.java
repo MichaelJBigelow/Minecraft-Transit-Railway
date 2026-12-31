@@ -219,7 +219,7 @@ public final class ScrollableListWidget<T> extends ScrollablePanelWidget {
 			null,
 			GuiHelper.DEFAULT_PADDING + GuiHelper.MINECRAFT_FONT_SIZE,
 			area,
-			Utilities.formatName(area.getName()),
+			DataHelper.formatName(area.getName()),
 			actions
 		)));
 
@@ -237,7 +237,7 @@ public final class ScrollableListWidget<T> extends ScrollablePanelWidget {
 			if (savedRail instanceof Platform) {
 				final ObjectObjectImmutablePair<IntArrayList, String> colorsAndDestinationString = RouteHelper.getRouteColorsAndDestinationString(savedRail.getId(), true, false);
 				colors = colorsAndDestinationString.left();
-				text = colorsAndDestinationString.right().isEmpty() ? TranslationProvider.GUI_MTR_EMPTY_PLATFORM.getString() : Utilities.formatName(colorsAndDestinationString.right());
+				text = colorsAndDestinationString.right().isEmpty() ? TranslationProvider.GUI_MTR_EMPTY_PLATFORM.getString() : DataHelper.formatName(colorsAndDestinationString.right());
 			} else if (savedRail instanceof Siding siding) {
 				colors = savedRail.area == null ? new IntArrayList() : IntArrayList.of(savedRail.area.getColor());
 				final ObjectArrayList<String> vehicleNames = new ObjectArrayList<>();
@@ -283,7 +283,7 @@ public final class ScrollableListWidget<T> extends ScrollablePanelWidget {
 		String lastKey = null;
 
 		for (final Route route : sortedRoutes) {
-			final String[] routeNameSplit = route.getName().split("\\|\\|");
+			final String[] routeNameSplit = DataHelper.splitNameAndSuffix(route.getName());
 			final String routeKey = route.getColor() + "_" + routeNameSplit[0];
 			final ListItem<Route> lastListItem = Utilities.getElement(groupedRoutes, -1);
 			final ListItem<Route> currentListItem;
@@ -293,7 +293,7 @@ public final class ScrollableListWidget<T> extends ScrollablePanelWidget {
 					(drawing, x, y) -> drawing.setVerticesWH(x + GuiHelper.DEFAULT_PADDING, y + GuiHelper.DEFAULT_PADDING, GuiHelper.MINECRAFT_FONT_SIZE, GuiHelper.MINECRAFT_FONT_SIZE).setColor((route.getColor() | 0xFF000000)).draw(),
 					null,
 					GuiHelper.DEFAULT_PADDING + GuiHelper.MINECRAFT_FONT_SIZE,
-					Utilities.formatName(routeNameSplit[0]),
+					DataHelper.formatName(routeNameSplit[0]),
 					routeKey,
 					new ObjectArrayList<>()
 				);
@@ -316,7 +316,7 @@ public final class ScrollableListWidget<T> extends ScrollablePanelWidget {
 			final Platform platform = routePlatformData.getPlatform();
 			final int stationColor = platform.area == null ? GuiHelper.BLACK_COLOR : (platform.area.getColor() | 0xFF000000);
 			final String customDestinationPrefix = routePlatformData.getCustomDestination().isEmpty() ? "" : (Route.destinationIsReset(routePlatformData.getCustomDestination()) ? "\"" : "*");
-			final String stationName = platform.area == null ? "" : Utilities.formatName(platform.area.getName());
+			final String stationName = platform.area == null ? "" : DataHelper.formatName(platform.area.getName());
 
 			dataList.add(ListItem.createChild(
 				(drawing, x, y) -> drawing.setVerticesWH(x + GuiHelper.DEFAULT_PADDING / 2F, y + GuiHelper.DEFAULT_PADDING / 2F, GuiHelper.DEFAULT_LINE_SIZE - GuiHelper.DEFAULT_PADDING, GuiHelper.DEFAULT_LINE_SIZE - GuiHelper.DEFAULT_PADDING).setColor(stationColor).draw(),
@@ -359,7 +359,7 @@ public final class ScrollableListWidget<T> extends ScrollablePanelWidget {
 	}
 
 	private static void drawPlatformNumber(@Nullable GuiGraphicsExtractor context, PoseStack matrixStack, double x, double y, String name) {
-		FontRenderHelper.render(context, matrixStack, Utilities.formatName(name), FontRenderOptions.builder()
+		FontRenderHelper.render(context, matrixStack, DataHelper.formatName(name), FontRenderOptions.builder()
 			.horizontalPositioning(FontRenderOptions.Alignment.CENTER)
 			.verticalPositioning(FontRenderOptions.Alignment.CENTER)
 			.horizontalSpace(GuiHelper.MINECRAFT_TEXT_LINE_HEIGHT)

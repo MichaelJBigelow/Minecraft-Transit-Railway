@@ -18,6 +18,7 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.registry.BlockEntityTypes;
+import org.mtr.tool.DataHelper;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -94,7 +95,7 @@ public class BlockTrainAnnouncer extends BlockTrainSensorBase {
 				final ObjectArrayList<Runnable> tasks = new ObjectArrayList<>();
 				QUEUE.put(currentMillis + (long) delay * MILLIS_PER_SECOND, tasks);
 				if (!message.isEmpty()) {
-					tasks.add(() -> IDrawing.narrateOrAnnounce(Utilities.formatName(message), Arrays.stream(message.split("\\|")).map(Component::literal).collect(Collectors.toCollection(ObjectArrayList::new))));
+					tasks.add(() -> IDrawing.narrateOrAnnounce(DataHelper.formatName(message), Arrays.stream(message.split("\\|")).map(Component::literal).collect(Collectors.toCollection(ObjectArrayList::new))));
 				}
 				if (!soundId.isEmpty()) {
 					tasks.add(() -> {

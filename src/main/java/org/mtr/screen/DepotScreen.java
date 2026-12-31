@@ -28,6 +28,7 @@ import org.mtr.packet.PacketDepotGenerate;
 import org.mtr.packet.PacketDepotInstantDeploy;
 import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
+import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.*;
@@ -60,7 +61,7 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 	private static final Long2LongAVLTreeMap DEPOT_GENERATION_START_TIME = new Long2LongAVLTreeMap();
 
 	public DepotScreen(Depot depot, @Nullable WindowBase previousScreen) {
-		super(depot, getTabs(depot), TranslationProvider.GUI_MTR_DEPOT_NAME, name -> TranslationProvider.GUI_MTR_DEPOT.getString(Utilities.formatName(name)), TranslationProvider.GUI_MTR_DEPOT_COLOR, previousScreen);
+		super(depot, getTabs(depot), TranslationProvider.GUI_MTR_DEPOT_NAME, name -> TranslationProvider.GUI_MTR_DEPOT.getString(DataHelper.formatName(name)), TranslationProvider.GUI_MTR_DEPOT_COLOR, previousScreen);
 		depotInstructionsLabel = GuiHelper.createLabel(firstTabScrollComponent, "");
 
 		final ButtonComponent editInstructionsButton = (ButtonComponent) new ButtonComponent(true)

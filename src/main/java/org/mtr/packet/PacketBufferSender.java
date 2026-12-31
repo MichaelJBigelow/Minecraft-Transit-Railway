@@ -14,8 +14,9 @@ public final class PacketBufferSender {
 	private ByteBuf currentByteBuf;
 	private final ObjectArrayList<ByteBuf> byteBufObjects = new ObjectArrayList<>();
 
-	private static final int HEADER_BYTES = 8 + 4 + 4;
-	private static final int MAX_PACKET_BYTES = 0x7FFF - HEADER_BYTES;
+	static final int HEADER_BYTES = 8 + 4 + 4;
+	static final int MAX_CHUNK_BYTES = 0x7FFF;
+	private static final int MAX_PACKET_BYTES = MAX_CHUNK_BYTES - HEADER_BYTES;
 
 	public PacketBufferSender() {
 		create();

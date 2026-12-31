@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.mtr.packet.CustomPacketC2S;
 import org.mtr.packet.PacketBufferReceiver;
 import org.mtr.packet.PacketBufferSender;
+import org.mtr.packet.PacketChunkAssembler;
 import org.mtr.packet.PacketHandler;
 
 import java.nio.file.Path;
@@ -82,12 +83,12 @@ public final class RegistryClient {
 	}
 
 	public static void setupPackets() {
-		RegistryServer.s2cClientHandler = (customPacketS2C, context) -> PacketBufferReceiver.receive(customPacketS2C.buffer(), packetBufferReceiver -> {
+		RegistryServer.s2cClientHandler = (customPacketS2C, context) -> Minecraft.getInstance().execute(() -> PacketChunkAssembler.get(context.connection().channel(), PacketChunkAssembler.MAX_PENDING_CHUNKS_CLIENT).receive(customPacketS2C.buffer(), packetBufferReceiver -> {
 			final Function<PacketBufferReceiver, ? extends PacketHandler> getInstance = ModEventBus.PACKETS.get(packetBufferReceiver.readString());
 			if (getInstance != null) {
 				getInstance.apply(packetBufferReceiver).runClient();
 			}
-		}, Minecraft.getInstance()::execute);
+		}));
 	}
 
 	public static <T extends PacketHandler> void sendPacketToServer(T data) {
