@@ -44,6 +44,8 @@ public class BlockDriverKeyDispenser extends BlockWaterloggable implements Entit
 
 	public BlockDriverKeyDispenser(BlockBehaviour.Properties blockSettings) {
 		super(blockSettings.noOcclusion());
+		// The default would otherwise be true, and a triggered dispenser ignores the first redstone pulse
+		registerDefaultState(defaultBlockState().setValue(TRIGGERED, false));
 	}
 
 	@Override
