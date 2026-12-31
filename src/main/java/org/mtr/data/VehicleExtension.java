@@ -100,21 +100,21 @@ public class VehicleExtension extends Vehicle implements Utilities {
 					switch ((int) ((System.currentTimeMillis() / 1000) % 3)) {
 						case 1:
 							if (nextStationName.isEmpty()) {
-								text = getStationText(thisStationName, TranslationProvider.GUI_MTR_THIS_STATION_CJK, TranslationProvider.GUI_MTR_THIS_STATION);
+								text = getStationText(thisStationName, TranslationProvider.GUI_MTR_THIS_STATION);
 							} else {
-								text = getStationText(nextStationName, TranslationProvider.GUI_MTR_NEXT_STATION_CJK, TranslationProvider.GUI_MTR_NEXT_STATION);
+								text = getStationText(nextStationName, TranslationProvider.GUI_MTR_NEXT_STATION);
 							}
 							break;
 						case 2:
 							text = switch (transportMode) {
-								case TRAIN -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_TRAIN_STATION_CJK, TranslationProvider.GUI_MTR_LAST_TRAIN_STATION);
-								case BOAT -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_BOAT_STATION_CJK, TranslationProvider.GUI_MTR_LAST_BOAT_STATION);
-								case CABLE_CAR -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_CABLE_CAR_STATION_CJK, TranslationProvider.GUI_MTR_LAST_CABLE_CAR_STATION);
-								case AIRPLANE -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_AIRPLANE_STATION_CJK, TranslationProvider.GUI_MTR_LAST_AIRPLANE_STATION);
+								case TRAIN -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_TRAIN_STATION);
+								case BOAT -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_BOAT_STATION);
+								case CABLE_CAR -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_CABLE_CAR_STATION);
+								case AIRPLANE -> getStationText(thisRouteDestination, TranslationProvider.GUI_MTR_LAST_AIRPLANE_STATION);
 							};
 							break;
 						default:
-							text = getStationText(thisStationName, TranslationProvider.GUI_MTR_THIS_STATION_CJK, TranslationProvider.GUI_MTR_THIS_STATION);
+							text = getStationText(thisStationName, TranslationProvider.GUI_MTR_THIS_STATION);
 							break;
 					}
 					clientPlayerEntity.sendOverlayMessage(text);
@@ -129,7 +129,7 @@ public class VehicleExtension extends Vehicle implements Utilities {
 						final ObjectArrayList<MutableComponent> chatText = new ObjectArrayList<>();
 
 						if (!nextStationName.isEmpty()) {
-							final String nextStationFormatted = IGui.insertTranslation(TranslationProvider.GUI_MTR_NEXT_STATION_ANNOUNCEMENT_CJK, TranslationProvider.GUI_MTR_NEXT_STATION_ANNOUNCEMENT, 1, nextStationName);
+							final String nextStationFormatted = IGui.insertTranslation(TranslationProvider.GUI_MTR_NEXT_STATION_ANNOUNCEMENT, 1, nextStationName);
 							narrateText.add(nextStationFormatted);
 							chatText.add(Component.literal(IGui.formatStationName(nextStationFormatted)));
 						}
@@ -152,7 +152,7 @@ public class VehicleExtension extends Vehicle implements Utilities {
 									final String routeNameFormatted = formatRouteName(routeName);
 									if (!routeName.isEmpty() && !visitedRouteNames.contains(routeNameFormatted) && (color != thisRouteColor || !routeNameFormatted.equals(thisRouteName)) && (color != nextRouteColor || !routeNameFormatted.equals(nextRouteName))) {
 										if (!isThisStation && !addedStationName[0]) {
-											chatTextOtherStations.add(Component.literal(IGui.formatStationName(IGui.insertTranslation(TranslationProvider.GUI_MTR_CONNECTING_STATION_ANNOUNCEMENT_CJK, TranslationProvider.GUI_MTR_CONNECTING_STATION_ANNOUNCEMENT, 1, stationName))));
+											chatTextOtherStations.add(Component.literal(IGui.formatStationName(IGui.insertTranslation(TranslationProvider.GUI_MTR_CONNECTING_STATION_ANNOUNCEMENT, 1, stationName))));
 										}
 
 										if (!globalVisitedRouteNames.contains(routeNameFormatted)) {
@@ -170,9 +170,9 @@ public class VehicleExtension extends Vehicle implements Utilities {
 
 							if (addedStationName[0]) {
 								if (isThisStation) {
-									narrateTextThisStation.add(IGui.insertTranslation(TranslationProvider.GUI_MTR_INTERCHANGE_ANNOUNCEMENT_CJK, TranslationProvider.GUI_MTR_INTERCHANGE_ANNOUNCEMENT, 1, getInterchangeText(combinedRouteNames)));
+									narrateTextThisStation.add(IGui.insertTranslation(TranslationProvider.GUI_MTR_INTERCHANGE_ANNOUNCEMENT, 1, getInterchangeText(combinedRouteNames)));
 								} else {
-									narrateTextOtherStations.add(IGui.insertTranslation(TranslationProvider.GUI_MTR_CONNECTING_STATION_PART_CJK, TranslationProvider.GUI_MTR_CONNECTING_STATION_PART, 1, IGui.insertTranslation(TranslationProvider.GUI_MTR_CONNECTING_STATION_INTERCHANGE_ANNOUNCEMENT_PART_CJK, TranslationProvider.GUI_MTR_CONNECTING_STATION_INTERCHANGE_ANNOUNCEMENT_PART, 2, getInterchangeText(combinedRouteNames), stationName)));
+									narrateTextOtherStations.add(IGui.insertTranslation(TranslationProvider.GUI_MTR_CONNECTING_STATION_PART, 1, IGui.insertTranslation(TranslationProvider.GUI_MTR_CONNECTING_STATION_INTERCHANGE_ANNOUNCEMENT_PART, 2, getInterchangeText(combinedRouteNames), stationName)));
 								}
 							}
 						});
@@ -183,12 +183,12 @@ public class VehicleExtension extends Vehicle implements Utilities {
 						chatText.addAll(chatTextOtherStations);
 
 						if (!nextRouteName.isEmpty() && (nextRouteColor != thisRouteColor || !nextRouteName.equals(thisRouteName))) {
-							final String changeRouteText = IGui.insertTranslation(TranslationProvider.GUI_MTR_NEXT_ROUTE_TRAIN_ANNOUNCEMENT_CJK, TranslationProvider.GUI_MTR_NEXT_ROUTE_TRAIN_ANNOUNCEMENT, 2, nextRouteName, nextRouteDestination);
+							final String changeRouteText = IGui.insertTranslation(TranslationProvider.GUI_MTR_NEXT_ROUTE_TRAIN_ANNOUNCEMENT, 2, nextRouteName, nextRouteDestination);
 							chatText.add(Component.literal("*").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(nextRouteColor))).append(Component.literal(" " + IGui.formatStationName(changeRouteText)).setStyle(Style.EMPTY.withColor(ChatFormatting.WHITE))));
 							narrateText.add(changeRouteText);
 						}
 
-						IDrawing.narrateOrAnnounce(IGui.formatStationName(IGui.mergeStations(narrateText, " ", " ")), chatText);
+						IDrawing.narrateOrAnnounce(IGui.formatStationName(IGui.mergeStations(narrateText, " ")), chatText);
 					}
 				}));
 			}
@@ -326,8 +326,8 @@ public class VehicleExtension extends Vehicle implements Utilities {
 		return platformStoppingDetails;
 	}
 
-	private static MutableComponent getStationText(String text, TranslationProvider.TranslationHolder keyCjk, TranslationProvider.TranslationHolder key) {
-		return Component.literal(text.isEmpty() ? "" : IGui.formatStationName(IGui.insertTranslation(keyCjk, key, 1, IGui.textOrUntitled(text))));
+	private static MutableComponent getStationText(String text, TranslationProvider.TranslationHolder key) {
+		return Component.literal(text.isEmpty() ? "" : IGui.formatStationName(IGui.insertTranslation(key, 1, IGui.textOrUntitled(text))));
 	}
 
 	private static String formatRouteName(String routeName) {
@@ -342,7 +342,7 @@ public class VehicleExtension extends Vehicle implements Utilities {
 				(IGui.isCjk(nameSplit) ? newNamesCjk : newNames).add(nameSplit);
 			}
 		});
-		final String combinedCjk = mergeNames(newNamesCjk, TranslationProvider.GUI_MTR_COMMA_CJK, TranslationProvider.GUI_MTR_COMMA_LAST_CJK);
+		final String combinedCjk = mergeNames(newNamesCjk, TranslationProvider.GUI_MTR_COMMA, TranslationProvider.GUI_MTR_COMMA_LAST);
 		final String combined = mergeNames(newNames, TranslationProvider.GUI_MTR_COMMA, TranslationProvider.GUI_MTR_COMMA_LAST);
 		return String.format("%s%s%s", combinedCjk, !combinedCjk.isEmpty() && !combined.isEmpty() ? "|" : "", combined);
 	}

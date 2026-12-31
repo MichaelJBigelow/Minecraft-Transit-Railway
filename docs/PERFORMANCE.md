@@ -248,7 +248,7 @@ for (final Font testFont : GraphicsEnvironment.getLocalGraphicsEnvironment().get
 `GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts()` enumerates every font on
 the user's machine — on Windows with a typical office install that's 200–400 fonts, and the
 call itself takes 50–200 ms cold. We call it **per character that neither bundled font can
-display**, every time a new station name is rendered. For a name like `Lo Wu (羅湖) [LZN]`
+display**, every time a new station name is rendered. For a mixed-script name
 with a glyph the CJK font also lacks, this can stall the worker thread for hundreds of ms.
 
 **Fix**

@@ -128,7 +128,7 @@ For full build instructions, see [docs/BUILD.md](docs/BUILD.md).
 This project is licensed under the [MIT License](https://opensource.org/licenses/MIT). All fonts bundled with this mod are licensed under the [Open Font License](https://openfontlicense.org/).
 
 - [Noto](https://fonts.google.com/noto)
-- [正風毛筆字體](https://github.com/max32002/masafont)
+- [Masa Font](https://github.com/max32002/masafont)
 
 The mod file also contains other libraries, some under different licences. They are listed in [licenses/THIRD_PARTY_NOTICES.md](licenses/THIRD_PARTY_NOTICES.md).
 

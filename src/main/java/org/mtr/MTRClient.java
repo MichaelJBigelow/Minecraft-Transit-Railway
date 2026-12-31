@@ -325,7 +325,7 @@ public final class MTRClient {
 		BlockTactileMap.TactileMapBlockEntity.onUse = blockPos -> {
 			final Station station = findStation(blockPos);
 			if (station != null) {
-				final String text = IGui.formatStationName(IGui.insertTranslation(TranslationProvider.GUI_MTR_WELCOME_STATION_CJK, TranslationProvider.GUI_MTR_WELCOME_STATION, 1, IGui.textOrUntitled(station.getName())));
+				final String text = IGui.formatStationName(IGui.insertTranslation(TranslationProvider.GUI_MTR_WELCOME_STATION, 1, IGui.textOrUntitled(station.getName())));
 				IDrawing.narrateOrAnnounce(text, ObjectArrayList.of(Component.literal(text)));
 			}
 		};

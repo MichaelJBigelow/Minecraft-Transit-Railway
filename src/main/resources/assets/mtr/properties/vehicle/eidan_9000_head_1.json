@@ -231,7 +231,7 @@
 			],
 			"displayPadZeros": 0,
 			"displayType": "DESTINATION",
-			"displayDefaultText": "回送|Not In Service"
+			"displayDefaultText": "Not In Service"
 		},
 		{
 			"names": [

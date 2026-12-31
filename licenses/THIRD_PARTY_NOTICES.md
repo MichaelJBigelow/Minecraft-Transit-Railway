@@ -135,7 +135,7 @@ These fonts are under the SIL Open Font License, version 1.1 (`OFL-1.1.txt`):
   'Source'
 - Noto Serif SC. (c) 2017-2023 Adobe (<http://www.adobe.com/>)
 - Noto Serif TC. (c) 2017-2024 Adobe (<http://www.adobe.com/>)
-- Masa Font (正風毛筆字體) Bold. Copyright (c) 2020, Chun yu Yao, with Reserved Font Name
+- Masa Font Bold. Copyright (c) 2020, Chun yu Yao, with Reserved Font Name
   KouzanBrushFontGyousyo (<https://github.com/max32002/masafont>)
 - JetBrains Mono, included in Elementa. Copyright 2020 The JetBrains Mono Project Authors
   (<https://github.com/JetBrains/JetBrainsMono>)

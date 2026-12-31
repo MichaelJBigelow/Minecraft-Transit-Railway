@@ -83,11 +83,11 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 		FontRenderHelper.render(matrixStack, text, FontRenderOptions.builder().offsetX(x).offsetY(y).color(color).build());
 	}
 
-	public String getArrivalString(long arrival, boolean isRealtime, boolean isCjk) {
+	public String getArrivalString(long arrival, boolean isRealtime) {
 		if (arrival >= 60) {
-			return (isRealtime ? "" : "*") + (isCjk ? TranslationProvider.GUI_MTR_ARRIVAL_MIN_CJK : TranslationProvider.GUI_MTR_ARRIVAL_MIN).getString(arrival / 60);
+			return (isRealtime ? "" : "*") + TranslationProvider.GUI_MTR_ARRIVAL_MIN.getString(arrival / 60);
 		} else if (arrival > 0) {
-			return (isRealtime ? "" : "*") + (isCjk ? TranslationProvider.GUI_MTR_ARRIVAL_SEC_CJK : TranslationProvider.GUI_MTR_ARRIVAL_SEC).getString(arrival);
+			return (isRealtime ? "" : "*") + TranslationProvider.GUI_MTR_ARRIVAL_SEC.getString(arrival);
 		} else {
 			return "";
 		}
@@ -183,22 +183,21 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 				final long arrival = (arrivalResponse.getArrival() - ArrivalsCacheClient.INSTANCE.getMillisOffset() - System.currentTimeMillis()) / 1000;
 				final Color color = arrival <= 0 ? textColorArrived : textColor;
 				final String destination = destinationSplit[languageIndex];
-				final boolean isCjk = IGui.isCjk(destination);
 				final String destinationFormatted = switch (arrivalResponse.getCircularState()) {
-					case CLOCKWISE -> (isCjk ? TranslationProvider.GUI_MTR_CLOCKWISE_VIA_CJK : TranslationProvider.GUI_MTR_CLOCKWISE_VIA).getString(destination);
-					case ANTICLOCKWISE -> (isCjk ? TranslationProvider.GUI_MTR_ANTICLOCKWISE_VIA_CJK : TranslationProvider.GUI_MTR_ANTICLOCKWISE_VIA).getString(destination);
+					case CLOCKWISE -> TranslationProvider.GUI_MTR_CLOCKWISE_VIA.getString(destination);
+					case ANTICLOCKWISE -> TranslationProvider.GUI_MTR_ANTICLOCKWISE_VIA.getString(destination);
 					default -> destination;
 				};
 
-				final String carLengthString = (isCjk ? TranslationProvider.GUI_MTR_ARRIVAL_CAR_CJK : TranslationProvider.GUI_MTR_ARRIVAL_CAR).getString(arrivalResponse.getCarCount());
-				final String arrivalString = getArrivalString(arrival, arrivalResponse.getRealtime(), isCjk);
+				final String carLengthString = TranslationProvider.GUI_MTR_ARRIVAL_CAR.getString(arrivalResponse.getCarCount());
+				final String arrivalString = getArrivalString(arrival, arrivalResponse.getRealtime());
 
 				if (isSingleArrival) {
 					if (i == 0) {
 						final float halfWidth = maxWidth * scale / 16 / 2;
 						renderText(matrixStack, arrivalString, color, halfWidth, HorizontalAlignment.LEFT);
 						matrixStack.translate(halfWidth, 0, 0);
-						renderText(matrixStack, (isCjk ? TranslationProvider.GUI_MTR_PLATFORM_ABBREVIATED_CJK : TranslationProvider.GUI_MTR_PLATFORM_ABBREVIATED).getString(arrivalResponse.getPlatformName()), color, halfWidth, HorizontalAlignment.RIGHT);
+						renderText(matrixStack, TranslationProvider.GUI_MTR_PLATFORM_ABBREVIATED.getString(arrivalResponse.getPlatformName()), color, halfWidth, HorizontalAlignment.RIGHT);
 					} else if (i == 1) {
 						renderText(matrixStack, destinationFormatted, color, maxWidth * scale / 16, HorizontalAlignment.LEFT);
 					} else if (i == 3) {
@@ -213,11 +212,11 @@ public class RenderPIDS<T extends BlockPIDSBase.BlockEntityBase> extends BlockEn
 						final ObjectArrayList<String> lines = new ObjectArrayList<>();
 
 						if (stations.isEmpty()) {
-							lines.addAll(wrapLines((isCjk ? TranslationProvider.GUI_MTR_TERMINATES_HERE_CJK : TranslationProvider.GUI_MTR_TERMINATES_HERE).getString(), maxWidth * scale / 16));
+							lines.addAll(wrapLines(TranslationProvider.GUI_MTR_TERMINATES_HERE.getString(), maxWidth * scale / 16));
 						} else {
 							final int callingAtMaxPages = (int) Math.max(Math.ceil(stations.size() / (float) STATIONS_PER_PAGE), 1);
 							final int callingAtPage = callingAtMaxPages == 1 ? 0 : (int) Math.floor(MTRClient.getGameTick() / SWITCH_PAGE_TICKS) % callingAtMaxPages;
-							lines.add((isCjk ? TranslationProvider.GUI_MTR_CALLING_AT_CJK : TranslationProvider.GUI_MTR_CALLING_AT).getString(callingAtPage + 1, callingAtMaxPages));
+							lines.add(TranslationProvider.GUI_MTR_CALLING_AT.getString(callingAtPage + 1, callingAtMaxPages));
 							for (int j = 0; j < STATIONS_PER_PAGE; j++) {
 								final SimplifiedRoutePlatform simplifiedRoutePlatform = Utilities.getElement(stations, j + callingAtPage * STATIONS_PER_PAGE);
 								if (simplifiedRoutePlatform != null) {

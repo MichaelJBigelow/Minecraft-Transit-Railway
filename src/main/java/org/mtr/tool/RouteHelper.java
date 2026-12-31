@@ -73,11 +73,11 @@ public final class RouteHelper {
 
 			if (!destinationString.isEmpty()) {
 				if (isClockwise) {
-					destinationString = IGui.insertTranslation(TranslationProvider.GUI_MTR_CLOCKWISE_VIA_CJK, TranslationProvider.GUI_MTR_CLOCKWISE_VIA, 1, destinationString);
+					destinationString = IGui.insertTranslation(TranslationProvider.GUI_MTR_CLOCKWISE_VIA, 1, destinationString);
 				} else if (isAnticlockwise) {
-					destinationString = IGui.insertTranslation(TranslationProvider.GUI_MTR_ANTICLOCKWISE_VIA_CJK, TranslationProvider.GUI_MTR_ANTICLOCKWISE_VIA, 1, destinationString);
+					destinationString = IGui.insertTranslation(TranslationProvider.GUI_MTR_ANTICLOCKWISE_VIA, 1, destinationString);
 				} else if (showToString) {
-					destinationString = IGui.insertTranslation(TranslationProvider.GUI_MTR_TO_CJK, TranslationProvider.GUI_MTR_TO, 1, destinationString);
+					destinationString = IGui.insertTranslation(TranslationProvider.GUI_MTR_TO, 1, destinationString);
 				}
 			}
 

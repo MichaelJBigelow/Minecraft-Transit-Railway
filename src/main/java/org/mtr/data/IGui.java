@@ -70,11 +70,11 @@ public interface IGui {
 		return newText;
 	}
 
-	static String insertTranslation(TranslationProvider.TranslationHolder keyCJK, TranslationProvider.TranslationHolder key, int expectedArguments, String... arguments) {
-		return insertTranslation(keyCJK, key, null, expectedArguments, arguments);
+	static String insertTranslation(TranslationProvider.TranslationHolder key, int expectedArguments, String... arguments) {
+		return insertTranslation(key, null, expectedArguments, arguments);
 	}
 
-	static String insertTranslation(TranslationProvider.TranslationHolder keyCJK, TranslationProvider.TranslationHolder key, @Nullable String overrideFirst, int expectedArguments, String... arguments) {
+	static String insertTranslation(TranslationProvider.TranslationHolder key, @Nullable String overrideFirst, int expectedArguments, String... arguments) {
 		if (arguments.length < expectedArguments) {
 			return "";
 		}
@@ -108,12 +108,12 @@ public interface IGui {
 			if (Arrays.stream(combinedArguments).allMatch(Objects::nonNull)) {
 				result.append("|");
 				if (overrideFirst == null) {
-					result.append(keyCJK.getString((Object[]) combinedArguments));
+					result.append(key.getString((Object[]) combinedArguments));
 				} else {
 					final String[] newCombinedArguments = new String[expectedArguments + 1];
 					System.arraycopy(combinedArguments, 0, newCombinedArguments, 1, expectedArguments);
 					newCombinedArguments[0] = overrideFirst;
-					result.append(keyCJK.getString((Object[]) newCombinedArguments));
+					result.append(key.getString((Object[]) newCombinedArguments));
 				}
 			}
 		});
@@ -139,14 +139,14 @@ public interface IGui {
 	}
 
 	static String mergeStations(List<String> stations) {
-		return mergeStations(stations, TranslationProvider.GUI_MTR_SEPARATOR_CJK.getString(), TranslationProvider.GUI_MTR_SEPARATOR.getString());
+		return mergeStations(stations, TranslationProvider.GUI_MTR_SEPARATOR.getString());
 	}
 
 	static String mergeStationsWithCommas(ObjectArrayList<String> stationNames) {
-		return mergeStations(stationNames, null, null);
+		return mergeStations(stationNames, null);
 	}
 
-	static String mergeStations(List<String> stations, @Nullable String separatorCjk, @Nullable String separator) {
+	static String mergeStations(List<String> stations, @Nullable String separator) {
 		final List<List<String>> combinedCJK = new ArrayList<>();
 		final List<List<String>> combined = new ArrayList<>();
 
@@ -197,15 +197,15 @@ public interface IGui {
 			for (int i = 0; i < listSize; i++) {
 				stringBuilder.append(subList.get(i));
 				if (i <= listSize - 2) {
-					if (separatorCjk == null) {
+					if (separator == null) {
 						if (listSize > 2) {
-							stringBuilder.append(TranslationProvider.GUI_MTR_COMMA_CJK.getString());
+							stringBuilder.append(TranslationProvider.GUI_MTR_COMMA.getString());
 						}
 						if (i == listSize - 2) {
-							stringBuilder.append(TranslationProvider.GUI_MTR_COMMA_LAST_CJK.getString());
+							stringBuilder.append(TranslationProvider.GUI_MTR_COMMA_LAST.getString());
 						}
 					} else {
-						stringBuilder.append(separatorCjk);
+						stringBuilder.append(separator);
 					}
 				}
 			}

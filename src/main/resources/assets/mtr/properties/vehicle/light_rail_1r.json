@@ -349,7 +349,7 @@
 				"ALIGN_CENTER"
 			],
 			"displayType": "DESTINATION",
-			"displayDefaultText": "不載客|Not In Service"
+			"displayDefaultText": "Not In Service"
 		},
 		{
 			"names": [
@@ -418,7 +418,7 @@
 				"ALIGN_CENTER"
 			],
 			"displayType": "DESTINATION",
-			"displayDefaultText": "不載客|Not In Service"
+			"displayDefaultText": "Not In Service"
 		},
 		{
 			"names": [
@@ -453,7 +453,7 @@
 				"ALIGN_CENTER"
 			],
 			"displayType": "DESTINATION",
-			"displayDefaultText": "不載客|Not In Service"
+			"displayDefaultText": "Not In Service"
 		},
 		{
 			"names": [
