@@ -1,6 +1,7 @@
 package org.mtr;
 
 import net.minecraft.server.MinecraftServer;
+import org.mtr.tool.WorldBackupHelper;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -20,7 +21,8 @@ public final class StrayThreadManager {
 				while (true) {
 					//noinspection BusyWait
 					Thread.sleep(SLEEP_TIME);
-					if (!minecraftServer.isRunning()) {
+					// A world backup is restored after the server has stopped and must not be interrupted
+					if (!minecraftServer.isRunning() && !WorldBackupHelper.isPending()) {
 						MTR.LOGGER.info("Server is no longer running, stopping thread monitoring.");
 						//noinspection BusyWait
 						Thread.sleep(SLEEP_TIME);

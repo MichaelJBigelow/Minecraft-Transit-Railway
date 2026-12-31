@@ -1,6 +1,8 @@
 package org.mtr.tool;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
@@ -31,6 +33,41 @@ public final class TextureHelper {
 		final TextureResources oldTextureResources = TEXTURES.put(identifier, textureResources);
 		if (oldTextureResources != null) {
 			oldTextureResources.close();
+		}
+	}
+
+	/**
+	 * Must be called from the render thread.
+	 *
+	 * @return the largest width or height that the graphics card accepts
+	 */
+	public static int getMaxTextureSize() {
+		return RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM);
+	}
+
+	/**
+	 * @return the same image if it is small enough, otherwise a smaller copy with the same proportions. In that case, the original image is closed.
+	 */
+	public static NativeImage shrinkToFit(NativeImage nativeImage, int maxSize) {
+		final int width = nativeImage.getWidth();
+		final int height = nativeImage.getHeight();
+		if (width <= maxSize && height <= maxSize) {
+			return nativeImage;
+		}
+
+		final double scale = (double) maxSize / Math.max(width, height);
+		final int newWidth = Math.clamp((int) (width * scale), 1, maxSize);
+		final int newHeight = Math.clamp((int) (height * scale), 1, maxSize);
+		try (nativeImage) {
+			// NativeImage#resizeSubRectTo can take a minute for a very wide image
+			final NativeImage newNativeImage = new NativeImage(nativeImage.format(), newWidth, newHeight, false);
+			for (int y = 0; y < newHeight; y++) {
+				final int oldY = (int) ((long) y * height / newHeight);
+				for (int x = 0; x < newWidth; x++) {
+					newNativeImage.setPixel(x, y, nativeImage.getPixel((int) ((long) x * width / newWidth), oldY));
+				}
+			}
+			return newNativeImage;
 		}
 	}
 

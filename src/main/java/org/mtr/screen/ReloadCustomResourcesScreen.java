@@ -1,6 +1,7 @@
 package org.mtr.screen;
 
 import net.minecraft.client.Minecraft;
+import org.mtr.MTR;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.mtr.data.IGui;
 import org.mtr.generated.lang.TranslationProvider;
@@ -24,12 +25,31 @@ public class ReloadCustomResourcesScreen extends ScreenBase implements IGui {
 		super.extractRenderState(context);
 
 		if (i > 10) {
-			i = -1;
-			task.run();
+			runTask();
 		} else if (i < 0) {
 			Minecraft.getInstance().gui.setScreen(null);
 		} else {
 			i++;
+		}
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		// If the screen is closed early, still run the task because something could be waiting for it.
+		// Schedule it because the task can open a screen, which must not happen while the game is changing screens.
+		Minecraft.getInstance().schedule(this::runTask);
+	}
+
+	private void runTask() {
+		if (i >= 0) {
+			i = -1;
+			try {
+				task.run();
+			} catch (Exception e) {
+				// An exception while drawing a screen would crash the game
+				MTR.LOGGER.error("Failed to reload custom resources", e);
+			}
 		}
 	}
 }

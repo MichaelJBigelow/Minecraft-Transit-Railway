@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
+import org.mtr.MTR;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import java.util.Locale;
@@ -103,107 +104,111 @@ public class BveConfigFile {
 					continue;
 				}
 
-				final SoundEvent valueAsSoundEvent = SoundEvent.createVariableRangeEvent(Identifier.parse(config.audioBaseName + value));
-				switch (section) {
-					case "mtr":
-						switch (key) {
-							case "motornoisedatatype":
-								motorNoiseDataType = Integer.parseInt(value);
-								break;
-							case "motorvolumemultiply":
-								motorVolumeMultiply = Float.parseFloat(value);
-								break;
-							case "doorclosesoundlength":
-								doorCloseSoundLength = Float.parseFloat(value);
-								break;
-							case "breakerdelay":
-								breakerDelay = Float.parseFloat(value);
-								break;
-							case "regenerationlimit":
-								regenerationLimit = Float.parseFloat(value) / 3.6F;
-								break;
-							case "motoroutputatcoast":
-								motorOutputAtCoast = Float.parseFloat(value);
-								break;
-						}
-						break;
-					case "run":
-					case "rolling":
-						run.put(Integer.parseInt(key), valueAsSoundEvent);
-						break;
-					case "flange":
-						flange.put(Integer.parseInt(key), valueAsSoundEvent);
-						break;
-					case "motor":
-						motor.put(Integer.parseInt(key), valueAsSoundEvent);
-						break;
-					case "joint":
-					case "switch":
-						joint.put(Integer.parseInt(key), valueAsSoundEvent);
-						break;
-					case "brake":
-						switch (key) {
-							case "bcrelease":
-								air = valueAsSoundEvent;
-								break;
-							case "bcreleasefull":
-								airZero = valueAsSoundEvent;
-								break;
-							case "bcreleasehigh":
-								airHigh = valueAsSoundEvent;
-								break;
-							case "emergency":
-								brakeEmergency = valueAsSoundEvent;
-								break;
-						}
-						break;
-					case "door":
-						switch (key) {
-							case "open":
-							case "openleft":
-							case "openright":
-								doorOpen = valueAsSoundEvent;
-								break;
-							case "close":
-							case "closeleft":
-							case "closeright":
-								doorClose = valueAsSoundEvent;
-								break;
-						}
-						break;
-					case "brakehandle":
-						switch (key) {
-							case "apply":
-								brakeHandleApply = valueAsSoundEvent;
-								break;
-							case "release":
-								brakeHandleRelease = valueAsSoundEvent;
-								break;
-						}
-						break;
-					case "compressor":
-						switch (key) {
-							case "attack":
-								compressorAttack = valueAsSoundEvent;
-								break;
-							case "loop":
-								compressorLoop = valueAsSoundEvent;
-								break;
-							case "release":
-								compressorRelease = valueAsSoundEvent;
-								break;
-						}
-						break;
-					case "others":
-						switch (key) {
-							case "noise":
-								noise = valueAsSoundEvent;
-								break;
-							case "shoe":
-								shoe = valueAsSoundEvent;
-								break;
-						}
-						break;
+				try {
+					final SoundEvent valueAsSoundEvent = SoundEvent.createVariableRangeEvent(Identifier.parse(config.audioBaseName + value));
+					switch (section) {
+						case "mtr":
+							switch (key) {
+								case "motornoisedatatype":
+									motorNoiseDataType = Integer.parseInt(value);
+									break;
+								case "motorvolumemultiply":
+									motorVolumeMultiply = Float.parseFloat(value);
+									break;
+								case "doorclosesoundlength":
+									doorCloseSoundLength = Float.parseFloat(value);
+									break;
+								case "breakerdelay":
+									breakerDelay = Float.parseFloat(value);
+									break;
+								case "regenerationlimit":
+									regenerationLimit = Float.parseFloat(value) / 3.6F;
+									break;
+								case "motoroutputatcoast":
+									motorOutputAtCoast = Float.parseFloat(value);
+									break;
+							}
+							break;
+						case "run":
+						case "rolling":
+							run.put(Integer.parseInt(key), valueAsSoundEvent);
+							break;
+						case "flange":
+							flange.put(Integer.parseInt(key), valueAsSoundEvent);
+							break;
+						case "motor":
+							motor.put(Integer.parseInt(key), valueAsSoundEvent);
+							break;
+						case "joint":
+						case "switch":
+							joint.put(Integer.parseInt(key), valueAsSoundEvent);
+							break;
+						case "brake":
+							switch (key) {
+								case "bcrelease":
+									air = valueAsSoundEvent;
+									break;
+								case "bcreleasefull":
+									airZero = valueAsSoundEvent;
+									break;
+								case "bcreleasehigh":
+									airHigh = valueAsSoundEvent;
+									break;
+								case "emergency":
+									brakeEmergency = valueAsSoundEvent;
+									break;
+							}
+							break;
+						case "door":
+							switch (key) {
+								case "open":
+								case "openleft":
+								case "openright":
+									doorOpen = valueAsSoundEvent;
+									break;
+								case "close":
+								case "closeleft":
+								case "closeright":
+									doorClose = valueAsSoundEvent;
+									break;
+							}
+							break;
+						case "brakehandle":
+							switch (key) {
+								case "apply":
+									brakeHandleApply = valueAsSoundEvent;
+									break;
+								case "release":
+									brakeHandleRelease = valueAsSoundEvent;
+									break;
+							}
+							break;
+						case "compressor":
+							switch (key) {
+								case "attack":
+									compressorAttack = valueAsSoundEvent;
+									break;
+								case "loop":
+									compressorLoop = valueAsSoundEvent;
+									break;
+								case "release":
+									compressorRelease = valueAsSoundEvent;
+									break;
+							}
+							break;
+						case "others":
+							switch (key) {
+								case "noise":
+									noise = valueAsSoundEvent;
+									break;
+								case "shoe":
+									shoe = valueAsSoundEvent;
+									break;
+							}
+							break;
+					}
+				} catch (Exception e) {
+					MTR.LOGGER.warn("Ignored invalid line [{}] in section [{}] of the sound configuration for [{}]", trimLine, section, config.baseName, e);
 				}
 			} else if (trimLine.startsWith("[") && trimLine.endsWith("]")) {
 				section = trimLine.substring(1, trimLine.length() - 1).trim().replace(" ", "").toLowerCase(Locale.ENGLISH);

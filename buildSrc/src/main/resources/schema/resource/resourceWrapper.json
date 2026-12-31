@@ -35,6 +35,12 @@
 				"type": "string"
 			}
 		},
+		"failedResources": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
 		"isMinecraftPaused": {
 			"type": "boolean"
 		},

@@ -35,11 +35,18 @@ export class PrepareComponent {
 	}
 
 	upload() {
-		setTimeout(() => this.nextStep.emit(), 0);
+		// Stay on this page if there is something to read
+		if (this.dataService.failedResources().length === 0) {
+			setTimeout(() => this.nextStep.emit(), 0);
+		}
 	}
 
-	openResetDialog() {
-		this.dialog.open(ResetDialog);
+	openResetDialog(uploader: UploaderComponent) {
+		this.dialog.open<ResetDialog, void, boolean>(ResetDialog).afterClosed().subscribe(isReset => {
+			if (isReset) {
+				uploader.clearError();
+			}
+		});
 	}
 
 	hasData() {
@@ -66,6 +73,6 @@ export class ResetDialog {
 
 	onReset() {
 		this.dataService.reset();
-		this.dialogRef.close();
+		this.dialogRef.close(true);
 	}
 }

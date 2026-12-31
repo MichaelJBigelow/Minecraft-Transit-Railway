@@ -368,6 +368,20 @@ public final class VehicleResource extends VehicleResourceSchema {
 			}
 		}
 
+		// Without any floors or doorways, use the whole vehicle so that players can still board it
+		if (floors.isEmpty() && doorways.isEmpty()) {
+			MTR.LOGGER.info("[{}] No floors or doorways found in vehicle models", id);
+			final double x1 = width / 2 + 0.25;
+			final double x2 = width / 2 + 0.5;
+			final double y = 1 + legacyRiderOffset;
+			final double z = length / 2 - 0.5;
+			floors.add(new AABB(-x1, y, -z, x1, y, z));
+			for (double j = -z; j <= z + 0.001; j++) {
+				doorways.add(new AABB(-x1, y, j, -x2, y, j + 1));
+				doorways.add(new AABB(x1, y, j, x2, y, j + 1));
+			}
+		}
+
 		// Build door models and map them to the closest doorway using combined doorways from all models
 		builtModels.forEach(builtVehicleModelHolder -> builtVehicleModelHolder.mapDoors(doorways));
 
@@ -389,19 +403,6 @@ public final class VehicleResource extends VehicleResourceSchema {
 				return null;
 			} else {
 				builtBogie2Models.add(builtVehicleModelHolder);
-			}
-		}
-
-		if (floors.isEmpty() && doorways.isEmpty()) {
-			MTR.LOGGER.info("[{}] No floors or doorways found in vehicle models", id);
-			final double x1 = width / 2 + 0.25;
-			final double x2 = width / 2 + 0.5;
-			final double y = 1 + legacyRiderOffset;
-			final double z = length / 2 - 0.5;
-			builtModels.getFirst().floors.add(new AABB(-x1, y, -z, x1, y, z));
-			for (double j = -z; j <= z + 0.001; j++) {
-				builtModels.getFirst().doorways.add(new AABB(-x1, y, j, -x2, y, j + 1));
-				builtModels.getFirst().doorways.add(new AABB(x1, y, j, x2, y, j + 1));
 			}
 		}
 

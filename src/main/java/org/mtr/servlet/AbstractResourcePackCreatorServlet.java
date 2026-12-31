@@ -90,25 +90,49 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 		ServletBase.sendResponse(httpServletResponse, asyncContext, new JsonObject().toString(), "", HttpResponseStatus.BAD_REQUEST);
 	}
 
+	/**
+	 * Runs a task while the game shows the reload screen. The task must send a response when it is done.
+	 * If it fails, an error response is sent instead, otherwise the website would wait forever.
+	 */
+	protected static void runWithReloadScreen(HttpServletResponse httpServletResponse, AsyncContext asyncContext, Runnable task) {
+		Minecraft.getInstance().execute(() -> UMinecraft.setCurrentScreenObj(new ReloadCustomResourcesScreen(() -> {
+			try {
+				task.run();
+			} catch (Exception e) {
+				MTR.LOGGER.error("Failed to process Resource Pack Creator request", e);
+				returnErrorResponse(httpServletResponse, asyncContext);
+			}
+		})));
+	}
+
+	/**
+	 * Reads an uploaded file. If the file is broken, it is skipped and its name is sent to the website with the next response.
+	 */
 	protected static void uploadResource(String name, byte[] bytes, String content) {
+		try {
+			readResource(name, bytes, content);
+		} catch (Exception e) {
+			MTR.LOGGER.error("Failed to read uploaded resource [{}]", name, e);
+			if (resourceWrapper != null) {
+				resourceWrapper.addFailedResource(name);
+			}
+		}
+	}
+
+	private static void readResource(String name, byte[] bytes, String content) throws IOException {
 		if (resourceWrapper != null) {
 			if (name.endsWith(".png")) {
+				final Identifier identifier = Identifier.parse(name);
+				final ByteBuffer byteBuffer = ByteBuffer.allocateDirect(bytes.length);
+				byteBuffer.put(bytes);
+				byteBuffer.rewind();
+				final NativeImage nativeImage = NativeImage.read(byteBuffer);
 				resourceWrapper.addTextureResource(name);
 				TEXTURES.put(name, bytes);
-				try {
-					final Identifier identifier = Identifier.parse(name);
-					final ByteBuffer byteBuffer = ByteBuffer.allocateDirect(bytes.length);
-					byteBuffer.put(bytes);
-					byteBuffer.rewind();
-					final NativeImage nativeImage = NativeImage.read(byteBuffer);
-					final Minecraft minecraftClient = Minecraft.getInstance();
-					minecraftClient.execute(() -> {
-						TextureHelper.register(identifier, nativeImage);
-						MTR.LOGGER.info("Registered temporary texture [{}]", identifier.toString());
-					});
-				} catch (Exception e) {
-					MTR.LOGGER.error("Failed to register uploaded texture [{}]", name, e);
-				}
+				Minecraft.getInstance().execute(() -> {
+					TextureHelper.register(identifier, nativeImage);
+					MTR.LOGGER.info("Registered temporary texture [{}]", identifier.toString());
+				});
 			} else if (name.endsWith(".bbmodel")) {
 				final String[] nameSplit = name.split("[^a-z0-9_]");
 				final ObjectArrayList<String> modelParts = new ObjectArrayList<>();

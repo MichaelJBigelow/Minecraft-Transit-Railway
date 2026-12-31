@@ -43,6 +43,10 @@ public class TrainAnnouncerScreen extends TrainSensorScreenBase<BlockTrainAnnoun
 			.setWidth(new RelativeConstraint())
 			.setHeight(new PixelConstraint(20));
 
+		soundIdTextInput.setFilter("[^a-z0-9_.\\-/:]");
+		soundIdTextInput.onChange(() -> {
+			// The filter is only applied if there is a listener
+		});
 		soundIdTextInput.setText(blockEntity.getSoundId());
 
 		GuiHelper.createSpacing(contentContainer);

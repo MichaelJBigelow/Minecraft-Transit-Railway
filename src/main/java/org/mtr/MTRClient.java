@@ -261,6 +261,7 @@ public final class MTRClient {
 				webserver = null;
 			}
 			serverPort = 0;
+			BlockTrainAnnouncer.clearQueue();
 		});
 
 		EventRegistryClient.registerStartClientTick(() -> {

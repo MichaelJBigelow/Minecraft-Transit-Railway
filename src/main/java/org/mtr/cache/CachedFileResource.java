@@ -5,9 +5,11 @@ import org.mtr.MTR;
 import org.mtr.libraries.it.unimi.dsi.fastutil.bytes.ByteArrayList;
 
 import java.awt.*;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardCopyOption;
 import java.util.Random;
 import java.util.function.BiConsumer;
 
@@ -40,7 +42,14 @@ public abstract class CachedFileResource {
 				dataUpdated(data);
 				regenerateTimeout = currentTime + lifespan + getRandomTimeoutOffset();
 			} catch (Exception e) {
+				// Forget the damaged file so that it can be generated again
 				MTR.LOGGER.error("Failed to read cached file [{}]", path, e);
+				data = null;
+				try {
+					Files.deleteIfExists(path);
+				} catch (Exception deleteException) {
+					MTR.LOGGER.error("Failed to delete damaged cached file [{}]", path, deleteException);
+				}
 			}
 		}
 	}
@@ -80,23 +89,41 @@ public abstract class CachedFileResource {
 	protected abstract void dataUpdated(byte @Nullable [] data);
 
 	private void generateAndWrite(byte @Nullable [] oldData) {
-		final byte[] newData = generate(oldData);
+		try {
+			final byte[] newData = generate(oldData);
 
-		if (newData != oldData) {
-			data = newData;
-			dataUpdated(data);
-			try {
+			if (newData != oldData) {
+				data = newData;
+				dataUpdated(data);
 				if (data == null) {
 					Files.deleteIfExists(path);
 				} else {
-					Files.write(path, data, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+					write(data);
 				}
-			} catch (Exception e) {
-				MTR.LOGGER.error("Failed to update cached file [{}]", path, e);
 			}
+		} catch (Exception e) {
+			// This can be called while a chunk is loading, where an exception would disconnect the player
+			MTR.LOGGER.error("Failed to update cached file [{}]", path, e);
 		}
 
 		regenerateTimeout = System.currentTimeMillis() + lifespan + getRandomTimeoutOffset();
+	}
+
+	/**
+	 * Write to a temporary file first, so that a full disk or a crash can't leave half a file behind.
+	 */
+	private void write(byte[] newData) throws IOException {
+		final Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
+		try {
+			Files.write(temporaryPath, newData);
+			try {
+				Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException ignored) {
+				Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} finally {
+			Files.deleteIfExists(temporaryPath);
+		}
 	}
 
 	/**

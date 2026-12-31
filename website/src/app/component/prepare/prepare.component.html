@@ -2,13 +2,13 @@
 	<div class="column center wrapper">
 		<div class="spacing"></div>
 		@if (hasData()) {
-			<app-large-tile [clickable]="true" icon="undo" (clicked)="openResetDialog()">
+			<app-large-tile [clickable]="true" icon="undo" (clicked)="openResetDialog(uploader)">
 				<h2>Reset Resource Pack Creator</h2>
 				<div>This will clear all progress and unsaved changes.</div>
 			</app-large-tile>
 		} @else {
 			<div class="row gap center">
-				<app-large-tile [clickable]="true" icon="add" [disabled]="!!uploader.getFileNames()" (clicked)="create()">
+				<app-large-tile [clickable]="true" icon="add" [disabled]="!!uploader.getFileNames()" (clicked)="uploader.clearError(); create()">
 					<h2>Create New Resource Pack</h2>
 					<div>The sky's the limit!</div>
 				</app-large-tile>

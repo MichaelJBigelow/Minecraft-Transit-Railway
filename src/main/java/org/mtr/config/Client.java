@@ -6,7 +6,7 @@ import org.mtr.generated.config.ClientSchema;
 
 public final class Client extends ClientSchema {
 
-	public static final int DYNAMIC_RESOLUTION_COUNT = 8;
+	public static final int DYNAMIC_RESOLUTION_COUNT = 6;
 	public static final int TRAIN_OSCILLATION_COUNT = 150;
 
 	public Client(ReaderBase readerBase) {
@@ -31,7 +31,8 @@ public final class Client extends ClientSchema {
 	}
 
 	public int getDynamicTextureResolution() {
-		return (int) dynamicTextureResolution;
+		// The config file could have a higher value from an older version of the mod
+		return Math.clamp(dynamicTextureResolution, 0, DYNAMIC_RESOLUTION_COUNT - 1);
 	}
 
 	public double getVehicleOscillationMultiplier() {
@@ -75,7 +76,7 @@ public final class Client extends ClientSchema {
 	}
 
 	public void setDynamicTextureResolution(int dynamicTextureResolution) {
-		this.dynamicTextureResolution = Math.clamp(dynamicTextureResolution, 0, DYNAMIC_RESOLUTION_COUNT);
+		this.dynamicTextureResolution = Math.clamp(dynamicTextureResolution, 0, DYNAMIC_RESOLUTION_COUNT - 1);
 	}
 
 	public void setVehicleOscillationMultiplier(double trainOscillationMultiplier) {

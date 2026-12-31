@@ -2,6 +2,7 @@ package org.mtr.sound;
 
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringUtils;
+import org.mtr.MTR;
 
 import java.util.*;
 
@@ -14,10 +15,10 @@ public class BveMotorData5 extends BveMotorDataBase { // 5 for BVE5 and BVE6
 	private final int soundCount;
 
 	public BveMotorData5(String baseName) {
-		powerVolume = new FloatSplines(BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/powervol.csv")));
-		powerFrequency = new FloatSplines(BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/powerfreq.csv")));
-		brakeVolume = new FloatSplines(BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/brakevol.csv")));
-		brakeFrequency = new FloatSplines(BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/brakefreq.csv")));
+		powerVolume = new FloatSplines(baseName + "/powervol.csv", BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/powervol.csv")));
+		powerFrequency = new FloatSplines(baseName + "/powerfreq.csv", BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/powerfreq.csv")));
+		brakeVolume = new FloatSplines(baseName + "/brakevol.csv", BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/brakevol.csv")));
+		brakeFrequency = new FloatSplines(baseName + "/brakefreq.csv", BveVehicleSoundConfig.readResource(Identifier.parse(baseName + "/brakefreq.csv")));
 		soundCount = Math.max(
 			Math.max(powerVolume.data.size(), powerFrequency.data.size()),
 			Math.max(brakeVolume.data.size(), brakeFrequency.data.size())
@@ -49,8 +50,10 @@ public class BveMotorData5 extends BveMotorDataBase { // 5 for BVE5 and BVE6
 
 		public final List<TreeMap<Float, Float>> data = new ArrayList<>();
 
-		public FloatSplines(String textContent) {
+		public FloatSplines(String name, String textContent) {
 			String[] lines = textContent.split("[\\r\\n]+");
+			String firstInvalidLine = null;
+			int invalidLineCount = 0;
 
 			for (final String line : lines) {
 				final String lineTrim = line.trim().toLowerCase(Locale.ENGLISH);
@@ -68,19 +71,28 @@ public class BveMotorData5 extends BveMotorDataBase { // 5 for BVE5 and BVE6
 				while (data.size() < tokens.length - 1) {
 					data.add(new TreeMap<>());
 				}
-				float key = Float.parseFloat(tokens[0].trim());
-				for (int i = 1; i < tokens.length; ++i) {
-					final String tokenTrim = tokens[i].trim();
-					if (tokenTrim.isEmpty()) {
-						continue;
+				try {
+					float key = Float.parseFloat(tokens[0].trim());
+					for (int i = 1; i < tokens.length; ++i) {
+						final String tokenTrim = tokens[i].trim();
+						if (tokenTrim.isEmpty()) {
+							continue;
+						}
+						data.get(i - 1).put(key, Float.parseFloat(tokenTrim));
 					}
-					data.get(i - 1).put(key, Float.parseFloat(tokenTrim));
+				} catch (NumberFormatException e) {
+					firstInvalidLine = firstInvalidLine == null ? line : firstInvalidLine;
+					invalidLineCount++;
 				}
+			}
+
+			if (invalidLineCount > 0) {
+				MTR.LOGGER.warn("Ignored {} invalid line(s) in [{}], the first one is [{}]", invalidLineCount, name, firstInvalidLine);
 			}
 		}
 
 		public float getValue(int index, float key) {
-			if (index >= data.size()) {
+			if (index < 0 || index >= data.size()) {
 				return 0;
 			}
 			TreeMap<Float, Float> spline = data.get(index);

@@ -288,6 +288,9 @@ public class DynamicTextureCache implements IGui {
 			return defaultRenderingColor.dynamicResource;
 		}
 
+		final int resolution = Config.getClient().getDynamicTextureResolution();
+		final int maxTextureSize = TextureHelper.getMaxTextureSize();
+
 		MainRenderer.WORKER_THREAD.scheduleDynamicTextures(() -> {
 			while (font == null) {
 				ResourceManagerHelper.readResource(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "font/noto-sans-semibold.ttf"), inputStream -> {
@@ -309,7 +312,10 @@ public class DynamicTextureCache implements IGui {
 				});
 			}
 
-			final NativeImage nativeImage = supplier.get();
+			RouteMapGenerator.setConstants(resolution, Math.min(MAX_IMAGE_SIZE << resolution, maxTextureSize));
+			final NativeImage originalNativeImage = supplier.get();
+			final int originalHeight = originalNativeImage == null ? 0 : originalNativeImage.getHeight();
+			final NativeImage nativeImage = originalNativeImage == null ? null : TextureHelper.shrinkToFit(originalNativeImage, maxTextureSize);
 
 			resourceRegistryQueue.put(() -> {
 				final DynamicResource staticTextureProviderOld = dynamicResources.get(key);
@@ -318,31 +324,23 @@ public class DynamicTextureCache implements IGui {
 					deletedResources.put(staticTextureProviderOld.identifier, System.currentTimeMillis() + COOLDOWN_TIME);
 				}
 
-				final DynamicResource dynamicResourceNew;
 				if (nativeImage != null) {
-					final NativeImage newNativeImage;
-					final int newMaxImageSize = MAX_IMAGE_SIZE * (int) Math.pow(2, Config.getClient().getDynamicTextureResolution());
-					if (nativeImage.getWidth() > newMaxImageSize || nativeImage.getHeight() > newMaxImageSize) {
-						newNativeImage = new NativeImage(NativeImage.Format.RGBA, Math.min(newMaxImageSize, nativeImage.getWidth()), Math.min(newMaxImageSize, nativeImage.getHeight()), false);
-						for (int x = 0; x < Math.min(newMaxImageSize, nativeImage.getWidth()); x++) {
-							for (int y = 0; y < Math.min(newMaxImageSize, nativeImage.getHeight()); y++) {
-								RouteMapGenerator.setPixel(newNativeImage, x, y, RouteMapGenerator.getPixel(nativeImage, x, y));
-							}
-						}
-					} else {
-						newNativeImage = nativeImage;
-					}
-
 					final Identifier identifier = Identifier.fromNamespaceAndPath(MTR.MOD_ID, "id_" + MTR.randomString());
-					dynamicResourceNew = new DynamicResource(identifier, newNativeImage.getWidth(), newNativeImage.getHeight());
-					TextureHelper.register(identifier, newNativeImage);
+					final DynamicResource dynamicResourceNew = new DynamicResource(identifier, nativeImage.getWidth(), nativeImage.getHeight(), (double) nativeImage.getHeight() / originalHeight);
+					try {
+						TextureHelper.register(identifier, nativeImage);
+					} catch (Exception e) {
+						// The key stays in the list of resources being generated, so that this isn't tried again on every frame
+						MTR.LOGGER.error("Failed to upload dynamic texture [{}] with size {}x{}", key, dynamicResourceNew.width, dynamicResourceNew.height, e);
+						dynamicResources.remove(key);
+						return;
+					}
 					dynamicResources.put(key, dynamicResourceNew);
 				}
 
 				generatingResources.remove(key);
 			});
 		});
-		RouteMapGenerator.setConstants();
 		generatingResources.add(key);
 
 		if (dynamicResource == null) {
@@ -368,12 +366,17 @@ public class DynamicTextureCache implements IGui {
 		private boolean needsRefresh;
 		public final int width;
 		public final int height;
+		/**
+		 * Less than 1 if the generated image was too large for the graphics card and had to be shrunk
+		 */
+		public final double shrinkScale;
 		public final Identifier identifier;
 
-		private DynamicResource(Identifier identifier, int width, int height) {
+		private DynamicResource(Identifier identifier, int width, int height, double shrinkScale) {
 			this.identifier = identifier;
 			this.width = width;
 			this.height = height;
+			this.shrinkScale = shrinkScale;
 		}
 
 		private void remove() {
@@ -390,7 +393,7 @@ public class DynamicTextureCache implements IGui {
 		private final DynamicResource dynamicResource;
 
 		DefaultRenderingColor(Identifier identifier) {
-			dynamicResource = new DynamicResource(identifier, 16, 16);
+			dynamicResource = new DynamicResource(identifier, 16, 16, 1);
 		}
 	}
 }

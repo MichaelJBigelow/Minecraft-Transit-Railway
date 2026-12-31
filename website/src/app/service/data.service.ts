@@ -1,6 +1,6 @@
 import {Injectable} from "@angular/core";
 import {ResourceWrapperDTO} from "../entity/generated/resourceWrapper";
-import {HttpClient} from "@angular/common/http";
+import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {catchError, EMPTY, Observable} from "rxjs";
 
 @Injectable({providedIn: "root"})
@@ -71,6 +71,13 @@ export class DataService {
 		return this.resourceWrapperDTO?.minecraftTextureResources ?? [];
 	}
 
+	/**
+	 * Files from the last upload that could not be read
+	 */
+	public failedResources() {
+		return this.resourceWrapperDTO?.failedResources ?? [];
+	}
+
 	public getStatus() {
 		return this.status;
 	}
@@ -91,13 +98,21 @@ export class DataService {
 		this.sendRequest(this.httpClient.get<ResourceWrapperDTO>(DataService.getUrl(endpoint)), callback);
 	}
 
-	public sendPostRequest(endpoint: string, body: any, contentType?: string, callback?: () => void) {
-		this.sendRequest(this.httpClient.post<ResourceWrapperDTO>(DataService.getUrl(endpoint), body, contentType ? {headers: {"content-type": contentType}} : undefined), callback);
+	/**
+	 * @param errorCallback called if the game rejects the request. Without it, or if the game can't be reached, the page shows that the connection failed.
+	 */
+	public sendPostRequest(endpoint: string, body: any, contentType?: string, callback?: () => void, errorCallback?: () => void) {
+		this.sendRequest(this.httpClient.post<ResourceWrapperDTO>(DataService.getUrl(endpoint), body, contentType ? {headers: {"content-type": contentType}} : undefined), callback, errorCallback);
 	}
 
-	private sendRequest(request: Observable<ResourceWrapperDTO>, callback?: () => void) {
-		request.pipe(catchError(() => {
-			this.status = "error";
+	private sendRequest(request: Observable<ResourceWrapperDTO>, callback?: () => void, errorCallback?: () => void) {
+		request.pipe(catchError((error: HttpErrorResponse) => {
+			if (!errorCallback || error.status === 0) {
+				this.status = "error";
+			}
+			if (errorCallback) {
+				errorCallback();
+			}
 			return EMPTY;
 		})).subscribe(data => {
 			this.status = "ok";

@@ -24,6 +24,7 @@ import org.mtr.tool.Drawing;
 
 import java.awt.*;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 public final class MapTileResource extends CachedFileResource {
 
@@ -223,15 +224,27 @@ public final class MapTileResource extends CachedFileResource {
 		private boolean modified = false;
 		private final int[] pixels;
 
+		private static final int BYTES_PER_COLOR = 5;
+
 		private ImageConverter(byte @Nullable [] data) {
 			pixels = new int[MapTileProvider.TILE_SIZE * MapTileProvider.TILE_SIZE];
 			if (data != null) {
+				if (data.length % BYTES_PER_COLOR != 0) {
+					throw new IllegalArgumentException("Map tile data has an incomplete entry");
+				}
+
 				int pixelIndex = 0;
-				for (int sourceIndex = 0; sourceIndex < data.length; sourceIndex += 5) {
-					final int color = getInt(data, sourceIndex);
-					for (int count = 0; count <= (data[sourceIndex + 4] & 0xFF); count++) {
-						pixels[pixelIndex++] = color;
+				for (int sourceIndex = 0; sourceIndex < data.length; sourceIndex += BYTES_PER_COLOR) {
+					final int count = (data[sourceIndex + 4] & 0xFF) + 1;
+					if (pixelIndex + count > pixels.length) {
+						throw new IllegalArgumentException("Map tile data has too many pixels");
 					}
+					Arrays.fill(pixels, pixelIndex, pixelIndex + count, getInt(data, sourceIndex));
+					pixelIndex += count;
+				}
+
+				if (pixelIndex != pixels.length) {
+					throw new IllegalArgumentException("Map tile data has too few pixels");
 				}
 			}
 		}

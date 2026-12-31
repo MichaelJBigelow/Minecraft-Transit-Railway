@@ -5,7 +5,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
-import org.mtr.config.Config;
 import org.mtr.core.data.*;
 import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
@@ -28,10 +27,10 @@ import java.util.Locale;
  * {@link NativeImage} that the caller is expected to wrap in
  * a texture binding (via {@link DynamicTextureCache#getResource} — see callers of this
  * class). The methods themselves are pure (no caching, no global state mutation beyond
- * the {@link #setConstants()} helper).</p>
+ * the {@link #setConstants(int, int)} helper).</p>
  *
  * <p>The output resolution is controlled by the dynamic-texture-resolution config knob via
- * {@link #setConstants()} and the local {@link #scale} / {@link #lineSize} fields. Higher
+ * {@link #setConstants(int, int)} and the local {@link #scale} / {@link #lineSize} fields. Higher
  * resolutions multiply CPU cost by 4× per step — see {@code docs/PERFORMANCE.md} §2 for
  * the broader budget.</p>
  */
@@ -43,11 +42,9 @@ public class RouteMapGenerator implements IGui {
 	private static int fontSizeBig;
 	private static int fontSizeSmall;
 	/**
-	 * Last dynamic-texture-resolution value the constants were computed for. {@link #setConstants()}
-	 * is otherwise pure of the resolution value, so we skip recompute when nothing has
-	 * changed — see {@code docs/PERFORMANCE.md} §4.4.
+	 * The largest width or height of the image that is being generated, see {@link #fitScale(double, double)}.
 	 */
-	private static int lastResolution = Integer.MIN_VALUE;
+	private static int maxImageSize;
 
 	public static final int PIXEL_SCALE = 4;
 	private static final int MIN_VERTICAL_SIZE = 5;
@@ -55,26 +52,38 @@ public class RouteMapGenerator implements IGui {
 	private static final String ARROW_RESOURCE = "textures/block/sign/arrow.png";
 	private static final String CIRCLE_RESOURCE = "textures/block/sign/circle.png";
 	private static final int PIXEL_RESOLUTION = 24;
+	private static final int MIN_SCALE = 32;
+	private static final double MAX_PIXELS = 1 << 25; // 128 MB
 
 	/**
-	 * Recompute {@link #scale}, {@link #lineSize}, {@link #lineSpacing}, {@link #fontSizeBig}
-	 * and {@link #fontSizeSmall} from the current
-	 * {@code Config.getClient().getDynamicTextureResolution()} value.
-	 *
-	 * <p>Currently called from {@link DynamicTextureCache#getResource} on every request —
-	 * see {@code docs/PERFORMANCE.md} §4.4 for the proposed caching change.</p>
+	 * Must be called before each image is generated and on the same thread, because {@link #fitScale(double, double)}
+	 * changes the scale for a single image.
 	 */
-	public static void setConstants() {
-		final int resolution = Config.getClient().getDynamicTextureResolution();
-		if (resolution == lastResolution) {
-			return;
-		}
-		lastResolution = resolution;
-		scale = (int) Math.pow(2, resolution + 5);
+	public static void setConstants(int resolution, int maxImageSize) {
+		RouteMapGenerator.maxImageSize = maxImageSize;
+		setScale(MIN_SCALE << resolution);
+	}
+
+	private static void setScale(int newScale) {
+		scale = newScale;
 		lineSize = scale / 8;
 		lineSpacing = lineSize * 3 / 2;
 		fontSizeBig = lineSize * 2;
 		fontSizeSmall = fontSizeBig / 2;
+	}
+
+	/**
+	 * Lowers the scale if the image would be too large otherwise, for example the route map of a very long line.
+	 *
+	 * @param unscaledWidth  the width of the image divided by {@link #scale}
+	 * @param unscaledHeight the height of the image divided by {@link #scale}
+	 */
+	private static void fitScale(double unscaledWidth, double unscaledHeight) {
+		final double maxScale = Math.min(maxImageSize / Math.max(unscaledWidth, unscaledHeight), Math.sqrt(MAX_PIXELS / unscaledWidth / unscaledHeight));
+		if (scale > maxScale) {
+			// All other sizes are fractions of the scale, so only use multiples of the smallest one
+			setScale(Math.max((int) (maxScale / MIN_SCALE), 1) * MIN_SCALE);
+		}
 	}
 
 	@Nullable
@@ -128,6 +137,7 @@ public class RouteMapGenerator implements IGui {
 		}
 
 		try {
+			fitScale(aspectRatio * 2, 2);
 			final int height = scale * 2;
 			final int width = Math.round(height * aspectRatio);
 			final int padding = scale / 16;
@@ -152,6 +162,7 @@ public class RouteMapGenerator implements IGui {
 		}
 
 		try {
+			fitScale(1.6, 1.6 / aspectRatio);
 			final int width = Math.round(scale * 1.6F);
 			final int height = Math.round(width / aspectRatio);
 			final int[] dimensions = new int[2];
@@ -176,6 +187,7 @@ public class RouteMapGenerator implements IGui {
 		}
 
 		try {
+			fitScale(aspectRatio * 2, 2);
 			final int size = scale * 2;
 			final int width = Math.round(size * aspectRatio);
 			final int padding = scale / 16;
@@ -204,6 +216,7 @@ public class RouteMapGenerator implements IGui {
 		}
 
 		try {
+			fitScale(aspectRatio / 2, 0.5);
 			final int[] dimensions = new int[2];
 			final byte[] pixels = DynamicTextureCache.instance.getTextPixels(getStationName(platformId).replace("|", " | "), dimensions, fontSizeBig, fontSizeSmall);
 			final int padding = dimensions[1] / 2;
@@ -254,6 +267,7 @@ public class RouteMapGenerator implements IGui {
 			final boolean isTerminating = destinationString.isEmpty();
 
 			final boolean leftToRight = horizontalAlignment == HorizontalAlignment.CENTER ? hasLeft || !hasRight : horizontalAlignment != HorizontalAlignment.RIGHT;
+			fitScale(aspectRatio, 1);
 			final int height = scale;
 			final int width = Math.round(height * aspectRatio);
 			final int padding = Math.round(height * paddingScale);
@@ -391,11 +405,13 @@ public class RouteMapGenerator implements IGui {
 				final float widthScale;
 				final float heightScale;
 				if (rawWidth / rawHeight > aspectRatio) {
+					fitScale(rawWidth, rawWidth / aspectRatio);
 					width = Math.round(rawWidth * scale);
 					height = Math.round(width / aspectRatio);
 					widthScale = 1;
 					heightScale = height / rawHeight / scale;
 				} else {
+					fitScale(rawHeight * aspectRatio, rawHeight);
 					height = Math.round(rawHeight * scale);
 					width = Math.round(height * aspectRatio);
 					heightScale = 1;

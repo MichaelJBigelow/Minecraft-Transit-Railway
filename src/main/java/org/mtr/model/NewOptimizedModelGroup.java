@@ -30,7 +30,8 @@ public final class NewOptimizedModelGroup {
 				bounds[4] = Math.max(bounds[4], storedVertexData.y());
 				bounds[5] = Math.max(bounds[5], storedVertexData.z());
 			});
-			this.boxes.add(new AABB(bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]));
+			// Boxes are mirrored on the X axis compared to the vertices, see BlockbenchElement
+			this.boxes.add(new AABB(-bounds[3], bounds[1], bounds[2], -bounds[0], bounds[4], bounds[5]));
 		} else {
 			this.boxes.addAll(boxes);
 		}

@@ -84,7 +84,14 @@ export class UploaderComponent {
 
 			this.dataService.sendPostRequest(this.endpoint, formData, undefined, () => {
 				this.fileNames = undefined;
+				const failedResources = this.dataService.failedResources();
+				if (failedResources.length > 0) {
+					this.error = `Everything was uploaded except for these files, which could not be read: ${failedResources.join(", ")}`;
+				}
 				this.uploaded.emit();
+			}, () => {
+				this.fileNames = undefined;
+				this.error = "The upload failed! See the Minecraft log for details.";
 			});
 		};
 		input.click();
@@ -96,5 +103,9 @@ export class UploaderComponent {
 
 	getError() {
 		return this.error;
+	}
+
+	clearError() {
+		this.error = undefined;
 	}
 }

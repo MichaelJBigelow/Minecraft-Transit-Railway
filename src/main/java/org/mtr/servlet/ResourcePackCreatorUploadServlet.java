@@ -1,6 +1,5 @@
 package org.mtr.servlet;
 
-import gg.essential.universal.UMinecraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.io.IOUtils;
@@ -19,7 +18,6 @@ import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
 import org.mtr.libraries.jakarta.servlet.http.Part;
 import org.mtr.resource.*;
-import org.mtr.screen.ReloadCustomResourcesScreen;
 import org.mtr.tool.SystemHelper;
 
 import java.io.File;
@@ -44,11 +42,10 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 		switch (httpServletRequest.getPathInfo()) {
 			case "/reset":
 				reset();
-				final Minecraft minecraftClient = Minecraft.getInstance();
-				minecraftClient.execute(() -> UMinecraft.setCurrentScreenObj(new ReloadCustomResourcesScreen(() -> {
+				runWithReloadScreen(httpServletResponse, asyncContext, () -> {
 					CustomResourceLoader.reload();
 					returnStandardResponse(httpServletResponse, asyncContext, null);
-				})));
+				});
 				break;
 			case "/export":
 				export(httpServletRequest, httpServletResponse, asyncContext);
@@ -115,6 +112,10 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 					ZipEntry zipEntry;
 
 					while ((zipEntry = zipInputStream.getNextEntry()) != null) {
+						if (isMacMetadata(zipEntry.getName())) {
+							continue;
+						}
+
 						final String name = pathToIdentifier(zipEntry.getName());
 						lastNameRead = name;
 						MTR.LOGGER.debug("Reading {}", name);
@@ -136,18 +137,18 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				}
 
 				if (customResourcesObject == null) {
+					MTR.LOGGER.error("[{}] does not contain a valid [assets/{}/{}.json]", part.getSubmittedFileName(), MTR.MOD_ID, CustomResourceLoader.CUSTOM_RESOURCES_ID);
 					break;
 				}
 
 				final JsonObject newCustomResourcesObject = customResourcesObject;
-				final Minecraft minecraftClient = Minecraft.getInstance();
-				minecraftClient.execute(() -> UMinecraft.setCurrentScreenObj(new ReloadCustomResourcesScreen(() -> {
+				runWithReloadScreen(httpServletResponse, asyncContext, () -> {
 					final ObjectArrayList<VehicleResourceWrapper> vehicles = new ObjectArrayList<>();
 					CustomResourcesConverter.convert(newCustomResourcesObject, identifier -> jsonCache.getOrDefault(identifier.toString(), ResourceManagerHelper.readResource(identifier))).iterateVehicles(vehicleResource -> vehicles.add(vehicleResource.toVehicleResourceWrapper()));
 					resourceWrapper = new ResourceWrapper(vehicles, new ObjectArrayList<>(), new ObjectArrayList<>(), CustomResourceLoader.getMinecraftModelResources(), CustomResourceLoader.getTextureResources());
 					resourceUploadTasks.forEach(Runnable::run);
 					returnStandardResponse(httpServletResponse, asyncContext, "");
-				})));
+				});
 				return;
 			}
 		} catch (Exception e) {
@@ -158,14 +159,18 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 	}
 
 	private static void uploadResource(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, AsyncContext asyncContext) {
-		if (resourceWrapper != null) {
+		if (resourceWrapper == null) {
+			MTR.LOGGER.error("Failed to process uploaded resources, no resource pack is open in the Resource Pack Creator");
+		} else {
+			resourceWrapper.clearFailedResources();
 			try {
 				for (final Part part : httpServletRequest.getParts()) {
 					try (final InputStream inputStream = part.getInputStream()) {
 						final byte[] bytes = IOUtils.toByteArray(inputStream);
 						uploadResource(String.format("%s:%s", MTR.MOD_ID, part.getSubmittedFileName()), bytes, new String(bytes, StandardCharsets.UTF_8));
 					} catch (Exception e) {
-						MTR.LOGGER.error("Failed to read uploaded resource [{}]", part.getSubmittedFileName(), e);
+						MTR.LOGGER.error("Failed to receive uploaded resource [{}]", part.getSubmittedFileName(), e);
+						resourceWrapper.addFailedResource(part.getSubmittedFileName());
 					}
 				}
 				returnStandardResponse(httpServletResponse, asyncContext, null);
@@ -176,6 +181,13 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 		}
 
 		returnErrorResponse(httpServletResponse, asyncContext);
+	}
+
+	/**
+	 * macOS adds a hidden file for each file in a zip. They have the same extension, but are not images or models.
+	 */
+	private static boolean isMacMetadata(String zipEntryName) {
+		return zipEntryName.startsWith("__MACOSX/") || zipEntryName.substring(zipEntryName.lastIndexOf('/') + 1).startsWith("._");
 	}
 
 	private static void export(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, AsyncContext asyncContext) {

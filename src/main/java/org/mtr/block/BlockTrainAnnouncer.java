@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import org.mtr.MTR;
 import org.mtr.client.IDrawing;
 import org.mtr.core.tool.Utilities;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.Long2ObjectAVLTreeMap;
@@ -46,6 +47,13 @@ public class BlockTrainAnnouncer extends BlockTrainSensorBase {
 			}
 		});
 		itemsToRemove.forEach(QUEUE::remove);
+	}
+
+	/**
+	 * Forget announcements that are still waiting, so that they aren't played in the next world.
+	 */
+	public static void clearQueue() {
+		QUEUE.clear();
 	}
 
 	public static class TrainAnnouncerBlockEntity extends BlockEntityBase implements Utilities {
@@ -92,16 +100,19 @@ public class BlockTrainAnnouncer extends BlockTrainSensorBase {
 		public void announce() {
 			final long currentMillis = System.currentTimeMillis();
 			if (currentMillis - lastAnnouncedMillis >= ANNOUNCE_COOLDOWN_MILLIS) {
-				final ObjectArrayList<Runnable> tasks = new ObjectArrayList<>();
-				QUEUE.put(currentMillis + (long) delay * MILLIS_PER_SECOND, tasks);
+				// Another announcer could already have something queued for the same time
+				final ObjectArrayList<Runnable> tasks = QUEUE.computeIfAbsent(currentMillis + (long) delay * MILLIS_PER_SECOND, key -> new ObjectArrayList<>());
 				if (!message.isEmpty()) {
 					tasks.add(() -> IDrawing.narrateOrAnnounce(DataHelper.formatName(message), Arrays.stream(message.split("\\|")).map(Component::literal).collect(Collectors.toCollection(ObjectArrayList::new))));
 				}
 				if (!soundId.isEmpty()) {
 					tasks.add(() -> {
 						final LocalPlayer clientPlayerEntity = Minecraft.getInstance().player;
-						if (clientPlayerEntity != null) {
-							clientPlayerEntity.playSound(SoundEvent.createVariableRangeEvent(Identifier.parse(soundId)), 1000, 1);
+						final Identifier soundIdentifier = Identifier.tryParse(soundId);
+						if (soundIdentifier == null) {
+							MTR.LOGGER.warn("Train announcer at [{}] has an invalid sound ID [{}]", getBlockPos().toShortString(), soundId);
+						} else if (clientPlayerEntity != null) {
+							clientPlayerEntity.playSound(SoundEvent.createVariableRangeEvent(soundIdentifier), 1000, 1);
 						}
 					});
 				}

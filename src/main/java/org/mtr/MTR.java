@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
-import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.Nullable;
@@ -46,6 +45,7 @@ import org.mtr.packet.*;
 import org.mtr.registry.*;
 import org.mtr.servlet.MinecraftOperationProcessor;
 import org.mtr.servlet.RequestHelper;
+import org.mtr.tool.WorldBackupHelper;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -166,15 +166,14 @@ public final class MTR {
 						final boolean backupDirectoryExists = Files.isDirectory(backupDirectory);
 						if (worldDirectoryExists && backupDirectoryExists) {
 							try {
-								if (main != null) {
-									main.stop();
+								if (!WorldBackupHelper.areSeparate(worldDirectory, backupDirectory)) {
+									contextHandler.getSource().sendFailure(Component.literal("The world and backup directories must not be the same or inside each other"));
+									return -1;
 								}
-								contextHandler.getSource().sendSuccess(() -> Component.literal(String.format("Restoring world backup from %s to %s...", backupDirectory, worldDirectory)), true);
-								FileUtils.deleteDirectory(worldDirectory.toFile());
-								contextHandler.getSource().sendSuccess(() -> Component.literal("Deleting world complete"), true);
-								FileUtils.copyDirectory(backupDirectory.toFile(), worldDirectory.toFile());
-								contextHandler.getSource().sendSuccess(() -> Component.literal("Restoring world backup complete"), true);
-								System.exit(0);
+								contextHandler.getSource().sendSuccess(() -> Component.literal(String.format("Stopping the server to restore the world backup from %s to %s. See the log for the result.", backupDirectory, worldDirectory)), true);
+								// The files can't be replaced while the server is using them
+								WorldBackupHelper.schedule(worldDirectory, backupDirectory);
+								contextHandler.getSource().getServer().halt(false);
 								return 1;
 							} catch (Exception e) {
 								contextHandler.getSource().sendFailure(Component.literal("Restoring world backup failed"));
@@ -254,6 +253,8 @@ public final class MTR {
 			serverPort = 0;
 			RIDING_PLAYERS.clear();
 		});
+
+		EventRegistryServer.registerServerStopped(minecraftServer -> WorldBackupHelper.runScheduled());
 
 		EventRegistryServer.registerStartServerTick(() -> {
 			if (sendWorldTimeUpdate != null && serverTick % (SECONDS_PER_MC_HOUR * 10) == 0) {

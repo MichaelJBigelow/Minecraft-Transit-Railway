@@ -36,6 +36,8 @@ public final class ResourceWrapper extends ResourceWrapperSchema {
 		this.minecraftModelResources.addAll(minecraftModelResources);
 		this.minecraftTextureResources.clear();
 		this.minecraftTextureResources.addAll(minecraftTextureResources);
+		// The website sends back everything it received, but this is only about the last upload
+		failedResources.clear();
 	}
 
 	public void iterateVehicles(Consumer<VehicleResourceWrapper> consumer) {
@@ -48,6 +50,14 @@ public final class ResourceWrapper extends ResourceWrapperSchema {
 
 	public void addTextureResource(String textureResource) {
 		textureResources.add(textureResource);
+	}
+
+	public void addFailedResource(String failedResource) {
+		failedResources.add(failedResource);
+	}
+
+	public void clearFailedResources() {
+		failedResources.clear();
 	}
 
 	public void updateMinecraftInfo() {

@@ -39,10 +39,10 @@ public class ScrollingText {
 
 	public void scrollText(PoseStack matrixStack, VertexConsumer vertexConsumer) {
 		if (dynamicResource != null) {
-			final int pixelScale = isFullPixel ? 1 : RouteMapGenerator.PIXEL_SCALE;
+			final double pixelScale = (isFullPixel ? 1 : RouteMapGenerator.PIXEL_SCALE) * dynamicResource.shrinkScale;
 			final double scale = availableHeight / dynamicResource.height;
 			final int widthSteps = (int) Math.floor(availableWidth / scale / pixelScale);
-			final int imageSteps = dynamicResource.width / pixelScale;
+			final int imageSteps = (int) (dynamicResource.width / pixelScale);
 			final int totalSteps = widthSteps + imageSteps;
 			final int step = Math.round((MTRClient.getGameTick() - ticksOffset) * scrollSpeed) % totalSteps;
 			final double width = Math.min(Math.min(availableWidth, dynamicResource.width * scale), Math.min(step * pixelScale * scale, (totalSteps - step) * pixelScale * scale));

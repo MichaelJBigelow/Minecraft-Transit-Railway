@@ -1,6 +1,5 @@
 package org.mtr.servlet;
 
-import gg.essential.universal.UMinecraft;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -15,7 +14,6 @@ import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
 import org.mtr.resource.ResourceWrapper;
 import org.mtr.screen.FakePauseScreen;
-import org.mtr.screen.ReloadCustomResourcesScreen;
 import org.mtr.sound.BveVehicleSound;
 import org.mtr.sound.BveVehicleSoundConfig;
 import org.mtr.sound.LegacyVehicleSound;
@@ -58,10 +56,10 @@ public final class ResourcePackCreatorOperationServlet extends AbstractResourceP
 				preview(httpServletRequest, httpServletResponse, asyncContext);
 				break;
 			case "/force-reload":
-				minecraftClient.execute(() -> UMinecraft.setCurrentScreenObj(new ReloadCustomResourcesScreen(() -> {
+				runWithReloadScreen(httpServletResponse, asyncContext, () -> {
 					CustomResourceLoader.reload();
 					returnStandardResponse(httpServletResponse, asyncContext, "");
-				})));
+				});
 				break;
 			case "/resume-game":
 				minecraftClient.execute(() -> minecraftClient.gui.setScreen(new FakePauseScreen()));

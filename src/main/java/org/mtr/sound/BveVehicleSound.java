@@ -48,7 +48,7 @@ public class BveVehicleSound extends VehicleSoundBase {
 		vehicleLoopingSoundHolder = new VehicleLoopingSoundHolder(
 			soundLoopMotor,
 			soundLoopRun,
-			config.config.flange.isEmpty() ? null : new VehicleLoopingSoundInstance(config.config.flange.get(0)),
+			config.config.flange.isEmpty() ? null : new VehicleLoopingSoundInstance(config.config.flange.getOrDefault(0, config.config.flange.values().iterator().next())),
 			config.config.noise == null ? null : new VehicleLoopingSoundInstance(config.config.noise),
 			config.config.shoe == null ? null : new VehicleLoopingSoundInstance(config.config.shoe),
 			config.config.compressorLoop == null ? null : new VehicleLoopingSoundInstance(config.config.compressorLoop)
