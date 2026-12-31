@@ -102,20 +102,8 @@ These items were addressed in earlier modernisation passes:
   `ConfigScreen` to `CenteredBackgroundScreenBase` with Elementa
   toggles/inputs and preserved client config persistence.
 
-- **Replace remaining `MTR.LOGGER.error("", e)` sites with descriptive messages** — §3.14 of
-  `CODE_STYLES.md` forbids empty-message logging. As of this writing, twelve sites still
-  use the empty form (already fixed: `CustomResourceLoader`, `DynamicTextureCache`,
-  `ObjModelLoader`, `ResourceManagerHelper`, `RouteMapGenerator` first three sites).
-  Remaining sites:
-  - `src/test/java/org/mtr/test/BlockbenchModelValidationTest.java:28`
-  - `buildSrc/src/main/java/org/mtr/BuildTools.java:139, 220, 233, 237, 254, 257, 262`
-  - `src/main/java/org/mtr/cache/CachedFileResource.java:43, 95`
-  - `src/main/java/org/mtr/cache/CachedFileProvider.java:30`
-  - `src/main/java/org/mtr/config/Config.java:50, 69`
-  - `src/main/java/org/mtr/legacy/resource/CustomResourcesConverter.java:33, 45, 64, 81`
-
-  Each must name the operation that failed (e.g. `"Failed to load custom resources from {}"`,
-  `identifier`).
+- ✅ **Descriptive error messages** — no `LOGGER.error("", e)` sites remain. Each message names
+  the operation that failed and what it was working on.
 
 - **Additional class-level JavaDoc** — many lower-traffic utility classes (e.g.
   `org.mtr.tool.*`, `org.mtr.cache.*`) would benefit from a one-paragraph header. Add

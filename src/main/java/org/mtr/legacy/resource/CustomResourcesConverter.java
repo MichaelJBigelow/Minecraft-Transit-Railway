@@ -30,7 +30,7 @@ public final class CustomResourcesConverter {
 				try {
 					new LegacyVehicleResource(new JsonReader(entry.getValue())).convert(vehicleResources, entry.getKey().toLowerCase(Locale.ENGLISH), resourceProvider);
 				} catch (Exception e) {
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Failed to convert legacy vehicle [{}]", entry.getKey(), e);
 				}
 			});
 		}
@@ -42,7 +42,7 @@ public final class CustomResourcesConverter {
 				try {
 					new LegacySignResource(new JsonReader(entry.getValue())).convert(signResources, entry.getKey());
 				} catch (Exception e) {
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Failed to convert legacy sign [{}]", entry.getKey(), e);
 				}
 			});
 		}
@@ -61,7 +61,7 @@ public final class CustomResourcesConverter {
 						jsonObject.entrySet().forEach(entry -> callback.accept(new LegacyRailResource(new JsonReader(entry.getValue())).convert(entry.getKey().toLowerCase(Locale.ENGLISH), resourceProvider)));
 					}
 				} catch (Exception e) {
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Failed to convert legacy rail from [{}]", identifier, e);
 				}
 			}
 		});
@@ -78,7 +78,7 @@ public final class CustomResourcesConverter {
 						jsonObject.entrySet().forEach(entry -> callback.accept(new LegacyObjectResource(new JsonReader(entry.getValue())).convert(entry.getKey().toLowerCase(Locale.ENGLISH), resourceProvider)));
 					}
 				} catch (Exception e) {
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Failed to convert legacy object from [{}]", identifier, e);
 				}
 			}
 		});

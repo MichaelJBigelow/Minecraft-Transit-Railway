@@ -72,6 +72,8 @@ public class ItemPSDAPGBase extends Item implements IBlock {
 		return InteractionResult.SUCCESS;
 	}
 
+	// Deprecated by the game, but still the only hook for a tooltip that depends on the item.
+	@SuppressWarnings("deprecation")
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
 		tooltip.accept((this.type.isLift ? this.type.isOdd ? TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_ODD : TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_EVEN : item.translationKey).getMutableText().withStyle(ChatFormatting.GRAY));

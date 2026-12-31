@@ -7,7 +7,6 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -76,11 +75,6 @@ public class BlockPSDTop extends Block implements IBlock, EntityBlock {
 	@Override
 	public Item asItem() {
 		return Items.PSD_GLASS_1.get();
-	}
-
-	@Override
-	protected ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData) {
-		return new ItemStack(asItem());
 	}
 
 	@Override

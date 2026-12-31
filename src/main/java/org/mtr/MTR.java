@@ -7,6 +7,7 @@ import lombok.Getter;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -175,7 +176,7 @@ public final class MTR {
 								return 1;
 							} catch (Exception e) {
 								contextHandler.getSource().sendFailure(Component.literal("Restoring world backup failed"));
-								LOGGER.error("", e);
+								LOGGER.error("Failed to restore world backup from [{}] to [{}]", backupDirectory, worldDirectory, e);
 								return -1;
 							}
 						} else {
@@ -312,7 +313,7 @@ public final class MTR {
 	}
 
 	public static boolean isChunkLoaded(Level world, BlockPos blockPos) {
-		return world.getChunkSource().getChunkNow(blockPos.getX() / 16, blockPos.getZ() / 16) != null && world.hasChunksAt(blockPos, blockPos);
+		return world.isInsideBuildHeight(blockPos) && world.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ())) != null;
 	}
 
 	public static void updateRidingEntity(ServerPlayer serverPlayerEntity, boolean dismount) {
@@ -354,10 +355,10 @@ public final class MTR {
 			try (final InputStream inputStream = connection.getInputStream()) {
 				callback.accept(inputStream);
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to read response from [{}]", url, e);
 			}
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to connect to [{}]", url, e);
 		}
 	}
 
@@ -366,7 +367,7 @@ public final class MTR {
 			try (final InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
 				callback.accept(JsonParser.parseReader(inputStreamReader));
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to parse JSON from [{}]", url, e);
 			}
 		}, requestProperties);
 	}

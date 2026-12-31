@@ -52,14 +52,18 @@ public abstract class BlockEntityExtension extends BlockEntity {
 	// world that already exists.
 	//
 	// Writing merges rather than replaces, so what the superclass has already written survives.
+	//
+	// The game deprecates reading and writing a map codec, but its other calls all need a key.
 	private static final MapCodec<CompoundTag> NBT_CODEC = MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
 
+	@SuppressWarnings("deprecation")
 	@Override
 	protected final void loadAdditional(ValueInput valueInput) {
 		super.loadAdditional(valueInput);
 		readNbt(valueInput.read(NBT_CODEC).orElseGet(CompoundTag::new));
 	}
 
+	@SuppressWarnings("deprecation")
 	@Override
 	protected final void saveAdditional(ValueOutput valueOutput) {
 		super.saveAdditional(valueOutput);

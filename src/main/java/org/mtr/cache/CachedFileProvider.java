@@ -27,7 +27,7 @@ public abstract class CachedFileProvider<T extends CachedFileResource> {
 		try {
 			Files.createDirectories(cacheDirectory);
 		} catch (IOException e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to create cache directory [{}]", cacheDirectory, e);
 		}
 	}
 

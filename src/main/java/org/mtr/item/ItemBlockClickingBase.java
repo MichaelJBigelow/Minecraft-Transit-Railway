@@ -44,6 +44,8 @@ public abstract class ItemBlockClickingBase extends Item {
 		}
 	}
 
+	// Deprecated by the game, but still the only hook for a tooltip that depends on the item.
+	@SuppressWarnings("deprecation")
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag type) {
 		final BlockPos blockPos = stack.get(DataComponentTypes.START_POS.get());

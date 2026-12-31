@@ -275,7 +275,7 @@ public final class RailModifierScreen extends WindowBase {
 				for (int i = 0; i < 2; i++) {
 					final Vector vector = newRail.railMath.getPosition(i == 0 ? 0 : newRail.railMath.getLength(), false);
 					final BlockPos blockPos = BlockPos.containing(vector.x(), vector.y() - 1, vector.z());
-					BlockRendererHelper.renderBlock(uMatrixStack, clientWorld.getBlockState(blockPos), blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, 0.5);
+					BlockRendererHelper.renderBlock(uMatrixStack, clientWorld, blockPos, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, 0.5);
 				}
 			}
 		}

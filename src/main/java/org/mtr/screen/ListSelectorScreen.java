@@ -38,18 +38,6 @@ public abstract class ListSelectorScreen<T extends U, U extends Comparable<U>> e
 		this.onClose = onClose;
 	}
 
-	/**
-	 * Legacy constructor for opening list selectors from old {@link ScreenBase} screens.
-	 */
-	@Deprecated
-	public ListSelectorScreen(boolean canSelectMultiple, boolean canSelectDuplicate, boolean canManuallySortSelectedList, Consumer<ObjectArrayList<T>> onClose, @Nullable ScreenBase previousScreenLegacy) {
-		super(previousScreenLegacy);
-		this.canSelectMultiple = canSelectMultiple;
-		this.canSelectDuplicate = canSelectDuplicate;
-		this.canManuallySortSelectedList = canManuallySortSelectedList;
-		this.onClose = onClose;
-	}
-
 	@Override
 	public void onScreenClose() {
 		super.onScreenClose();

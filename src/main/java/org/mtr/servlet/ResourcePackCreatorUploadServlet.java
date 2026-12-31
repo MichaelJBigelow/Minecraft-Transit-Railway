@@ -89,7 +89,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 		try {
 			Files.deleteIfExists(getBackupFile());
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to delete Resource Pack Creator backup file", e);
 		}
 
 		final Minecraft minecraftClient = Minecraft.getInstance();
@@ -97,7 +97,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 			try {
 				minecraftClient.getTextureManager().release(Identifier.parse(texture));
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to release temporary texture [{}]", texture, e);
 			}
 		}));
 	}
@@ -132,8 +132,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 						zipInputStream.closeEntry();
 					}
 				} catch (Exception e) {
-					MTR.LOGGER.error("Processing {} failed; last successful file read was {}", part.getSubmittedFileName(), lastNameRead);
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Processing {} failed; last successful file read was {}", part.getSubmittedFileName(), lastNameRead, e);
 				}
 
 				if (customResourcesObject == null) {
@@ -152,7 +151,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				return;
 			}
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to process uploaded resource pack", e);
 		}
 
 		returnErrorResponse(httpServletResponse, asyncContext);
@@ -166,13 +165,13 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 						final byte[] bytes = IOUtils.toByteArray(inputStream);
 						uploadResource(String.format("%s:%s", MTR.MOD_ID, part.getSubmittedFileName()), bytes, new String(bytes, StandardCharsets.UTF_8));
 					} catch (Exception e) {
-						MTR.LOGGER.error("", e);
+						MTR.LOGGER.error("Failed to read uploaded resource [{}]", part.getSubmittedFileName(), e);
 					}
 				}
 				returnStandardResponse(httpServletResponse, asyncContext, null);
 				return;
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to process uploaded resources", e);
 			}
 		}
 
@@ -221,11 +220,11 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 							zipOutputStream.putNextEntry(new ZipEntry("pack.png"));
 							IOUtils.write(IOUtils.toByteArray(inputStream), zipOutputStream);
 						} catch (Exception e) {
-							MTR.LOGGER.error("", e);
+							MTR.LOGGER.error("Failed to write pack icon to [{}]", filePath, e);
 						}
 					});
 				} catch (Exception e) {
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Failed to export resource pack to [{}]", filePath, e);
 				}
 
 				SystemHelper.openFile(new File(resourcePackFolder));
@@ -243,7 +242,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				zipOutputStream.putNextEntry(new ZipEntry(identifierToPath(name)));
 				writeData.accept(data);
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to write [{}] to exported resource pack", name, e);
 			}
 		});
 	}

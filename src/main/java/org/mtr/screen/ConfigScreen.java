@@ -26,8 +26,8 @@ public final class ConfigScreen extends SingleTabBackgroundScreenBase {
 
 	private static final int LEFT_WIDTH = 96;
 
-	public ConfigScreen(@Nullable Screen previousScreenLegacy) {
-		super(previousScreenLegacy, TranslationProvider.GUI_MTR_MTR_OPTIONS.getString());
+	public ConfigScreen(@Nullable Screen previousScreen) {
+		super(previousScreen, TranslationProvider.GUI_MTR_MTR_OPTIONS.getString());
 
 		createCheckbox(TranslationProvider.OPTIONS_MTR_SHOW_ANNOUNCEMENT_MESSAGES.getString(), client.getChatAnnouncements(), client::toggleChatAnnouncements);
 		createCheckbox(TranslationProvider.OPTIONS_MTR_USE_TTS_ANNOUNCEMENTS.getString(), client.getTextToSpeechAnnouncements(), client::toggleTextToSpeechAnnouncements);

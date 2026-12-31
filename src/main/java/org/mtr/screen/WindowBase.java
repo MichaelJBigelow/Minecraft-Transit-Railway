@@ -3,7 +3,6 @@ package org.mtr.screen;
 import gg.essential.elementa.ElementaVersion;
 import gg.essential.elementa.WindowScreen;
 import gg.essential.universal.UKeyboard;
-import gg.essential.universal.UMinecraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
@@ -14,21 +13,11 @@ public abstract class WindowBase extends WindowScreen {
 	private boolean closeScreen = false;
 
 	@Nullable
-	private final WindowScreen previousScreen;
-	@Nullable
-	private final Screen previousScreenLegacy;
+	private final Screen previousScreen;
 
-	public WindowBase(@Nullable WindowScreen previousScreen) {
+	public WindowBase(@Nullable Screen previousScreen) {
 		super(ElementaVersion.V11);
 		this.previousScreen = previousScreen;
-		previousScreenLegacy = null;
-	}
-
-	@Deprecated
-	public WindowBase(@Nullable Screen previousScreenLegacy) {
-		super(ElementaVersion.V10);
-		previousScreen = null;
-		this.previousScreenLegacy = previousScreenLegacy;
 	}
 
 	public WindowBase() {
@@ -64,11 +53,7 @@ public abstract class WindowBase extends WindowScreen {
 	public void onTick() {
 		super.onTick();
 		if (closeScreen) {
-			if (previousScreen == null) {
-				Minecraft.getInstance().gui.setScreen(previousScreenLegacy);
-			} else {
-				UMinecraft.setCurrentScreenObj(previousScreen);
-			}
+			Minecraft.getInstance().gui.setScreen(previousScreen);
 		}
 	}
 

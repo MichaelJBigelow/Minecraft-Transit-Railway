@@ -38,7 +38,7 @@ public final class ModelResourceLoader {
 	 */
 	public static ObjModelLoader loadModel(String modelResource, Identifier defaultTexture, boolean flipTextureV, ResourceProvider resourceProvider) {
 		final ObjModelLoader objModelLoader = new ObjModelLoader(defaultTexture);
-		final Function<String, Identifier> textureResolver = textureString -> StringUtils.isEmpty(textureString) ? Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png") : StringUtils.equals(textureString, "default.png") ? defaultTexture : CustomResourceTools.getResourceFromSamePath(modelResource, textureString, "png");
+		final Function<String, Identifier> textureResolver = textureString -> StringUtils.isEmpty(textureString) ? Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/white.png") : "default.png".equals(textureString) ? defaultTexture : CustomResourceTools.getResourceFromSamePath(modelResource, textureString, "png");
 
 		if (isMqo(modelResource)) {
 			// The OBJ content is always read before the MTL content, on the same thread

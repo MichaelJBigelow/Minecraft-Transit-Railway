@@ -25,15 +25,8 @@ public abstract class SingleTabBackgroundScreenBase extends WindowBase {
 		this(null, title);
 	}
 
-	protected SingleTabBackgroundScreenBase(@Nullable WindowBase previousScreen, String title) {
+	protected SingleTabBackgroundScreenBase(@Nullable Screen previousScreen, String title) {
 		super(previousScreen);
-		backgroundComponent = createBackgroundComponent();
-		contentContainer = setupContentContainer(title);
-	}
-
-	@Deprecated
-	protected SingleTabBackgroundScreenBase(@Nullable Screen previousScreenLegacy, String title) {
-		super(previousScreenLegacy);
 		backgroundComponent = createBackgroundComponent();
 		contentContainer = setupContentContainer(title);
 	}

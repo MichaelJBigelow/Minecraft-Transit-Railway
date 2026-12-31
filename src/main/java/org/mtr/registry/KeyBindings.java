@@ -13,11 +13,12 @@ public final class KeyBindings {
 	// block below: static initializers run in textual order, and that block calls
 	// registerKeyBinding, which reads this field. Declaring it afterwards left it null at
 	// registration time, so every binding got a null category and the key-bindings screen threw.
-	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "keybinding"));
+	private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "keybinding"));
 
 	// The key codes come from Minecraft rather than from GLFW, because the game moved to SDL in 26.3
 	// and numbers its keys differently since.
 	static {
+		RegistryClient.registerKeyCategory(CATEGORY);
 		LIFT_MENU = registerKeyBinding(TranslationProvider.KEY_MTR_LIFT_MENU.key, InputConstants.KEY_Z);
 		TRAIN_ACCELERATE = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_ACCELERATE.key, InputConstants.KEY_UP);
 		TRAIN_BRAKE = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_BRAKE.key, InputConstants.KEY_DOWN);

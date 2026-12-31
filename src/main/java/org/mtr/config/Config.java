@@ -47,7 +47,7 @@ public final class Config extends ConfigSchema {
 		try (final InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
 			return JsonParser.parseReader(inputStreamReader);
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to parse JSON resource", e);
 			return new JsonObject();
 		}
 	}
@@ -66,7 +66,7 @@ public final class Config extends ConfigSchema {
 				FileUtils.write(getConfigFilePath().toFile(), Utilities.prettyPrint(Utilities.getJsonObjectFromData(instance)), StandardCharsets.UTF_8);
 			}
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to save config to [{}]", getConfigFilePath(), e);
 		}
 	}
 

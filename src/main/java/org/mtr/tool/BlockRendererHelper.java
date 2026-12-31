@@ -2,8 +2,10 @@ package org.mtr.tool;
 
 import gg.essential.universal.UMatrixStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -23,9 +25,11 @@ public final class BlockRendererHelper {
 
 	private static final Object2ObjectOpenHashMap<String, ReleasedDynamicTextureRegistry.Holder> BLOCK_TEXTURE_MAP = new Object2ObjectOpenHashMap<>();
 
-	public static void renderBlock(UMatrixStack matrixStack, BlockState blockState, double x, double y, double z, double brightness) {
+	public static void renderBlock(UMatrixStack matrixStack, ClientLevel clientWorld, BlockPos blockPos, double x, double y, double z, double brightness) {
+		final BlockState blockState = clientWorld.getBlockState(blockPos);
+
 		for (int i = -1; i < Direction.values().length; i++) {
-			final List<BakedQuad> bakedQuads = getQuads(blockState, i < 0 ? null : Direction.values()[i]);
+			final List<BakedQuad> bakedQuads = getQuads(clientWorld, blockPos, blockState, i < 0 ? null : Direction.values()[i]);
 
 			for (int j = 0; j < bakedQuads.size(); j++) {
 				final BakedQuad bakedQuad = bakedQuads.get(j);
@@ -62,12 +66,12 @@ public final class BlockRendererHelper {
 	/**
 	 * @return every quad the block state contributes to the given face, or to no face when null.
 	 */
-	private static List<BakedQuad> getQuads(BlockState blockState, @Nullable Direction direction) {
+	private static List<BakedQuad> getQuads(ClientLevel clientWorld, BlockPos blockPos, BlockState blockState, @Nullable Direction direction) {
 		// A block state is assembled from parts now instead of resolving to a single model, so the
 		// parts are collected first and the face is asked of each in turn. The random source seeds the
-		// choice between model variants, and a fresh one matches what the single call did before.
+		// choice between model variants, and the seed of the position picks the variant seen in the world.
 		final ObjectArrayList<BlockStateModelPart> blockStateModelParts = new ObjectArrayList<>();
-		Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockState).collectParts(RandomSource.create(), blockStateModelParts);
+		Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockState).collectParts(clientWorld, blockPos, blockState, RandomSource.create(blockState.getSeed(blockPos)), blockStateModelParts);
 		final ObjectArrayList<BakedQuad> bakedQuads = new ObjectArrayList<>();
 		for (final BlockStateModelPart blockStateModelPart : blockStateModelParts) {
 			bakedQuads.addAll(blockStateModelPart.getQuads(direction));

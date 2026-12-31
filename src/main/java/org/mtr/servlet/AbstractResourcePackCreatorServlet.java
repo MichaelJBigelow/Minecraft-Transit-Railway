@@ -92,7 +92,7 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 						MTR.LOGGER.info("Registered temporary texture [{}]", identifier.toString());
 					});
 				} catch (Exception e) {
-					MTR.LOGGER.error("", e);
+					MTR.LOGGER.error("Failed to register uploaded texture [{}]", name, e);
 				}
 			} else if (name.endsWith(".bbmodel")) {
 				final String[] nameSplit = name.split("[^a-z0-9_]");
@@ -123,7 +123,7 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 			httpServletRequest.setCharacterEncoding("UTF-8");
 			httpServletResponse.setCharacterEncoding("UTF-8");
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to set request and response encoding", e);
 		}
 	}
 

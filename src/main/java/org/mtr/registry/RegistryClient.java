@@ -49,6 +49,10 @@ public final class RegistryClient {
 		return FMLPaths.GAMEDIR.get();
 	}
 
+	public static void registerKeyCategory(KeyMapping.Category category) {
+		ModEventBusClient.KEY_CATEGORIES.add(category);
+	}
+
 	public static void registerKeyBinding(KeyMapping keyBinding) {
 		ModEventBusClient.KEY_BINDINGS.add(keyBinding);
 	}

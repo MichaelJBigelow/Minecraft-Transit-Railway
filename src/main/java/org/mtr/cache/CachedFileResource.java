@@ -40,7 +40,7 @@ public abstract class CachedFileResource {
 				dataUpdated(data);
 				regenerateTimeout = currentTime + lifespan + getRandomTimeoutOffset();
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to read cached file [{}]", path, e);
 			}
 		}
 	}
@@ -92,7 +92,7 @@ public abstract class CachedFileResource {
 					Files.write(path, data, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
 				}
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to update cached file [{}]", path, e);
 			}
 		}
 

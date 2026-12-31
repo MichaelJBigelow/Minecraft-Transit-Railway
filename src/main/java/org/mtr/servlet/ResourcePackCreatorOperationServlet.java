@@ -113,7 +113,7 @@ public final class ResourcePackCreatorOperationServlet extends AbstractResourceP
 			// TODO save backup
 			returnStandardResponse(httpServletResponse, asyncContext, httpServletRequest.getParameter("id"));
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to update Resource Pack Creator resources", e);
 			returnErrorResponse(httpServletResponse, asyncContext);
 		}
 	}

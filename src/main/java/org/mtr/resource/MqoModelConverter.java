@@ -1,6 +1,5 @@
 package org.mtr.resource;
 
-import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.mtr.libraries.it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -59,7 +58,7 @@ public final class MqoModelConverter {
 	private static String getParameter(String line, String key) {
 		final Matcher matcher = PARAMETER_PATTERN.matcher(line);
 		while (matcher.find()) {
-			if (StringUtils.equals(matcher.group(1), key)) {
+			if (key.equals(matcher.group(1))) {
 				return matcher.group(2).trim();
 			}
 		}
@@ -68,7 +67,7 @@ public final class MqoModelConverter {
 
 	private static boolean isNonZeroSetting(String line) {
 		final String[] splitLine = line.trim().split("\\s+");
-		return splitLine.length > 1 && !StringUtils.equals(splitLine[1], "0");
+		return splitLine.length > 1 && !"0".equals(splitLine[1]);
 	}
 
 	/**
@@ -93,7 +92,7 @@ public final class MqoModelConverter {
 		private void validateHeader() {
 			final String documentLine = nextNonEmptyLine();
 			final String formatLine = nextNonEmptyLine();
-			if (!StringUtils.equals(documentLine, "Metasequoia Document")) {
+			if (!"Metasequoia Document".equals(documentLine)) {
 				throw new IllegalArgumentException("Invalid MQO header");
 			}
 			if (formatLine == null || !formatLine.startsWith("Format Text ")) {
@@ -227,7 +226,7 @@ public final class MqoModelConverter {
 			index++;
 			while (index < lines.length) {
 				final String line = lines[index++].trim();
-				if (StringUtils.equals(line, "}")) {
+				if ("}".equals(line)) {
 					return;
 				}
 				if (!line.isEmpty()) {
@@ -243,7 +242,7 @@ public final class MqoModelConverter {
 
 			while (index < lines.length) {
 				final String line = lines[index].trim();
-				if (StringUtils.equals(line, "}")) {
+				if ("}".equals(line)) {
 					index++;
 					objects.add(object);
 					return;
@@ -277,7 +276,7 @@ public final class MqoModelConverter {
 			index++;
 			while (index < lines.length) {
 				final String line = lines[index++].trim();
-				if (StringUtils.equals(line, "}")) {
+				if ("}".equals(line)) {
 					return;
 				}
 				final String[] splitLine = line.split("\\s+");
@@ -292,7 +291,7 @@ public final class MqoModelConverter {
 			index++;
 			while (index < lines.length) {
 				final String line = lines[index++].trim();
-				if (StringUtils.equals(line, "}")) {
+				if ("}".equals(line)) {
 					return;
 				}
 				if (!line.isEmpty()) {

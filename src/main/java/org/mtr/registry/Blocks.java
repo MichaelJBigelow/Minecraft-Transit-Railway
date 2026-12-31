@@ -288,7 +288,7 @@ public final class Blocks {
 					}
 				});
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to validate block data files", e);
 			}
 		}
 	}

@@ -162,7 +162,7 @@ public class RouteMapGenerator implements IGui {
 			clearColor(nativeImage, ARGB_BLACK | stationColor);
 			return nativeImage;
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to generate tall station name for [{}]", stationName, e);
 		}
 
 		return null;
@@ -190,7 +190,7 @@ public class RouteMapGenerator implements IGui {
 
 			return nativeImage;
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to generate station name entrance for [{}]", stationName, e);
 		}
 
 		return null;
@@ -214,7 +214,7 @@ public class RouteMapGenerator implements IGui {
 			drawString(nativeImage, pixels, width / 2, height / 2, dimensions, HorizontalAlignment.CENTER, VerticalAlignment.CENTER, 0, ARGB_BLACK, false);
 			return nativeImage;
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to generate single row station name for platform [{}]", platformId, e);
 		}
 
 		return null;
@@ -234,7 +234,7 @@ public class RouteMapGenerator implements IGui {
 
 			return nativeImage;
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to generate lift panel for [{}]", text, e);
 		}
 
 		return null;
@@ -307,7 +307,7 @@ public class RouteMapGenerator implements IGui {
 
 			return nativeImage;
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to generate direction arrow for platform [{}]", platformId, e);
 		}
 
 		return null;
@@ -481,7 +481,7 @@ public class RouteMapGenerator implements IGui {
 				return nativeImage;
 			}
 		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
+			MTR.LOGGER.error("Failed to generate route map for platform [{}]", platformId, e);
 		}
 
 		return null;
@@ -721,7 +721,7 @@ public class RouteMapGenerator implements IGui {
 					}
 				}
 			} catch (Exception e) {
-				MTR.LOGGER.error("", e);
+				MTR.LOGGER.error("Failed to draw resource [{}]", resource, e);
 			}
 		});
 	}

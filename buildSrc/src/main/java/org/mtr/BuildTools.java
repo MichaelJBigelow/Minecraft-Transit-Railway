@@ -179,7 +179,7 @@ public final class BuildTools {
 						}
 					});
 				} catch (Exception e) {
-					LOGGER.error("", e);
+					LOGGER.error(String.format("Failed to process vehicle template [%s]", vehicleTemplatePath), e);
 				}
 			});
 		}
@@ -274,7 +274,7 @@ public final class BuildTools {
 				zipInputStream.closeEntry();
 			}
 		} catch (Exception e) {
-			LOGGER.error("", e);
+			LOGGER.error("Failed to set up the OBJ library", e);
 		}
 	}
 
@@ -288,11 +288,11 @@ public final class BuildTools {
 					final String content = Files.readString(filePath);
 					Files.writeString(filePath, content.replace("org.mtr.libraries.it.unimi", "it.unimi").replace("it.unimi", "org.mtr.libraries.it.unimi"));
 				} catch (Exception e) {
-					LOGGER.error("", e);
+					LOGGER.error(String.format("Failed to fix imports in [%s]", filePath), e);
 				}
 			});
 		} catch (Exception e) {
-			LOGGER.error("", e);
+			LOGGER.error(String.format("Failed to list generated files in [%s]", inputPath), e);
 		}
 	}
 
@@ -309,15 +309,15 @@ public final class BuildTools {
 				try (final InputStream inputStream = connection.getInputStream()) {
 					return JsonParser.parseString(IOUtils.toString(inputStream, StandardCharsets.UTF_8));
 				} catch (Exception e) {
-					LOGGER.error("", e);
+					LOGGER.error(String.format("Failed to read JSON from [%s]", url), e);
 				}
 			} catch (Exception e) {
-				LOGGER.error("", e);
+				LOGGER.error(String.format("Failed to connect to [%s]", url), e);
 			}
 			try {
 				Thread.sleep(1000);
 			} catch (Exception e) {
-				LOGGER.error("", e);
+				LOGGER.error(String.format("Interrupted while waiting to retry [%s]", url), e);
 			}
 		}
 

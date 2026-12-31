@@ -3,6 +3,8 @@ package org.mtr.resource;
 import org.mtr.core.serializer.ReaderBase;
 import org.mtr.generated.resource.MinecraftModelResourceSchema;
 
+import java.util.Objects;
+
 public final class MinecraftModelResource extends MinecraftModelResourceSchema {
 
 	public MinecraftModelResource(String modelResource, String modelPropertiesResource, String positionDefinitionsResource) {
@@ -25,5 +27,10 @@ public final class MinecraftModelResource extends MinecraftModelResourceSchema {
 		} else {
 			return false;
 		}
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(modelResource, modelPropertiesResource, positionDefinitionsResource);
 	}
 }

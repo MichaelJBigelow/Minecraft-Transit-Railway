@@ -28,6 +28,7 @@ public final class ModEventBusClient {
 	public static Runnable resourceReloadRunnable = null;
 	public static final ObjectArrayList<Runnable> CLIENT_OBJECTS_TO_REGISTER = new ObjectArrayList<>();
 	public static final ObjectArrayList<Consumer<RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>>>> BLOCK_ENTITY_RENDERERS = new ObjectArrayList<>();
+	public static final ObjectArrayList<KeyMapping.Category> KEY_CATEGORIES = new ObjectArrayList<>();
 	public static final ObjectArrayList<KeyMapping> KEY_BINDINGS = new ObjectArrayList<>();
 	public static final ObjectArrayList<Consumer<RegisterColorHandlersEvent.BlockTintSources>> BLOCK_COLORS = new ObjectArrayList<>();
 
@@ -59,6 +60,7 @@ public final class ModEventBusClient {
 
 	@SubscribeEvent
 	public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+		KEY_CATEGORIES.forEach(event::registerCategory);
 		KEY_BINDINGS.forEach(event::register);
 	}
 
