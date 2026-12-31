@@ -226,8 +226,7 @@ via a new `Config` value next to `dynamicTextureResolution`). With virtual threa
 "cap" is mostly a soft throttle to avoid flooding the main thread's
 `resourceRegistryQueue` (see §2.4).
 
-Apply the same fix to `occlusionQueueVehicle` / `occlusionQueueLift` / `occlusionQueueRail`
-(lines 28–30) — they have the identical "single slot overwrites" issue, though the symptoms
+Apply the same fix to `occlusionQueueLift` — it has the identical "single slot overwrites" issue, though the symptoms
 are less visible because culling is per-frame and self-healing.
 
 **Risk / scope** — Low. The worker loop already handles `null` tasks via the `run(...)`
@@ -536,9 +535,7 @@ or language setting changes, both rare. Invalidate from the same hook that calls
 
 ### 3.7 Rendering pipeline does not skip work for off-screen / far-away vehicles early enough
 
-The occlusion-culling integration runs on the worker thread (see
-[`WorkerThread.scheduleVehicles`](../src/main/java/org/mtr/render/WorkerThread.java)
-lines 74–84), but the main thread in `RenderVehicles.render` still walks **every** vehicle
+Vehicles are not occlusion culled, and the main thread in `RenderVehicles.render` still walks **every** vehicle
 to compute smoothed positions and stream lists before checking
 `CullingHelper.getDistanceFromCamera` (line 99). Move the distance check to be the very
 first thing inside the per-vehicle loop, gating everything else.

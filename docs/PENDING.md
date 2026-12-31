@@ -209,11 +209,8 @@ they simplify the rest of the codebase.
   per-instance counts in the thousands this becomes measurable. Cache the
   `RenderLayer` on `NewOptimizedModel` itself, once at build time.
 
-- **Occlusion plumbing has dead code** — `RenderRails.render` still declares a
-  `cullingTasks` list that is never used after the per-segment culling was removed; the
-  old vehicle-culling pipeline in `WorkerThread` similarly references occlusion data the
-  AABB cull no longer needs. Audit `WorkerThread` and remove the now-unreachable rail
-  occlusion path.
+- ✅ **Occlusion plumbing has dead code** — the unused rail and vehicle culling paths are gone.
+  `WorkerThread` now only runs occlusion culling for lifts.
 
 - **`RenderState` lives inside `RenderRails` but is shared semantics with `RenderVehicles`** —
   both files have a notion of "normal / coloured / flashing". Promote to a top-level

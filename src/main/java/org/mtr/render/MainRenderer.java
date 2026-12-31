@@ -86,7 +86,7 @@ public class MainRenderer {
 
 	/**
 	 * Shared off-main-thread worker for occlusion culling and dynamic texture generation.
-	 * Submit work via {@link WorkerThread#scheduleVehicles(Consumer)} and friends, or by
+	 * Submit work via {@link WorkerThread#scheduleLifts(Consumer)} and friends, or by
 	 * posting directly to {@link WorkerThread#worker} for one-shot tasks like model parsing.
 	 */
 	public static final WorkerThread WORKER_THREAD = new WorkerThread();

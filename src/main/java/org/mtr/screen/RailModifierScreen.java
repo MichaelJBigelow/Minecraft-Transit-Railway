@@ -39,7 +39,6 @@ import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.*;
 
 import java.awt.*;
-import java.util.Random;
 import java.util.stream.Collectors;
 
 public final class RailModifierScreen extends WindowBase {
@@ -80,8 +79,6 @@ public final class RailModifierScreen extends WindowBase {
 
 	private final ObjectArrayList<UIComponent> elementsToHide = new ObjectArrayList<>();
 	private final ObjectArrayList<UIComponent> elementsToShow = new ObjectArrayList<>();
-	private final long renderKey1 = new Random().nextLong();
-	private final long renderKey2 = new Random().nextLong();
 
 	private static final int LEFT_WIDTH = 96;
 	private static final float COLOR_HOVER_RADIUS = 0.0625F;
@@ -278,7 +275,7 @@ public final class RailModifierScreen extends WindowBase {
 				for (int i = 0; i < 2; i++) {
 					final Vector vector = newRail.railMath.getPosition(i == 0 ? 0 : newRail.railMath.getLength(), false);
 					final BlockPos blockPos = BlockPos.containing(vector.x(), vector.y() - 1, vector.z());
-					BlockRendererHelper.renderBlock(uMatrixStack, clientWorld.getBlockState(blockPos), i == 0 ? renderKey1 : renderKey2, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, 0.5);
+					BlockRendererHelper.renderBlock(uMatrixStack, clientWorld.getBlockState(blockPos), blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, 0.5);
 				}
 			}
 		}

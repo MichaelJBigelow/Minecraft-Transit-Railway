@@ -1,9 +1,6 @@
 package org.mtr.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
@@ -54,7 +51,6 @@ public class RouteMapGenerator implements IGui {
 	public static final int PIXEL_SCALE = 4;
 	private static final int MIN_VERTICAL_SIZE = 5;
 	private static final String LOGO_RESOURCE = "textures/block/sign/logo.png";
-	private static final String EXIT_RESOURCE = "textures/block/sign/exit_letter_blank.png";
 	private static final String ARROW_RESOURCE = "textures/block/sign/arrow.png";
 	private static final String CIRCLE_RESOURCE = "textures/block/sign/circle.png";
 	private static final int PIXEL_RESOLUTION = 24;
@@ -225,35 +221,6 @@ public class RouteMapGenerator implements IGui {
 	}
 
 	@Nullable
-	public static NativeImage generateSignText(String text, HorizontalAlignment horizontalAlignment, float paddingScale, int backgroundColor, int textColor) {
-		try {
-			final int height = scale;
-			final int padding = Math.round(height * paddingScale);
-			final int tileSize = height - padding * 2;
-			final int tilePadding = tileSize / 4;
-
-			final int[] dimensions = new int[2];
-			final byte[] pixels = DynamicTextureCache.instance.getTextPixels(text, dimensions, Integer.MAX_VALUE, (int) (tileSize * DynamicTextureCache.LINE_HEIGHT_MULTIPLIER), tileSize * 3 / 5, tileSize * 3 / 10, tilePadding, horizontalAlignment);
-			final int width = dimensions[0] - tilePadding * 2;
-
-			if (width <= 0 || height <= 0) {
-				return null;
-			}
-
-			final NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, width, height, false);
-			nativeImage.fillRect(0, 0, width, height, 0);
-			drawString(nativeImage, pixels, width / 2, height / 2, dimensions, HorizontalAlignment.CENTER, VerticalAlignment.CENTER, backgroundColor, textColor, false);
-			clearColor(nativeImage, backgroundColor);
-
-			return nativeImage;
-		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
-		}
-
-		return null;
-	}
-
-	@Nullable
 	public static NativeImage generateLiftPanel(String text, int textColor) {
 		try {
 			final int width = Math.round(scale * 1.5F);
@@ -265,52 +232,6 @@ public class RouteMapGenerator implements IGui {
 			drawString(nativeImage, pixels, width / 2, height / 2, dimensions, HorizontalAlignment.CENTER, VerticalAlignment.CENTER, ARGB_BLACK, textColor, false);
 			clearColor(nativeImage, ARGB_BLACK);
 
-			return nativeImage;
-		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
-		}
-
-		return null;
-	}
-
-	@Nullable
-	public static NativeImage generateExitSignLetter(String exitLetter, String exitNumber, int backgroundColor) {
-		try {
-			final int size = scale / 2;
-			final boolean noNumber = exitNumber.isEmpty();
-			final int textSize = size * 7 / 8;
-			final int[] dimensions1 = new int[2];
-			final byte[] pixels1 = DynamicTextureCache.instance.getTextPixels(exitLetter, dimensions1, noNumber ? textSize : textSize * 2 / 3, textSize, textSize, size, size, HorizontalAlignment.CENTER);
-			final int[] dimensions2 = new int[2];
-			final byte[] pixels2 = noNumber ? null : DynamicTextureCache.instance.getTextPixels(exitNumber, dimensions2, textSize / 3, textSize, textSize / 2, textSize / 2, size, HorizontalAlignment.CENTER);
-
-			final NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, size, size, false);
-			nativeImage.fillRect(0, 0, size, size, backgroundColor);
-			drawResource(nativeImage, EXIT_RESOURCE, 0, 0, size, size, false, 0, 1, 0, true);
-			drawString(nativeImage, pixels1, size / 2 - (noNumber ? 0 : textSize / 6 - size / 32), size / 2, dimensions1, HorizontalAlignment.CENTER, VerticalAlignment.CENTER, 0, ARGB_WHITE, false);
-			if (!noNumber) {
-				drawString(nativeImage, pixels2, size / 2 + textSize / 3 - size / 32, size / 2 + textSize / 8, dimensions2, HorizontalAlignment.CENTER, VerticalAlignment.CENTER, 0, ARGB_WHITE, false);
-			}
-			return nativeImage;
-		} catch (Exception e) {
-			MTR.LOGGER.error("", e);
-		}
-
-		return null;
-	}
-
-	@Nullable
-	public static NativeImage generateRouteSquare(int color, String routeName, HorizontalAlignment horizontalAlignment) {
-		try {
-			final int padding = scale / 32;
-			final int[] dimensions = new int[2];
-			final byte[] pixels = DynamicTextureCache.instance.getTextPixels(routeName, dimensions, Integer.MAX_VALUE, (int) ((fontSizeBig + fontSizeSmall) * DynamicTextureCache.LINE_HEIGHT_MULTIPLIER), fontSizeBig, fontSizeSmall, padding, horizontalAlignment);
-
-			final int width = dimensions[0] + padding * 2;
-			final int height = dimensions[1] + padding * 2;
-			final NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, width, height, false);
-			nativeImage.fillRect(0, 0, width, height, ARGB_BLACK | color);
-			drawString(nativeImage, pixels, width / 2, height / 2, dimensions, HorizontalAlignment.CENTER, VerticalAlignment.CENTER, 0, ARGB_WHITE, false);
 			return nativeImage;
 		} catch (Exception e) {
 			MTR.LOGGER.error("", e);
@@ -566,29 +487,12 @@ public class RouteMapGenerator implements IGui {
 		return null;
 	}
 
-	public static void scrollTextLightRail(PoseStack matrixStack, VertexConsumer vertexConsumer, int rows, float availableWidth, float availableHeight, int imageWidth, int imageHeight) {
-		final float scale = availableHeight / imageHeight * rows;
-		final int delayTime = 3000;
-		final int slideTime = 8;
-		final int totalTime = delayTime + (int) Math.floor(availableWidth / scale) * slideTime;
-		final int totalStep = (int) (System.currentTimeMillis() % (totalTime * rows));
-		final int step = totalStep % totalTime;
-		final int row = totalStep / totalTime;
-		final float xOffset = (availableWidth - imageWidth * scale) / 2;
-		final float x = xOffset - Math.max(0, step - delayTime) * scale / slideTime;
-		IDrawing.drawTexture(matrixStack, vertexConsumer, Math.max(x, 0), 0, imageWidth * scale + Math.min(x, 0), availableHeight, Math.max(-x, 0) / imageWidth / scale, (float) row / rows, 1, (float) (row + 1) / rows, Direction.UP, ARGB_WHITE, DEFAULT_LIGHT);
-	}
-
 	public static int getPixel(NativeImage nativeImage, int x, int y) {
 		return nativeImage.getPixel(x, y);
 	}
 
 	public static void setPixel(NativeImage nativeImage, int x, int y, int color) {
 		nativeImage.setPixel(x, y, color);
-	}
-
-	private static int convertNativeImageColor(int color) {
-		return color & 0xFF00FF00 | (color & 0xFF0000) >> 16 | (color & 0x0000FF) << 16;
 	}
 
 	private static void setup(ObjectArrayList<Int2ObjectAVLTreeMap<StationPosition>> stationPositions, ObjectArrayList<LongArrayList> stationsIdLists, int[] colorIndices, float[] bounds, boolean passed, boolean reverse) {

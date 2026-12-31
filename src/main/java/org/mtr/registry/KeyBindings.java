@@ -5,7 +5,6 @@ import net.minecraft.client.KeyMapping;
 import org.mtr.MTR;
 import org.mtr.generated.lang.TranslationProvider;
 import net.minecraft.resources.Identifier;
-import org.mtr.MTR;
 
 public final class KeyBindings {
 
@@ -19,10 +18,10 @@ public final class KeyBindings {
 	// The key codes come from Minecraft rather than from GLFW, because the game moved to SDL in 26.3
 	// and numbers its keys differently since.
 	static {
-		LIFT_MENU = registerKeyBinding(TranslationProvider.KEY_MTR_LIFT_MENU.key, InputConstants.KEY_Z, TranslationProvider.CATEGORY_MTR_KEYBINDING.key);
-		TRAIN_ACCELERATE = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_ACCELERATE.key, InputConstants.KEY_UP, TranslationProvider.CATEGORY_MTR_KEYBINDING.key);
-		TRAIN_BRAKE = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_BRAKE.key, InputConstants.KEY_DOWN, TranslationProvider.CATEGORY_MTR_KEYBINDING.key);
-		TRAIN_TOGGLE_DOORS = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_TOGGLE_DOORS.key, InputConstants.KEY_LEFT, TranslationProvider.CATEGORY_MTR_KEYBINDING.key);
+		LIFT_MENU = registerKeyBinding(TranslationProvider.KEY_MTR_LIFT_MENU.key, InputConstants.KEY_Z);
+		TRAIN_ACCELERATE = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_ACCELERATE.key, InputConstants.KEY_UP);
+		TRAIN_BRAKE = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_BRAKE.key, InputConstants.KEY_DOWN);
+		TRAIN_TOGGLE_DOORS = registerKeyBinding(TranslationProvider.KEY_MTR_TRAIN_TOGGLE_DOORS.key, InputConstants.KEY_LEFT);
 	}
 
 	public static final KeyMapping LIFT_MENU;
@@ -34,9 +33,7 @@ public final class KeyBindings {
 		MTR.LOGGER.info("Registering Minecraft Transit Railway key bindings");
 	}
 
-	// The category argument is kept so that the callers read the same on both versions, but it is
-	// the CATEGORY field above that names the category from 26.1.
-	private static KeyMapping registerKeyBinding(String translationKey, int code, String category) {
+	private static KeyMapping registerKeyBinding(String translationKey, int code) {
 		final KeyMapping keyBinding = new KeyMapping(translationKey, code, CATEGORY);
 		RegistryClient.registerKeyBinding(keyBinding);
 		return keyBinding;

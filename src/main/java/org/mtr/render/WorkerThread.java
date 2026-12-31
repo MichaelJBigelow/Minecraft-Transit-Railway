@@ -21,8 +21,8 @@ import java.util.function.Consumer;
  *
  * <p>The thread owns:</p>
  * <ul>
- *   <li>Two single-slot {@link AtomicReference} inboxes for occlusion-culling work
- *       (vehicles / lifts). Each is refreshed every frame; the per-frame nature
+ *   <li>A single-slot {@link AtomicReference} inbox for lift occlusion-culling work.
+ *       It is refreshed every frame; the per-frame nature
  *       means superseding the previous task is the desired behaviour (last writer wins —
  *       there's no point doing culling against a stale camera position). Rail culling
  *       was removed in favour of per-rail AABB distance checks — see
@@ -54,7 +54,6 @@ public final class WorkerThread {
 	private int runCooldown;
 
 	public final ExecutorService worker = Executors.newVirtualThreadPerTaskExecutor();
-	private final AtomicReference<@Nullable Consumer<OcclusionCullingInstance>> occlusionQueueVehicle = new AtomicReference<>();
 	private final AtomicReference<@Nullable Consumer<OcclusionCullingInstance>> occlusionQueueLift = new AtomicReference<>();
 	/**
 	 * Bounded dynamic-texture inbox. Drained FIFO every loop iteration up to
@@ -92,10 +91,9 @@ public final class WorkerThread {
 			worker.submit(() -> {
 				loopThread = Thread.currentThread();
 				while (isRunning()) {
-					if (occlusionQueueVehicle.get() != null || occlusionQueueLift.get() != null) {
+					if (occlusionQueueLift.get() != null) {
 						updateInstance();
 						occlusionCullingInstance.resetCache();
-						run(occlusionQueueVehicle, task -> task.accept(occlusionCullingInstance));
 						run(occlusionQueueLift, task -> task.accept(occlusionCullingInstance));
 					}
 
@@ -130,17 +128,9 @@ public final class WorkerThread {
 	}
 
 	/**
-	 * Replace the pending vehicle-culling task. Overwrites any previous task that has not
+	 * Replace the pending lift-culling task. Overwrites any previous task that has not
 	 * yet been picked up by the worker loop — only the most recent submission per frame
 	 * will run.
-	 */
-	public void scheduleVehicles(Consumer<OcclusionCullingInstance> consumer) {
-		occlusionQueueVehicle.set(consumer);
-		wake();
-	}
-
-	/**
-	 * See {@link #scheduleVehicles(Consumer)}.
 	 */
 	public void scheduleLifts(Consumer<OcclusionCullingInstance> consumer) {
 		occlusionQueueLift.set(consumer);
@@ -183,7 +173,7 @@ public final class WorkerThread {
 	}
 
 	private boolean hasWork() {
-		if (occlusionQueueVehicle.get() != null || occlusionQueueLift.get() != null) {
+		if (occlusionQueueLift.get() != null) {
 			return true;
 		}
 		synchronized (dynamicTextureLock) {

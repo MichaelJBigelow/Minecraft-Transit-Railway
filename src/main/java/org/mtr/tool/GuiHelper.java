@@ -52,8 +52,6 @@ public final class GuiHelper {
 	public static final int LIGHT_GRAY_COLOR = 0xFFAAAAAA;
 	public static final int WHITE_COLOR = 0xFFFFFFFF;
 	public static final int RED_COLOR = 0xFFFF0000;
-	public static final int YELLOW_COLOR = 0xFFFFFF00;
-	public static final int TRANSLUCENT_BACKGROUND_COLOR = 0xCC111111;
 
 	public static final int MINECRAFT_FONT_SIZE = 8;
 	public static final int MINECRAFT_TEXT_LINE_HEIGHT = 10;
@@ -63,7 +61,6 @@ public final class GuiHelper {
 	 */
 	public static final int DEFAULT_LINE_SIZE = MINECRAFT_FONT_SIZE + DEFAULT_PADDING * 2;
 	public static final int DEFAULT_ICON_SIZE = DEFAULT_LINE_SIZE - DEFAULT_PADDING;
-	public static final int STANDARD_SCREEN_WIDTH = 320;
 
 	public static final Identifier ADD_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_add.png");
 	public static final Identifier EDIT_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_edit.png");
@@ -71,22 +68,9 @@ public final class GuiHelper {
 	public static final Identifier DOWN_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_down.png");
 	public static final Identifier CHEVRON_UP_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_chevron_up.png");
 	public static final Identifier CHEVRON_DOWN_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_chevron_down.png");
-	public static final Identifier EXPAND_ALL_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_expand_all.png");
-	public static final Identifier COLLAPSE_ALL_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_collapse_all.png");
-	public static final Identifier ZOOM_IN_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_zoom_in.png");
-	public static final Identifier ZOOM_OUT_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_zoom_out.png");
 	public static final Identifier FIND_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_find.png");
-	public static final Identifier CHECK_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_check.png");
-	public static final Identifier RESET_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_reset.png");
-	public static final Identifier COLOR_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_color.png");
 	public static final Identifier SELECT_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_select.png");
-	public static final Identifier MAP_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_map.png");
-	public static final Identifier EDITOR_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_editor.png");
-	public static final Identifier SETTINGS_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_settings.png");
 	public static final Identifier DELETE_TEXTURE_ID = Identifier.parse("textures/gui/sprites/mtr/icon_delete.png");
-
-	private static final int SHADOW_COLOR_DARK = 0x11000000;
-	private static final int SHADOW_COLOR_LIGHT = 0x11FFFFFF;
 
 	// The area the interface is currently clipped to, remembered so that the quads recorded below
 	// can carry it. The renderer applies a clip per recorded element rather than to whatever is

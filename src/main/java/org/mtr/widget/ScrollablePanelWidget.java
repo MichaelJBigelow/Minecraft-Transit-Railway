@@ -48,8 +48,6 @@ public abstract class ScrollablePanelWidget extends AbstractWidget {
 		return active && visible && super.isValidClickButton(mouseButtonInfo);
 	}
 
-	// The handlers take the event itself now. It is unpacked here so the body below reads the same
-	// on both versions.
 	@Override
 	public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
 		final double mouseX = mouseButtonEvent.x();

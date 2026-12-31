@@ -22,9 +22,8 @@ import java.util.List;
 public final class BlockRendererHelper {
 
 	private static final Object2ObjectOpenHashMap<String, ReleasedDynamicTextureRegistry.Holder> BLOCK_TEXTURE_MAP = new Object2ObjectOpenHashMap<>();
-	private static final Object2ObjectOpenHashMap<String, int[]> VERTEX_DATA_MAP = new Object2ObjectOpenHashMap<>();
 
-	public static void renderBlock(UMatrixStack matrixStack, BlockState blockState, long renderKey, double x, double y, double z, double brightness) {
+	public static void renderBlock(UMatrixStack matrixStack, BlockState blockState, double x, double y, double z, double brightness) {
 		for (int i = -1; i < Direction.values().length; i++) {
 			final List<BakedQuad> bakedQuads = getQuads(blockState, i < 0 ? null : Direction.values()[i]);
 
@@ -33,11 +32,9 @@ public final class BlockRendererHelper {
 				final TextureAtlasSprite sprite = bakedQuad.materialInfo().sprite();
 				final Identifier tempIdentifier = sprite.contents().name();
 				final Identifier newIdentifier = Identifier.fromNamespaceAndPath(tempIdentifier.getNamespace(), String.format("textures/%s.png", tempIdentifier.getPath()));
-				final String newRenderKey = String.format("%s_%s_%s_%s", tempIdentifier, i, j, renderKey);
 
 				ImageComponentBase.drawTexture(BLOCK_TEXTURE_MAP.computeIfAbsent(newIdentifier.toString(), key -> ReleasedDynamicTextureRegistry.INSTANCE.create(newIdentifier)).get(), vertexConsumer -> {
-					// A quad is a record of four corners now rather than a packed vertex array, so the
-					// corners are read straight off it and the cache that array reads needed goes unused.
+					// A quad is a record of four corners, read straight off it.
 					//
 					// Colour is no longer carried per vertex. Block model quads always supplied white here
 					// and were tinted afterwards by the block colour providers, so white is what brightness
@@ -63,9 +60,6 @@ public final class BlockRendererHelper {
 	}
 
 	/**
-	 * Sits apart from the drawing loop so the version guard has a method body of its own to occupy,
-	 * rather than being nested inside the two loops and the lambda that follow it.
-	 *
 	 * @return every quad the block state contributes to the given face, or to no face when null.
 	 */
 	private static List<BakedQuad> getQuads(BlockState blockState, @Nullable Direction direction) {

@@ -120,11 +120,4 @@ public final class ResourceManagerHelper {
 	public static int getResourcePackVersion() {
 		return DetectedVersion.tryDetectVersion().packVersion(PackType.CLIENT_RESOURCES).major();
 	}
-
-	/**
-	 * @return the data-pack format version Minecraft expects on the current server.
-	 */
-	public static int getDataPackVersion() {
-		return DetectedVersion.tryDetectVersion().packVersion(PackType.SERVER_DATA).major();
-	}
 }

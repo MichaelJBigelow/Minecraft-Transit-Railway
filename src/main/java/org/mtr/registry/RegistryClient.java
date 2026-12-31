@@ -38,31 +38,12 @@ public final class RegistryClient {
 	}
 
 	/**
-	 * The layer a block is drawn in. Named here rather than taken as a Minecraft render type because
-	 * from 26.1 it is not a runtime choice at all.
-	 */
-	public enum BlockRenderLayer {
-		CUTOUT, TRANSLUCENT
-	}
-
-	/**
-	 * Declares the layer a block is drawn in.
-	 *
-	 * <p>From 26.1 this does nothing. A block declares its own layer through
-	 * the {@code render_type} field of its model instead. The calls are left in place so that the
-	 * intent stays visible in one list.</p>
-	 */
-	public static void registerBlockRenderType(BlockRenderLayer blockRenderLayer, ObjectHolder<Block> block) {
-		// Declared in the block model rather than here.
-	}
-
-	/**
 	 * The directory the game is running in.
 	 *
 	 * <p>Asked of the loader rather than of Minecraft, because the mod is constructed before
 	 * Minecraft is. On 26.1 client mod loading begins several hundred instructions ahead of the
 	 * client itself being built, so reading the directory off the client instance during
-	 * construction reads a field off null. Both loaders know the directory from the start.</p>
+	 * construction reads a field off null. The loader knows the directory from the start.</p>
 	 */
 	public static Path getGameDirectory() {
 		return FMLPaths.GAMEDIR.get();
@@ -77,9 +58,6 @@ public final class RegistryClient {
 	// position, while BlockTintSource splits into a positionless colour and a colourInWorld. Both
 	// are built from the same function here, and the positionless case passes null, which the
 	// station colour lookup already answers with its own default.
-
-	// Built here rather than at each registration site so the version guard sits outside the
-	// per-loader blocks. A guard nested inside a commented-out block cannot be parsed.
 	private static BlockTintSource createTintSource(ToIntFunction<BlockPos> blockColorProvider) {
 		return new BlockTintSource() {
 			@Override
@@ -93,6 +71,7 @@ public final class RegistryClient {
 			}
 		};
 	}
+
 	@SafeVarargs
 	public static void registerBlockColors(ToIntFunction<BlockPos> blockColorProvider, ObjectHolder<Block>... blocks) {
 		ModEventBusClient.BLOCK_COLORS.add(event -> event.register(List.of(createTintSource(blockColorProvider)), Arrays.stream(blocks).map(ObjectHolder::get).toArray(Block[]::new)));

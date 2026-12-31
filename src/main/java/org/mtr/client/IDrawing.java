@@ -225,13 +225,6 @@ public interface IDrawing {
 		}
 	}
 
-	static MutableComponent withMTRFont(MutableComponent text) {
-		return Config.getClient().getUseMTRFont() ? text.setStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "mtr")))) : text;
-	}
-
-	// Unused from 26.1: there is no global shader colour to push and restore any more, so callers
-	// pass their colour with each draw instead.
-
 	@FunctionalInterface
 	interface DrawingCallback {
 		void drawingCallback(float x1, float y1, float x2, float y2);

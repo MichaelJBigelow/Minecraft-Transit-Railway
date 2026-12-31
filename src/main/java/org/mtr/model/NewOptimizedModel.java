@@ -30,11 +30,10 @@ import org.joml.Vector4f;
  * <p>Instances are created during model build (see
  * {@link NewOptimizedModelGroup#build(com.mojang.renderpearl.api.pipeline.PrimitiveTopology)}) and live for the rest of
  * the parent loader's lifetime. The buffer is uploaded once via
- * {@link VertexBuffer#uploadStatic}; subsequent frames just call {@link #render} and
- * the GPU re-uses the stored vertices.</p>
+ * {@link #build}; subsequent frames just call {@link #createDraw} and the GPU re-uses
+ * the stored vertices.</p>
  *
- * <p>If the supplied {@code callback} is {@code null}, no buffer is allocated and both
- * {@link #begin} and {@link #render} no-op. This is the path for empty groups.</p>
+ * <p>If the supplied {@code callback} is {@code null}, no buffer is allocated. This is the path for empty groups.</p>
  *
  * <p><b>Naming note:</b> the "New" prefix is historical — there is no non-{@code New}
  * counterpart any more. See {@code docs/MIGRATIONS.md} §4 for the planned rename.</p>
@@ -61,10 +60,9 @@ public final class NewOptimizedModel {
 	private final com.mojang.renderpearl.api.pipeline.PrimitiveTopology drawMode;
 
 	/**
-	 * Reusable model-view matrix scratch — render is single-threaded on the GL thread, so
-	 * a single buffer avoids a per-draw allocation. See {@code docs/PERFORMANCE.md} §3.2.
+	 * Reusable model offset and texture matrix scratch — render is single-threaded on the GL
+	 * thread, so sharing them avoids a per-draw allocation. See {@code docs/PERFORMANCE.md} §3.2.
 	 */
-	private static final Matrix4f MODEL_VIEW_SCRATCH = new Matrix4f();
 	private static final Vector3f MODEL_OFFSET_SCRATCH = new Vector3f();
 	private static final Matrix4f TEXTURE_MATRIX_SCRATCH = new Matrix4f();
 
@@ -220,8 +218,6 @@ public final class NewOptimizedModel {
 		}
 	}
 
-	// Unused from 26.1: meshes are uploaded straight into a GpuBuffer by their owner.
-
 	private static float[] colorModulatorFor(float lightMultiplier) {
 		// Map [0, 1] → 16-step quantised table when possible; otherwise allocate.
 		if (lightMultiplier >= 1f) {
@@ -240,11 +236,4 @@ public final class NewOptimizedModel {
 		}
 		return new float[]{lightMultiplier, lightMultiplier, lightMultiplier, 1f};
 	}
-
-	/**
-	 * Bind this model's vertex buffer and initialise the shader uniforms for the current
-	 * GL state. Must be paired with one or more {@link #render(Matrix4f, float, CompiledShaderProgram)}
-	 * calls per frame, then the next mesh's {@code begin(...)}.
-	 */
-	// Unused from 26.4: a batch is drawn in one go by the record above.
 }

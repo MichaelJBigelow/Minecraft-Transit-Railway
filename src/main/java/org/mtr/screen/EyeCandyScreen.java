@@ -30,7 +30,6 @@ import org.mtr.tool.ReleasedDynamicTextureRegistry;
 import org.mtr.widget.*;
 
 import java.awt.*;
-import java.util.Random;
 
 /**
  * Elementa screen for configuring eye-candy model and transform parameters.
@@ -53,7 +52,6 @@ public final class EyeCandyScreen extends WindowBase {
 	private final NumberInputComponent rotateZInputComponent;
 	private final CheckboxComponent fullBrightnessCheckboxComponent;
 
-	private final long renderKey = new Random().nextLong();
 
 	private static final int LEFT_WIDTH = 96;
 	private static final double CYLINDER_RADIUS = 1 / 64D;
@@ -152,7 +150,7 @@ public final class EyeCandyScreen extends WindowBase {
 			for (int y = -1; y <= 1; y++) {
 				for (int z = -1; z <= 1; z++) {
 					if (x != 0 || y != 0 || z != 0) {
-						BlockRendererHelper.renderBlock(uMatrixStack, clientWorld.getBlockState(blockPos.offset(x, y, z)), renderKey, x - 0.5, y - 0.5, z - 0.5, 0.5);
+						BlockRendererHelper.renderBlock(uMatrixStack, clientWorld.getBlockState(blockPos.offset(x, y, z)), x - 0.5, y - 0.5, z - 0.5, 0.5);
 					}
 				}
 			}

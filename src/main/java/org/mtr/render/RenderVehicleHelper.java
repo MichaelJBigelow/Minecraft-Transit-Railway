@@ -91,16 +91,6 @@ public class RenderVehicleHelper {
 		});
 	}
 
-	public static double getDoorBlockedAmount(AABB doorway, double playerX, double playerY, double playerZ) {
-		if (playerX > doorway.minX - HALF_PLAYER_WIDTH && playerX < doorway.maxX + HALF_PLAYER_WIDTH && Utilities.isBetween(playerY, doorway.minY, doorway.maxY) && playerZ > doorway.minZ - HALF_PLAYER_WIDTH && playerZ < doorway.maxZ + HALF_PLAYER_WIDTH) {
-			final double halfWidth = (doorway.maxZ - doorway.minZ) / 2;
-			final double distance = Math.min(playerZ - HALF_PLAYER_WIDTH - doorway.minZ, doorway.maxZ - HALF_PLAYER_WIDTH - playerZ);
-			return Math.clamp((halfWidth - distance) / halfWidth, 0, 1);
-		} else {
-			return 0;
-		}
-	}
-
 	public static void renderFloorOrDoorway(AABB floorOrDoorway, int color, Vec3 playerPosition, PositionAndRotation positionAndRotation, boolean useOffset) {
 		final LocalPlayer clientPlayerEntity = Minecraft.getInstance().player;
 		if (clientPlayerEntity != null && clientPlayerEntity.isHolding(Items.BRUSH.get())) {
