@@ -38,6 +38,7 @@ public class BlockTicketBarrier extends Block {
 	private final Object2ObjectOpenHashMap<GlobalPos, UUID> openedFor = new Object2ObjectOpenHashMap<>();
 
 	private static final int CLOSE_DELAY_TICKS = 40;
+	private static final double BAR_HALF_THICKNESS = 1 / 16D;
 
 	public static final EnumProperty<TicketSystem.EnumTicketBarrierOpen> OPEN = EnumProperty.create("open", TicketSystem.EnumTicketBarrierOpen.class);
 
@@ -54,7 +55,8 @@ public class BlockTicketBarrier extends Block {
 			final TicketSystem.EnumTicketBarrierOpen open = IBlock.getStatePropertySafe(state, OPEN);
 
 			if ((open == TicketSystem.EnumTicketBarrierOpen.OPEN || open == TicketSystem.EnumTicketBarrierOpen.OPEN_CONCESSIONARY) && playerPosRotated.z > 0) {
-				if (isOpenedFor(world, blockPos, entity)) {
+				// Wait until the player is clear of the bar, otherwise someone could push them back through the closed gate and they would be charged again
+				if (playerPosRotated.z > BAR_HALF_THICKNESS + entity.getBbWidth() / 2 && isOpenedFor(world, blockPos, entity)) {
 					openedFor.remove(GlobalPos.of(world.dimension(), blockPos));
 					world.setBlockAndUpdate(blockPos, state.setValue(OPEN, TicketSystem.EnumTicketBarrierOpen.CLOSED));
 				}
