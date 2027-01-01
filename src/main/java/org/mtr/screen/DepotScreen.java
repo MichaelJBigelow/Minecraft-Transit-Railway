@@ -14,6 +14,7 @@ import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.*;
 import org.mtr.core.operation.DepotOperationByIds;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
 import org.mtr.generated.lang.TranslationProvider;
@@ -26,7 +27,6 @@ import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair
 import org.mtr.packet.PacketDepotClear;
 import org.mtr.packet.PacketDepotGenerate;
 import org.mtr.packet.PacketDepotInstantDeploy;
-import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
@@ -43,6 +43,10 @@ import java.util.stream.Collectors;
 public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 
 	private String oldSuccessfulSegmentsText = "";
+	/**
+	 * Only updated when this player selects other routes. If another player changes a route, that alone must not count as a change of the depot.
+	 */
+	private boolean canRepeatIndefinitely;
 
 	private final UIWrappedText depotInstructionsLabel;
 	private final CheckboxComponent repeatIndefinitelyCheckbox;
@@ -227,8 +231,8 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 	}
 
 	@Override
-	protected void close() {
-		data.setRepeatInfinitely(shouldShowRepeatIndefinitelyCheckbox() && repeatIndefinitelyCheckbox.isChecked());
+	protected void writeInputsToData(Depot data) {
+		data.setRepeatInfinitely(canRepeatIndefinitely && repeatIndefinitelyCheckbox.isChecked());
 		data.setUseRealTime(useRealTimeCheckbox.isChecked());
 
 		if (!useRealTimeCheckbox.isChecked()) {
@@ -236,11 +240,22 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 				data.setFrequency(i, minecraftTimeSliders.getValues(i));
 			}
 		}
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addDepot(data)));
+	@Override
+	protected Depot createCopy(JsonReader jsonReader) {
+		return new Depot(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Depot data) {
+		return updateDataRequest.addDepot(data);
 	}
 
 	private void refreshPath() {
+		// The server uses its own copy of the depot, so it needs the new settings first
+		save();
+
 		final DepotOperationByIds depotOperationByIds = new DepotOperationByIds();
 		depotOperationByIds.addDepotId(data.getId());
 		DEPOT_GENERATION_START_TIME.put(data.getId(), System.currentTimeMillis());
@@ -249,7 +264,8 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 
 	private void updateRoutes() {
 		depotInstructionsLabel.setText(TranslationProvider.GUI_MTR_DEPOT_INSTRUCTIONS.getString(data.getRouteIds().size()));
-		if (shouldShowRepeatIndefinitelyCheckbox()) {
+		canRepeatIndefinitely = shouldShowRepeatIndefinitelyCheckbox();
+		if (canRepeatIndefinitely) {
 			repeatIndefinitelyCheckbox.unhide(true);
 		} else {
 			repeatIndefinitelyCheckbox.hide(true);

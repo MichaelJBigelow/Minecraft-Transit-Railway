@@ -10,11 +10,10 @@ import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Home;
 import org.mtr.core.data.Position;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
-import org.mtr.packet.PacketUpdateData;
-import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
@@ -58,7 +57,7 @@ public final class HomeScreen extends NameColorDataScreenBase<Home> {
 	}
 
 	@Override
-	public void close() {
+	protected void writeInputsToData(Home data) {
 		try {
 			final long minY = Long.parseLong(minYTextInput.getText());
 			final long maxY = Long.parseLong(maxYTextInput.getText());
@@ -67,7 +66,16 @@ public final class HomeScreen extends NameColorDataScreenBase<Home> {
 		}
 
 		data.setPopulation((long) populationNumberInput.getValue());
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addHome(data)));
+	}
+
+	@Override
+	protected Home createCopy(JsonReader jsonReader) {
+		return new Home(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Home data) {
+		return updateDataRequest.addHome(data);
 	}
 
 	public static TextInputComponent createBoundsTextInput(UIContainer container, long existingValue) {

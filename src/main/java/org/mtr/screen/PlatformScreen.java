@@ -8,13 +8,12 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Platform;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
-import org.mtr.packet.PacketUpdateData;
-import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
@@ -87,11 +86,19 @@ public final class PlatformScreen extends NameColorDataScreenBase<Platform> {
 	}
 
 	@Override
-	protected void close() {
+	protected void writeInputsToData(Platform data) {
 		if (dwellTimeMinutesNumberInput != null && dwellTimeSecondsNumberInput != null) {
-			data.setDwellTime((long) (dwellTimeMinutesNumberInput.getValue() * Utilities.MILLIS_PER_MINUTE + dwellTimeSecondsNumberInput.getValue() * Utilities.MILLIS_PER_SECOND));
+			data.setDwellTime(Math.round(dwellTimeMinutesNumberInput.getValue() * Utilities.MILLIS_PER_MINUTE + dwellTimeSecondsNumberInput.getValue() * Utilities.MILLIS_PER_SECOND));
 		}
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addPlatform(data)));
+	@Override
+	protected Platform createCopy(JsonReader jsonReader) {
+		return new Platform(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Platform data) {
+		return updateDataRequest.addPlatform(data);
 	}
 }

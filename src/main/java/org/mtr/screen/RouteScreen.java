@@ -9,13 +9,13 @@ import org.mtr.core.data.Route;
 import org.mtr.core.data.RouteType;
 import org.mtr.core.data.Station;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.packet.PacketCheckRouteIdHasDisabledAnnouncements;
 import org.mtr.packet.PacketSetRouteIdHasDisabledAnnouncements;
-import org.mtr.packet.PacketUpdateData;
 import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
@@ -27,6 +27,7 @@ import org.mtr.widget.TextInputComponent;
 public final class RouteScreen extends NameColorDataScreenBase<Route> {
 
 	private RouteType routeType = RouteType.NORMAL;
+	private boolean disableNextStationAnnouncementsChanged;
 
 	private final TextInputComponent routeNumberTextInput;
 	@Nullable
@@ -93,7 +94,13 @@ public final class RouteScreen extends NameColorDataScreenBase<Route> {
 			.setWidth(new RelativeConstraint());
 
 		disableNextStationAnnouncementsCheckbox.setText(TranslationProvider.GUI_MTR_DISABLE_NEXT_STATION_ANNOUNCEMENTS.getString());
-		RegistryClient.sendPacketToServer(new PacketCheckRouteIdHasDisabledAnnouncements(data.getId(), disableNextStationAnnouncementsCheckbox::setChecked));
+		disableNextStationAnnouncementsCheckbox.onClick(() -> disableNextStationAnnouncementsChanged = true);
+		RegistryClient.sendPacketToServer(new PacketCheckRouteIdHasDisabledAnnouncements(data.getId(), isDisabled -> {
+			// Don't undo a click that was faster than the answer of the server
+			if (!disableNextStationAnnouncementsChanged) {
+				disableNextStationAnnouncementsCheckbox.setChecked(isDisabled);
+			}
+		}));
 
 		final boolean isCircular;
 		if (!route.getRoutePlatforms().isEmpty()) {
@@ -141,7 +148,16 @@ public final class RouteScreen extends NameColorDataScreenBase<Route> {
 	}
 
 	@Override
-	protected void close() {
+	public void onScreenClose() {
+		super.onScreenClose();
+		if (disableNextStationAnnouncementsChanged) {
+			disableNextStationAnnouncementsChanged = false;
+			RegistryClient.sendPacketToServer(new PacketSetRouteIdHasDisabledAnnouncements(data.getId(), disableNextStationAnnouncementsCheckbox.isChecked()));
+		}
+	}
+
+	@Override
+	protected void writeInputsToData(Route data) {
 		data.setRouteNumber(DataHelper.emptyIfBlankName(routeNumberTextInput.getText()));
 		data.setRouteType(routeType);
 		data.setHidden(isHiddenCheckbox.isChecked());
@@ -151,9 +167,16 @@ public final class RouteScreen extends NameColorDataScreenBase<Route> {
 		} else {
 			data.setCircularState(Route.CircularState.NONE);
 		}
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(data)));
-		RegistryClient.sendPacketToServer(new PacketSetRouteIdHasDisabledAnnouncements(data.getId(), disableNextStationAnnouncementsCheckbox.isChecked()));
+	@Override
+	protected Route createCopy(JsonReader jsonReader) {
+		return new Route(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Route data) {
+		return updateDataRequest.addRoute(data);
 	}
 
 	private void updateRouteTypeText() {

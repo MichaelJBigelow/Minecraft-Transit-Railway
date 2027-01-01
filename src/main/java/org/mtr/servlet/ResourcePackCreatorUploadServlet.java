@@ -3,16 +3,20 @@ package org.mtr.servlet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.mtr.MTR;
 import org.mtr.client.CustomResourceLoader;
 import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.legacy.resource.CustomResourcesConverter;
 import org.mtr.libraries.com.google.gson.JsonObject;
+import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectAVLTreeMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectAVLTreeSet;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectSortedSet;
 import org.mtr.libraries.jakarta.servlet.AsyncContext;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
 import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
@@ -32,6 +36,14 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 public final class ResourcePackCreatorUploadServlet extends AbstractResourcePackCreatorServlet {
+
+	/**
+	 * The {@code pack.png} of the uploaded resource pack
+	 */
+	private static byte @Nullable [] packIcon;
+
+	private static final String PACK_ICON_FILE = "pack.png";
+	private static final String PACK_INFO_FILE = "pack.mcmeta";
 
 	@Override
 	protected void doGet(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
@@ -82,6 +94,8 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 		MODELS.clear();
 		MODEL_BYTES.clear();
 		TEXTURES.clear();
+		JSON_FILES.clear();
+		packIcon = null;
 
 		try {
 			Files.deleteIfExists(getBackupFile());
@@ -104,7 +118,9 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 			for (final Part part : httpServletRequest.getParts()) {
 				MTR.LOGGER.info("Processing {} uploaded from the Resource Pack Creator", part.getSubmittedFileName());
 				JsonObject customResourcesObject = null;
+				byte[] packIconBytes = null;
 				final Object2ObjectAVLTreeMap<String, String> jsonCache = new Object2ObjectAVLTreeMap<>();
+				final ObjectAVLTreeSet<String> unusedFiles = new ObjectAVLTreeSet<>();
 				final ObjectArrayList<Runnable> resourceUploadTasks = new ObjectArrayList<>();
 				String lastNameRead = "";
 
@@ -112,7 +128,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 					ZipEntry zipEntry;
 
 					while ((zipEntry = zipInputStream.getNextEntry()) != null) {
-						if (isMacMetadata(zipEntry.getName())) {
+						if (zipEntry.isDirectory() || isMacMetadata(zipEntry.getName())) {
 							continue;
 						}
 
@@ -128,6 +144,11 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 							resourceUploadTasks.add(() -> uploadResource(name, bytes, content));
 						} else if (name.endsWith(".json")) {
 							jsonCache.put(name, content);
+							unusedFiles.add(zipEntry.getName());
+						} else if (zipEntry.getName().equals(PACK_ICON_FILE)) {
+							packIconBytes = bytes;
+						} else if (!zipEntry.getName().equals(PACK_INFO_FILE)) { // Each export writes a new one
+							unusedFiles.add(zipEntry.getName());
 						}
 
 						zipInputStream.closeEntry();
@@ -142,10 +163,23 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				}
 
 				final JsonObject newCustomResourcesObject = customResourcesObject;
+				final byte[] newPackIcon = packIconBytes;
 				runWithReloadScreen(httpServletResponse, asyncContext, () -> {
 					final ObjectArrayList<VehicleResourceWrapper> vehicles = new ObjectArrayList<>();
-					CustomResourcesConverter.convert(newCustomResourcesObject, identifier -> jsonCache.getOrDefault(identifier.toString(), ResourceManagerHelper.readResource(identifier))).iterateVehicles(vehicleResource -> vehicles.add(vehicleResource.toVehicleResourceWrapper()));
+					final CustomResources customResources = CustomResourcesConverter.convert(newCustomResourcesObject, identifier -> {
+						final String uploadedJson = jsonCache.get(identifier.toString());
+						if (uploadedJson == null) {
+							return ResourceManagerHelper.readResource(identifier);
+						} else {
+							JSON_FILES.put(identifier.toString(), uploadedJson);
+							unusedFiles.remove(identifierToPath(identifier.toString()));
+							return uploadedJson;
+						}
+					});
+					customResources.iterateVehicles(vehicleResource -> vehicles.add(vehicleResource.toVehicleResourceWrapper()));
 					resourceWrapper = new ResourceWrapper(vehicles, new ObjectArrayList<>(), new ObjectArrayList<>(), CustomResourceLoader.getMinecraftModelResources(), CustomResourceLoader.getTextureResources());
+					packIcon = newPackIcon;
+					addOmittedResources(resourceWrapper, customResources, unusedFiles);
 					resourceUploadTasks.forEach(Runnable::run);
 					returnStandardResponse(httpServletResponse, asyncContext, "");
 				});
@@ -184,10 +218,35 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 	}
 
 	/**
-	 * macOS adds a hidden file for each file in a zip. They have the same extension, but are not images or models.
+	 * Only vehicles can be edited and exported, so the website must be able to tell what else the uploaded resource pack contained.
+	 */
+	private static void addOmittedResources(ResourceWrapper newResourceWrapper, CustomResources customResources, ObjectSortedSet<String> unusedFiles) {
+		final Object2IntLinkedOpenHashMap<String> counts = new Object2IntLinkedOpenHashMap<>();
+		customResources.iterateSigns(signResource -> counts.addTo("sign", 1));
+		customResources.iterateRails(railResource -> counts.addTo("rail", 1));
+		customResources.iterateObjects(objectResource -> counts.addTo("object", 1));
+		customResources.iterateLifts(liftResource -> counts.addTo("lift", 1));
+		counts.forEach((name, count) -> newResourceWrapper.addOmittedResource(String.format("%s %s%s", count, name, count == 1 ? "" : "s")));
+
+		// A resource pack can have hundreds of sounds, so only show their folder
+		final Object2IntLinkedOpenHashMap<String> folderCounts = new Object2IntLinkedOpenHashMap<>();
+		unusedFiles.forEach(path -> {
+			final String[] pathSplit = path.split("/");
+			if (pathSplit.length > 3) {
+				folderCounts.addTo(String.join("/", pathSplit[0], pathSplit[1], pathSplit[2]), 1);
+			} else {
+				newResourceWrapper.addOmittedResource(path);
+			}
+		});
+		folderCounts.forEach((folder, count) -> newResourceWrapper.addOmittedResource(String.format("%s file%s in %s", count, count == 1 ? "" : "s", folder)));
+	}
+
+	/**
+	 * macOS adds hidden files to a zip. Some have the same extension as another file, but are not images or models.
 	 */
 	private static boolean isMacMetadata(String zipEntryName) {
-		return zipEntryName.startsWith("__MACOSX/") || zipEntryName.substring(zipEntryName.lastIndexOf('/') + 1).startsWith("._");
+		final String fileName = zipEntryName.substring(zipEntryName.lastIndexOf('/') + 1);
+		return zipEntryName.startsWith("__MACOSX/") || fileName.startsWith("._") || fileName.equals(".DS_Store");
 	}
 
 	private static void export(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, AsyncContext asyncContext) {
@@ -200,7 +259,24 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				final ObjectArrayList<VehicleResource> vehicles = new ObjectArrayList<>();
 				final Object2ObjectArrayMap<String, ModelProperties> modelPropertiesMap = new Object2ObjectArrayMap<>();
 				final Object2ObjectArrayMap<String, PositionDefinitions> positionDefinitionsMap = new Object2ObjectArrayMap<>();
-				new ResourceWrapper(new JsonReader(vehiclesFlattened), new ObjectArrayList<>(), new ObjectArrayList<>()).iterateVehicles(vehicleResourceWrapper -> vehicles.add(vehicleResourceWrapper.toVehicleResource(RESOURCE_PROVIDER, modelPropertiesMap, positionDefinitionsMap)));
+				final Object2ObjectArrayMap<String, String> jsonFilesToWrite = new Object2ObjectArrayMap<>();
+				final ResourceProvider resourceProvider = new ResourceProvider() {
+					@Override
+					public String get(Identifier identifier) {
+						// Most vehicles get new files, but those with a model that is also in the game still use the uploaded ones
+						final String uploadedJson = JSON_FILES.get(identifier.toString());
+						if (uploadedJson != null) {
+							jsonFilesToWrite.put(identifier.toString(), uploadedJson);
+						}
+						return RESOURCE_PROVIDER.get(identifier);
+					}
+
+					@Override
+					public byte[] getBytes(Identifier identifier) {
+						return RESOURCE_PROVIDER.getBytes(identifier);
+					}
+				};
+				new ResourceWrapper(new JsonReader(vehiclesFlattened), new ObjectArrayList<>(), new ObjectArrayList<>()).iterateVehicles(vehicleResourceWrapper -> vehicles.add(vehicleResourceWrapper.toVehicleResource(resourceProvider, modelPropertiesMap, positionDefinitionsMap)));
 				final CustomResources customResources = new CustomResources(vehicles, new ObjectArrayList<>());
 				final String resourcePackFolder = String.format("%s/resourcepacks", Minecraft.getInstance().gameDirectory);
 				final String filePath = String.format("%s/%s-%s.zip", resourcePackFolder, name, DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now()));
@@ -212,6 +288,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 				) {
 					writeToZipOutputStream(modelPropertiesMap, zipOutputStream, modelProperties -> IOUtils.write(Utilities.getJsonObjectFromData(modelProperties).toString(), zipOutputStream, StandardCharsets.UTF_8));
 					writeToZipOutputStream(positionDefinitionsMap, zipOutputStream, positionDefinitions -> IOUtils.write(Utilities.getJsonObjectFromData(positionDefinitions).toString(), zipOutputStream, StandardCharsets.UTF_8));
+					writeToZipOutputStream(jsonFilesToWrite, zipOutputStream, json -> IOUtils.write(json, zipOutputStream, StandardCharsets.UTF_8));
 					writeToZipOutputStream(MODELS, zipOutputStream, modelString -> IOUtils.write(modelString, zipOutputStream, StandardCharsets.UTF_8));
 					writeToZipOutputStream(MODEL_BYTES, zipOutputStream, modelBytes -> IOUtils.write(modelBytes, zipOutputStream));
 					writeToZipOutputStream(TEXTURES, zipOutputStream, textureBytes -> IOUtils.write(textureBytes, zipOutputStream));
@@ -219,7 +296,7 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 					zipOutputStream.putNextEntry(new ZipEntry(String.format("assets/%s/%s.json", MTR.MOD_ID, CustomResourceLoader.CUSTOM_RESOURCES_ID)));
 					IOUtils.write(Utilities.getJsonObjectFromData(customResources).toString(), zipOutputStream, StandardCharsets.UTF_8);
 
-					zipOutputStream.putNextEntry(new ZipEntry("pack.mcmeta"));
+					zipOutputStream.putNextEntry(new ZipEntry(PACK_INFO_FILE));
 					final JsonObject packInfoObject = new JsonObject();
 					packInfoObject.addProperty("pack_format", ResourceManagerHelper.getResourcePackVersion());
 					packInfoObject.addProperty("description", description);
@@ -227,14 +304,8 @@ public final class ResourcePackCreatorUploadServlet extends AbstractResourcePack
 					packObject.add("pack", packInfoObject);
 					IOUtils.write(Utilities.prettyPrint(packObject), zipOutputStream, StandardCharsets.UTF_8);
 
-					ResourceManagerHelper.readResource(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/sign/logo_grayscale.png"), inputStream -> {
-						try {
-							zipOutputStream.putNextEntry(new ZipEntry("pack.png"));
-							IOUtils.write(IOUtils.toByteArray(inputStream), zipOutputStream);
-						} catch (Exception e) {
-							MTR.LOGGER.error("Failed to write pack icon to [{}]", filePath, e);
-						}
-					});
+					zipOutputStream.putNextEntry(new ZipEntry(PACK_ICON_FILE));
+					IOUtils.write(packIcon == null ? ResourceManagerHelper.readResourceBytes(Identifier.fromNamespaceAndPath(MTR.MOD_ID, "textures/block/sign/logo_grayscale.png")) : packIcon, zipOutputStream);
 				} catch (Exception e) {
 					MTR.LOGGER.error("Failed to export resource pack to [{}]", filePath, e);
 				}

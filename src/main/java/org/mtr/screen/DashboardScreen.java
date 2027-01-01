@@ -490,7 +490,7 @@ public final class DashboardScreen extends WindowBase {
 	}
 
 	private void setSavedEditingData(NameColorDataBase data) {
-		editingExistingData = dashboardContains(data);
+		editingExistingData = MinecraftClientData.getDashboardInstance().contains(data);
 		savedEditingData = editingExistingData ? Utilities.getJsonObjectFromData(data).toString() : null;
 	}
 
@@ -499,7 +499,7 @@ public final class DashboardScreen extends WindowBase {
 	 */
 	private void sendEditingData() {
 		final NameColorDataBase data = editingArea == null ? editingRoute : editingArea;
-		if (data == null || editingExistingData && !dashboardContains(data)) {
+		if (data == null || editingExistingData && !MinecraftClientData.getDashboardInstance().contains(data)) {
 			// Nothing is being edited, or another player has deleted it
 			return;
 		}
@@ -524,18 +524,6 @@ public final class DashboardScreen extends WindowBase {
 		if (editingRoute != null) {
 			RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(editingRoute)));
 		}
-	}
-
-	private static boolean dashboardContains(NameColorDataBase data) {
-		final MinecraftClientData dashboardData = MinecraftClientData.getDashboardInstance();
-		return switch (data) {
-			case Station station -> dashboardData.stationIdMap.containsKey(station.getId());
-			case Route route -> dashboardData.routeIdMap.containsKey(route.getId());
-			case Depot depot -> dashboardData.depotIdMap.containsKey(depot.getId());
-			case Home home -> dashboardData.homeIdMap.containsKey(home.getId());
-			case Landmark landmark -> dashboardData.landmarkIdMap.containsKey(landmark.getId());
-			default -> false;
-		};
 	}
 
 	private void saveEditingRouteDestination() {

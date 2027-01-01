@@ -9,12 +9,11 @@ import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Station;
 import org.mtr.core.data.StationExit;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
-import org.mtr.packet.PacketUpdateData;
-import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
@@ -171,7 +170,7 @@ public final class StationScreen extends NameColorDataScreenBase<Station> {
 	}
 
 	@Override
-	public void close() {
+	protected void writeInputsToData(Station data) {
 		try {
 			data.setZone1(Long.parseLong(zoneXTextInput.getText()));
 		} catch (Exception ignored) {
@@ -187,8 +186,16 @@ public final class StationScreen extends NameColorDataScreenBase<Station> {
 		} catch (Exception ignored) {
 			data.setZone3(0);
 		}
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addStation(data)));
+	@Override
+	protected Station createCopy(JsonReader jsonReader) {
+		return new Station(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Station data) {
+		return updateDataRequest.addStation(data);
 	}
 
 	private void updateStationExitListComponent() {

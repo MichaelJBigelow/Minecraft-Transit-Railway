@@ -113,7 +113,14 @@ public abstract class ListSelectorScreen<T extends U, U extends Comparable<U>> e
 		}
 
 		final ObjectObjectImmutablePair<Identifier, ListItem.ActionConsumer<T>> deleteAction = new ObjectObjectImmutablePair<>(GuiHelper.DELETE_TEXTURE_ID, (indexList, data) -> {
-			selectedData.remove(data);
+			final int index = indexList.getFirst();
+			if (canSelectDuplicate && canManuallySortSelectedList && index < selectedData.size() && selectedData.get(index).equals(data)) {
+				// The same entry can be in this list more than once, so remove the one that was clicked
+				selectedData.remove(index);
+			} else {
+				selectedData.remove(data);
+			}
+
 			if (!availableData.contains(data)) {
 				availableData.add(data);
 			}

@@ -38,14 +38,14 @@ public abstract class VehicleSoundBase {
 	 */
 	public record RunSoundInfo(int index, int nextIndex, float blendLevel) {
 		public static RunSoundInfo create(Rail railTail, Rail railHead, float pathDelta) {
-			final RailResource tailResource = railTail.getStyles().isEmpty() ? null : CustomResourceLoader.getRailById(railTail.getStyles().getFirst());
+			final RailResource tailResource = railTail.getStyles().isEmpty() ? null : CustomResourceLoader.getRailById(RailResource.getIdWithoutDirection(railTail.getStyles().getFirst()));
 			final int lastRunSound = tailResource == null ? 0 : tailResource.getSoundIndex();
 
 			if (railHead.equals(railTail)) {
 				return new RunSoundInfo(lastRunSound, lastRunSound, pathDelta);
 			}
 
-			final RailResource headResource = railHead.getStyles().isEmpty() ? null : CustomResourceLoader.getRailById(railHead.getStyles().getFirst());
+			final RailResource headResource = railHead.getStyles().isEmpty() ? null : CustomResourceLoader.getRailById(RailResource.getIdWithoutDirection(railHead.getStyles().getFirst()));
 			final int nextRunSound = headResource == null ? lastRunSound : headResource.getSoundIndex();
 			return new RunSoundInfo(lastRunSound, nextRunSound, pathDelta);
 		}

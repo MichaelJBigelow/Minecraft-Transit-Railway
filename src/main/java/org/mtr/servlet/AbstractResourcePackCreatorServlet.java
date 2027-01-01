@@ -32,15 +32,20 @@ public abstract class AbstractResourcePackCreatorServlet extends HttpServlet {
 	protected static final Object2ObjectAVLTreeMap<String, String> MODELS = new Object2ObjectAVLTreeMap<>();
 	protected static final Object2ObjectAVLTreeMap<String, byte[]> MODEL_BYTES = new Object2ObjectAVLTreeMap<>();
 	protected static final Object2ObjectAVLTreeMap<String, byte[]> TEXTURES = new Object2ObjectAVLTreeMap<>();
+	/**
+	 * The model properties and position definitions of the uploaded vehicles
+	 */
+	protected static final Object2ObjectAVLTreeMap<String, String> JSON_FILES = new Object2ObjectAVLTreeMap<>();
 
 	/**
-	 * Reads uploaded models first, then those in the active resource packs
+	 * Reads uploaded files first, then those in the active resource packs
 	 */
 	protected static final ResourceProvider RESOURCE_PROVIDER = new ResourceProvider() {
 		@Override
 		public String get(Identifier identifier) {
 			final String modelString = MODELS.get(identifier.toString());
-			return modelString == null ? ResourceManagerHelper.readResource(identifier) : modelString;
+			final String uploadedString = modelString == null ? JSON_FILES.get(identifier.toString()) : modelString;
+			return uploadedString == null ? ResourceManagerHelper.readResource(identifier) : uploadedString;
 		}
 
 		@Override

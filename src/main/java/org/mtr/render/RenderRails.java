@@ -179,7 +179,7 @@ public final class RenderRails implements IGui {
 					}
 					break;
 				case CABLE_CAR:
-					if (rail.isPlatform() || rail.isSiding() || rail.getSpeedLimitKilometersPerHour(false) == RailType.CABLE_CAR_STATION.speedLimit || rail.getSpeedLimitKilometersPerHour(true) == RailType.CABLE_CAR_STATION.speedLimit) {
+					if (rail.isPlatform() || rail.isSiding() || rail.railMath.getShape() != Rail.Shape.CABLE) {
 						renderRailStandard(clientWorld, rail, 0.25F + SMALL_OFFSET, renderState, 0.25F, METAL_TEXTURE, 0.25F, 0, 0.75F, 1);
 					}
 					if (renderState.hasColor && !rail.isPlatform() && !rail.isSiding()) {
@@ -269,7 +269,7 @@ public final class RenderRails implements IGui {
 			if (newStyle.equals(CustomResourceLoader.DEFAULT_RAIL_ID)) {
 				renderType[0] = true;
 			} else {
-				final boolean flip = newStyle.endsWith("_2");
+				final boolean flip = RailResource.isFlipped(newStyle);
 				CustomResourceLoader.getRailById(RailResource.getIdWithoutDirection(newStyle), railResource -> renderWithinRenderDistance(rail, (blockPos, x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, tiltAngle) -> {
 					final int light = clientWorld.getMaxLocalRawBrightness(blockPos);
 					final double differenceX = x3 - x1;

@@ -36,6 +36,10 @@ public final class LiftCustomizationScreen extends WindowBase {
 
 	private Direction liftDirection;
 	private final Lift lift;
+	/**
+	 * What would have been saved if nothing had been changed since the screen was opened (or since the last save)
+	 */
+	private LiftSettings savedSettings;
 
 	private final NumberInputComponent widthInputComponent;
 	private final NumberInputComponent heightInputComponent;
@@ -133,22 +137,49 @@ public final class LiftCustomizationScreen extends WindowBase {
 			liftDirection = liftDirection.getClockWise();
 			lift.setAngle(Angle.fromAngle(liftDirection.toYRot()));
 		});
+
+		savedSettings = getSettings();
 	}
 
+	/**
+	 * Sends the lift to the server, but only if there is something to save. Otherwise, just looking at it could undo what another player has done to it in the meantime.
+	 * This also runs when the style selector opens on top.
+	 */
 	@Override
 	public void onScreenClose() {
-		lift.setDimensions(
-			Utilities.clampSafe(heightInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
-			Utilities.clampSafe(widthInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
-			Utilities.clampSafe(depthInputComponent.getValue(), MIN_DIMENSION, MAX_DIMENSION),
+		final LiftSettings newSettings = getSettings();
+		// The lift may have been replaced by a newer version or deleted since the screen was opened
+		final Lift newLift = MinecraftClientData.getLift(lift.getId());
+
+		if (newLift != null && !newSettings.equals(savedSettings)) {
+			savedSettings = newSettings;
+			newSettings.write(lift);
+			newSettings.write(newLift);
+			RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getInstance()).addLift(newLift)));
+		}
+
+		super.onScreenClose();
+	}
+
+	private LiftSettings getSettings() {
+		return new LiftSettings(
+			getDimension(heightInputComponent),
+			getDimension(widthInputComponent),
+			getDimension(depthInputComponent),
 			Utilities.clampSafe(offsetXInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET),
 			Utilities.clampSafe(offsetYInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET),
-			Utilities.clampSafe(offsetZInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET)
+			Utilities.clampSafe(offsetZInputComponent.getValue(), -MAX_OFFSET, MAX_OFFSET),
+			isDoubleSidedCheckboxComponent.isChecked(),
+			lift.getStyle(),
+			lift.getAngle()
 		);
-		lift.setIsDoubleSided(isDoubleSidedCheckboxComponent.isChecked());
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getInstance()).addLift(lift)));
-		super.onScreenClose();
+	/**
+	 * @return the size in steps of half a block, because the lift models only exist in those sizes
+	 */
+	private static double getDimension(NumberInputComponent numberInputComponent) {
+		return Utilities.clampSafe(Math.round(numberInputComponent.getValue() * 2) / 2D, MIN_DIMENSION, MAX_DIMENSION);
 	}
 
 	private void onDrawPreview(PoseStack matrixStack) {
@@ -191,5 +222,15 @@ public final class LiftCustomizationScreen extends WindowBase {
 		numberInputComponent.setPrefix(axis + " ");
 		numberInputComponent.setValue(value);
 		return numberInputComponent;
+	}
+
+	private record LiftSettings(double height, double width, double depth, double offsetX, double offsetY, double offsetZ, boolean isDoubleSided, String style, Angle angle) {
+
+		private void write(Lift lift) {
+			lift.setDimensions(height, width, depth, offsetX, offsetY, offsetZ);
+			lift.setIsDoubleSided(isDoubleSided);
+			lift.setStyle(style);
+			lift.setAngle(angle);
+		}
 	}
 }

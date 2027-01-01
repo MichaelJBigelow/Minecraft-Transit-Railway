@@ -21,6 +21,8 @@ import org.mtr.tool.SystemHelper;
 public final class ConfigScreen extends SingleTabBackgroundScreenBase {
 
 	private final Client client = Config.getClient();
+	private final int oldDynamicTextureResolution = client.getDynamicTextureResolution();
+	private boolean languageDisplayChanged;
 	private final NumberInputComponent dynamicTextureResolutionInputComponent;
 	private final NumberInputComponent trainOscillationInputComponent;
 
@@ -55,8 +57,13 @@ public final class ConfigScreen extends SingleTabBackgroundScreenBase {
 	public void onScreenClose() {
 		client.setDynamicTextureResolution((int) dynamicTextureResolutionInputComponent.getValue());
 		client.setVehicleOscillationMultiplier(trainOscillationInputComponent.getValue() / 100);
-		DynamicTextureCache.instance.refresh();
 		Config.save();
+
+		// Only these options change how the textures look
+		if (client.getDynamicTextureResolution() != oldDynamicTextureResolution || languageDisplayChanged) {
+			DynamicTextureCache.instance.refresh();
+		}
+
 		super.onScreenClose();
 	}
 
@@ -84,6 +91,7 @@ public final class ConfigScreen extends SingleTabBackgroundScreenBase {
 		languageButton.setText(client.getLanguageDisplay().translationKey.getString());
 		languageButton.onClick(() -> {
 			client.cycleLanguageDisplay();
+			languageDisplayChanged = true;
 			languageButton.setText(client.getLanguageDisplay().translationKey.getString());
 		});
 

@@ -159,13 +159,22 @@ export class EditVehicleModelPartsDialog {
 	}
 
 	edit(modelPropertiesPart: ModelPropertiesPartWrapperDTO) {
-		this.dialog.open(EditVehicleModelPartDialog, {data: {vehicleResource: this.data.vehicleResource, model: this.data.model, modelPropertiesPart}}).afterClosed().subscribe(() => this.filterData());
+		this.dialog.open(EditVehicleModelPartDialog, {data: {vehicleResource: this.data.vehicleResource, model: this.data.model, modelPropertiesPart}}).afterClosed().subscribe(() => {
+			if (modelPropertiesPart.positionDefinition.name) {
+				this.filterData();
+			} else {
+				this.delete(modelPropertiesPart);
+			}
+		});
 	}
 
 	delete(modelPropertiesPart: ModelPropertiesPartWrapperDTO) {
-		modelPropertiesPart.positionDefinition.name = "";
+		const index = this.data.model.parts.indexOf(modelPropertiesPart);
+		if (index >= 0) {
+			this.data.model.parts.splice(index, 1);
+		}
 		this.filterData();
-		this.dataService.update(this.data.vehicleResource.id, true);
+		this.dataService.update(this.data.vehicleResource.id);
 	}
 
 	onClose() {

@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.core.tool.Utilities;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
 
+import java.math.BigDecimal;
 import java.util.function.DoubleConsumer;
 
 public final class NumberInputComponent extends UIContainer {
@@ -154,22 +155,30 @@ public final class NumberInputComponent extends UIContainer {
 		setHighlighted(highlighted1, highlighted);
 	}
 
+	/**
+	 * Sets the value as it is, only limited to the minimum and maximum. It isn't rounded to the step, because that would change values just by showing them.
+	 */
 	public void setValue(double value) {
 		setValue(value, true);
 	}
 
 	private void setValue(double value, boolean updateTextInput) {
 		if (!disabled) {
-			this.value = Utilities.clampSafe(Utilities.round(Math.round((Utilities.clampSafe(value, min, max) - min) / step) * step + min, 4), min, max);
+			this.value = Utilities.clampSafe(allowDecimal ? Utilities.round(value, 4) : Math.round(value), min, max);
 			sliderHandleComponent.setX(new PixelConstraint((float) ((getWidth() - SLIDER_HANDLE_WIDTH) * (this.value - min) / (max - min))));
 			if (updateTextInput) {
-				textInputComponent.setText(allowDecimal ? String.valueOf(this.value) : String.valueOf(Math.round(this.value)));
+				// Very small numbers must not be written as 5.0E-4, because only digits can be typed
+				textInputComponent.setText(allowDecimal ? BigDecimal.valueOf(this.value).toPlainString() : String.valueOf(Math.round(this.value)));
 			}
 		}
 	}
 
+	/**
+	 * Only the slider moves in steps. The steps are counted from zero and not from the minimum, so that they are round numbers.
+	 */
 	private void setValueFromPosition(float position) {
-		setValue((position - SLIDER_HANDLE_WIDTH / 2F) / (getWidth() - SLIDER_HANDLE_WIDTH) * (max - min) + min, true);
+		final double newValue = (position - SLIDER_HANDLE_WIDTH / 2F) / (getWidth() - SLIDER_HANDLE_WIDTH) * (max - min) + min;
+		setValue(Math.round(Utilities.clampSafe(newValue, min, max) / step) * step, true);
 	}
 
 	private void setHighlighted(boolean highlighted1, boolean highlighted2) {

@@ -178,6 +178,23 @@ public final class MinecraftClientData extends ClientData {
 		return null;
 	}
 
+	/**
+	 * @return {@code false} if the data has been deleted (or hasn't been added yet)
+	 */
+	public boolean contains(NameColorDataBase data) {
+		final long id = data.getId();
+		return switch (data) {
+			case Station ignored -> stationIdMap.containsKey(id);
+			case Platform ignored -> platformIdMap.containsKey(id);
+			case Route ignored -> routeIdMap.containsKey(id);
+			case Depot ignored -> depotIdMap.containsKey(id);
+			case Siding ignored -> sidingIdMap.containsKey(id);
+			case Home ignored -> homeIdMap.containsKey(id);
+			case Landmark ignored -> landmarkIdMap.containsKey(id);
+			default -> false;
+		};
+	}
+
 	public static <T extends NameColorDataBase> ObjectArraySet<T> getFilteredDataSet(TransportMode transportMode, ObjectArraySet<T> dataSet) {
 		return dataSet.stream().filter(data -> data.isTransportMode(transportMode)).collect(Collectors.toCollection(ObjectArraySet::new));
 	}

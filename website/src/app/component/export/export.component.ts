@@ -29,6 +29,10 @@ export class ExportComponent {
 		this.dataService.export(name, description);
 	}
 
+	omittedResources() {
+		return this.dataService.omittedResources();
+	}
+
 	getExportDirectory() {
 		return this.dataService.getExportDirectory();
 	}

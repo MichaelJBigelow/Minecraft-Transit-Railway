@@ -2,6 +2,7 @@ package org.mtr.resource;
 
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
+import org.mtr.client.CustomResourceLoader;
 import org.mtr.config.Config;
 import org.mtr.core.serializer.ReaderBase;
 import org.mtr.generated.resource.RailResourceSchema;
@@ -17,6 +18,9 @@ public final class RailResource extends RailResourceSchema implements StoredMode
 	public final boolean shouldPreload;
 	private final ModelLoaderBase modelLoaderBase;
 	private final Supplier<@Nullable Object2ObjectOpenHashMap<RenderStage, ObjectArrayList<NewOptimizedModel>>> modelSupplier;
+
+	private static final String FORWARDS_SUFFIX = "_1";
+	private static final String BACKWARDS_SUFFIX = "_2";
 
 	public RailResource(ReaderBase readerBase, ResourceProvider resourceProvider) {
 		super(readerBase, resourceProvider);
@@ -70,7 +74,19 @@ public final class RailResource extends RailResourceSchema implements StoredMode
 	}
 
 	public static String getIdWithoutDirection(String id) {
-		return id.endsWith("_1") || id.endsWith("_2") ? id.substring(0, id.length() - 2) : id;
+		return id.endsWith(FORWARDS_SUFFIX) || id.endsWith(BACKWARDS_SUFFIX) ? id.substring(0, id.length() - 2) : id;
+	}
+
+	/**
+	 * @param id the ID of a rail resource
+	 * @return the ID to save in a rail. The flat rail looks the same in both directions, so it has no direction.
+	 */
+	public static String getIdWithDirection(String id, boolean flipped) {
+		return id.equals(CustomResourceLoader.DEFAULT_RAIL_ID) ? id : id + (flipped ? BACKWARDS_SUFFIX : FORWARDS_SUFFIX);
+	}
+
+	public static boolean isFlipped(String idWithDirection) {
+		return idWithDirection.endsWith(BACKWARDS_SUFFIX);
 	}
 
 	@Override

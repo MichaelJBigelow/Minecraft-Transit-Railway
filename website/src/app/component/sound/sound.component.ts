@@ -58,7 +58,7 @@ export class SoundComponent {
 
 	private send() {
 		if (this.canSend && this.previouslySentValue != this.sliderValue) {
-			this.dataService.sendGetRequest(`operation/play-sound?${this.parameters}&id=${this.soundId}&value=${this.sliderValue}`);
+			this.dataService.sendCommand(`operation/play-sound?${this.parameters}&id=${this.soundId}&value=${this.sliderValue}`);
 			this.canSend = false;
 			this.previouslySentValue = this.sliderValue;
 			setTimeout(() => {

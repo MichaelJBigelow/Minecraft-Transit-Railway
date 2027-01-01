@@ -5,10 +5,16 @@ import gg.essential.elementa.components.UIWrappedText;
 import gg.essential.elementa.constraints.*;
 import gg.essential.universal.utils.ReleasedDynamicTexture;
 import org.jspecify.annotations.Nullable;
+import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.NameColorDataBase;
+import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
+import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
+import org.mtr.packet.PacketUpdateData;
+import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.widget.BackgroundComponent;
@@ -32,6 +38,11 @@ public abstract class NameColorDataScreenBase<T extends NameColorDataBase> exten
 	private final TextInputComponent nameTextInput;
 	@Nullable
 	private final ColorInputComponent colorInputComponent;
+	/**
+	 * What would have been saved if nothing had been changed since the screen was opened (or since the last save)
+	 */
+	@Nullable
+	private String savedData;
 
 	public NameColorDataScreenBase(
 		T data,
@@ -90,17 +101,67 @@ public abstract class NameColorDataScreenBase<T extends NameColorDataBase> exten
 	}
 
 	@Override
-	public final void onScreenClose() {
+	public final void initScreen(int width, int height) {
+		// This runs again when coming back from another screen or when the window is resized
+		if (savedData == null) {
+			savedData = getNewData();
+		}
+		super.initScreen(width, height);
+	}
+
+	/**
+	 * This also runs when another screen opens on top.
+	 */
+	@Override
+	public void onScreenClose() {
+		save();
+		super.onScreenClose();
+	}
+
+	/**
+	 * Sends the data to the server, but only if there is something to save. Otherwise, just looking at something could undo what another player has done to it in the meantime.
+	 */
+	protected final void save() {
+		if (!MinecraftClientData.getDashboardInstance().contains(data)) {
+			// Another player has deleted it, and saving it would bring it back
+			return;
+		}
+
+		final String newData = getNewData();
+		if (!newData.equals(savedData)) {
+			savedData = newData;
+			writeInputs(data);
+			RegistryClient.sendPacketToServer(new PacketUpdateData(addToRequest(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()), data)));
+		}
+	}
+
+	/**
+	 * Writes the values of all the inputs of the screen to the data.
+	 *
+	 * @param data either the data of this screen or a copy of it
+	 */
+	protected abstract void writeInputsToData(T data);
+
+	protected abstract T createCopy(JsonReader jsonReader);
+
+	protected abstract UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, T data);
+
+	private void writeInputs(T data) {
 		data.setName(DataHelper.emptyIfBlankName(nameTextInput.getText()));
 		if (colorInputComponent != null) {
 			data.setColor(colorInputComponent.getSelectedColor().getRGB());
 		}
-
-		close();
-		super.onScreenClose();
+		writeInputsToData(data);
 	}
 
-	protected abstract void close();
+	/**
+	 * The inputs are written to a copy, because they don't always give back exactly what was loaded (numbers may be rounded, for example). That alone shouldn't change anything.
+	 */
+	private String getNewData() {
+		final T copy = createCopy(new JsonReader(Utilities.getJsonObjectFromData(data)));
+		writeInputs(copy);
+		return Utilities.getJsonObjectFromData(copy).toString();
+	}
 
 	private void updateTitle() {
 		titleText.setText(nameLabelFormatter.apply(nameTextInput.getText()));

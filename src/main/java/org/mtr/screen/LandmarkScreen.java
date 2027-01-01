@@ -12,12 +12,11 @@ import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Landmark;
 import org.mtr.core.data.Position;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
-import org.mtr.packet.PacketUpdateData;
-import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
@@ -90,7 +89,7 @@ public final class LandmarkScreen extends NameColorDataScreenBase<Landmark> {
 	}
 
 	@Override
-	public void close() {
+	protected void writeInputsToData(Landmark data) {
 		try {
 			final long minY = Long.parseLong(minYTextInput.getText());
 			final long maxY = Long.parseLong(maxYTextInput.getText());
@@ -103,8 +102,16 @@ public final class LandmarkScreen extends NameColorDataScreenBase<Landmark> {
 		for (int i = 0; i < Utilities.HOURS_PER_DAY; i++) {
 			data.setDensity(i, minecraftTimeSliders.getValues(i));
 		}
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addLandmark(data)));
+	@Override
+	protected Landmark createCopy(JsonReader jsonReader) {
+		return new Landmark(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Landmark data) {
+		return updateDataRequest.addLandmark(data);
 	}
 
 	private void toggleUseMinecraftTime() {

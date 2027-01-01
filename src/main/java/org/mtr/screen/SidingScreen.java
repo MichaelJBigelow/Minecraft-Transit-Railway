@@ -11,13 +11,12 @@ import org.jspecify.annotations.Nullable;
 import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Siding;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.data.RailType;
 import org.mtr.generated.lang.TranslationProvider;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
-import org.mtr.packet.PacketUpdateData;
-import org.mtr.registry.RegistryClient;
 import org.mtr.tool.DataHelper;
 import org.mtr.tool.GuiHelper;
 import org.mtr.tool.ReleasedDynamicTextureRegistry;
@@ -236,7 +235,7 @@ public final class SidingScreen extends NameColorDataScreenBase<Siding> {
 	}
 
 	@Override
-	protected void close() {
+	protected void writeInputsToData(Siding data) {
 		if (isManualCheckbox != null && unlimitedVehiclesCheckbox != null && maxVehiclesTextInput != null) {
 			if (isManualCheckbox.isChecked()) {
 				data.setIsManual(true);
@@ -278,10 +277,18 @@ public final class SidingScreen extends NameColorDataScreenBase<Siding> {
 		}
 
 		if (drivableTimeoutMinutesNumberInput != null && drivableTimeoutSecondsNumberInput != null) {
-			data.setManualToAutomaticTime((int) (drivableTimeoutMinutesNumberInput.getValue() * Utilities.MILLIS_PER_MINUTE + drivableTimeoutSecondsNumberInput.getValue() * Utilities.MILLIS_PER_SECOND));
+			data.setManualToAutomaticTime((int) Math.round(drivableTimeoutMinutesNumberInput.getValue() * Utilities.MILLIS_PER_MINUTE + drivableTimeoutSecondsNumberInput.getValue() * Utilities.MILLIS_PER_SECOND));
 		}
+	}
 
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addSiding(data)));
+	@Override
+	protected Siding createCopy(JsonReader jsonReader) {
+		return new Siding(jsonReader, MinecraftClientData.getDashboardInstance());
+	}
+
+	@Override
+	protected UpdateDataRequest addToRequest(UpdateDataRequest updateDataRequest, Siding data) {
+		return updateDataRequest.addSiding(data);
 	}
 
 	private void maxVehiclesTextFieldCallback() {

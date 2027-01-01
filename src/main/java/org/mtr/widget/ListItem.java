@@ -156,6 +156,8 @@ public final class ListItem<T> {
 	/**
 	 * Helper method to iterate through all the entries in a data list. If an item is not expanded or is filtered out, it will not be traversed.
 	 * When a filter is set, expansion states will be locked accordingly.
+	 * <br>
+	 * The index given to the callback is the number of the visible row. The index list has the positions in the full lists (the parent first), no matter what is filtered out.
 	 *
 	 * @param dataList the input list
 	 * @param filter   optional text to filter out entries and lock expansion states or {@code null} to not filter and keep expansion states as-is
@@ -166,32 +168,30 @@ public final class ListItem<T> {
 		iterateData(dataList, filter, consumer, new int[]{0}, new IntArrayList());
 	}
 
-	private static <T> void iterateData(ObjectArrayList<ListItem<T>> dataList, @Nullable String filter, ListItemConsumer<T> consumer, int[] index, IntArrayList indexList) {
-		indexList.add(0);
+	/**
+	 * @return {@code true} if the iteration was stopped
+	 */
+	private static <T> boolean iterateData(ObjectArrayList<ListItem<T>> dataList, @Nullable String filter, ListItemConsumer<T> consumer, int[] index, IntArrayList parentIndexList) {
+		for (int i = 0; i < dataList.size(); i++) {
+			final ListItem<T> listItem = dataList.get(i);
 
-		for (final ListItem<T> listItem : dataList) {
-			if (listItem.isParent()) {
-				final boolean matchesFilter = listItem.matchesFilter(filter, false);
+			if (listItem.matchesFilter(filter, false)) {
+				final IntArrayList indexList = new IntArrayList(parentIndexList);
+				indexList.add(i);
 
-				if (matchesFilter) {
-					if (consumer.accept(index[0], new IntArrayList(indexList), listItem)) {
-						return;
-					}
-					index[0]++;
-					indexList.set(indexList.size() - 1, indexList.getLast() + 1);
-				}
-
-				if (listItem.expanded && listItem.children != null) {
-					iterateData(listItem.children, matchesFilter ? null : filter, consumer, index, new IntArrayList(indexList));
-				}
-			} else if (listItem.matchesFilter(filter, false)) {
-				if (consumer.accept(index[0], new IntArrayList(indexList), listItem)) {
-					return;
+				if (consumer.accept(index[0], indexList, listItem)) {
+					return true;
 				}
 				index[0]++;
-				indexList.set(indexList.size() - 1, indexList.getLast() + 1);
+
+				// A matching parent shows all of its children
+				if (listItem.isExpanded() && listItem.children != null && iterateData(listItem.children, null, consumer, index, indexList)) {
+					return true;
+				}
 			}
 		}
+
+		return false;
 	}
 
 	@FunctionalInterface

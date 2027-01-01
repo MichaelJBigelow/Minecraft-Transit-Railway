@@ -60,6 +60,13 @@ public final class ResourceWrapper extends ResourceWrapperSchema {
 		failedResources.clear();
 	}
 
+	/**
+	 * Adds something that was in the uploaded resource pack, but won't be in the exported one.
+	 */
+	public void addOmittedResource(String omittedResource) {
+		omittedResources.add(omittedResource);
+	}
+
 	public void updateMinecraftInfo() {
 		isMinecraftPaused = Minecraft.getInstance().isPaused();
 		exportDirectory = Minecraft.getInstance().gameDirectory.getAbsolutePath().replace("\\", "/") + "/resourcepacks";

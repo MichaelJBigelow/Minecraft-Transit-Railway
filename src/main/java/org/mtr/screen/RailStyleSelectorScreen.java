@@ -12,8 +12,8 @@ import java.util.function.Consumer;
 
 public final class RailStyleSelectorScreen extends ListSelectorScreen<RailResource, RailResource> {
 
-	public RailStyleSelectorScreen(Consumer<ObjectArrayList<RailResource>> onClose) {
-		super(true, false, false, onClose, (WindowBase) null);
+	public RailStyleSelectorScreen(Consumer<ObjectArrayList<RailResource>> onClose, WindowBase previousScreen) {
+		super(true, false, false, onClose, previousScreen);
 	}
 
 	@Override

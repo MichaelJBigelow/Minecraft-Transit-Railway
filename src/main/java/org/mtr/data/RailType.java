@@ -3,6 +3,9 @@ package org.mtr.data;
 import net.minecraft.world.level.material.MapColor;
 import org.mtr.core.data.Rail;
 
+import java.util.Comparator;
+import java.util.EnumSet;
+
 public enum RailType implements IGui {
 	WOODEN(20, MapColor.WOOD, false, true, true, Rail.Shape.QUADRATIC),
 	STONE(40, MapColor.STONE, false, true, true, Rail.Shape.QUADRATIC),
@@ -48,12 +51,14 @@ public enum RailType implements IGui {
 		} else if (rail.canConnectRemotely()) {
 			return RUNWAY.color;
 		} else {
+			final double speedLimit = Math.max(rail.getSpeedLimitKilometersPerHour(false), rail.getSpeedLimitKilometersPerHour(true));
 			for (final RailType railType : values()) {
-				if (railType.speedLimit == Math.max(rail.getSpeedLimitKilometersPerHour(false), rail.getSpeedLimitKilometersPerHour(true))) {
+				if (railType.speedLimit == speedLimit) {
 					return railType.color;
 				}
 			}
-			return ARGB_BLACK;
+			// The speed can be set to any number, so use the normal rail with the closest speed
+			return EnumSet.range(WOODEN, DIAMOND).stream().min(Comparator.comparingDouble(railType -> Math.abs(railType.speedLimit - speedLimit))).orElse(DIAMOND).color;
 		}
 	}
 }

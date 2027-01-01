@@ -20,9 +20,11 @@ import org.mtr.client.CustomResourceLoader;
 import org.mtr.client.MinecraftClientData;
 import org.mtr.core.data.Rail;
 import org.mtr.core.operation.UpdateDataRequest;
+import org.mtr.core.serializer.JsonReader;
 import org.mtr.core.tool.Utilities;
 import org.mtr.core.tool.Vector;
 import org.mtr.generated.lang.TranslationProvider;
+import org.mtr.libraries.com.google.gson.JsonObject;
 import org.mtr.libraries.it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectImmutableList;
@@ -46,7 +48,13 @@ public final class RailModifierScreen extends WindowBase {
 	@Nullable
 	private Color hoverColor;
 	private Rail.Shape shape;
+	private ObjectArrayList<String> styles;
+	/**
+	 * What would have been saved if nothing had been changed since the screen was opened (or since the last save)
+	 */
+	private String savedRail;
 	private final Rail rail;
+	private final double initialSpeed;
 
 	private final BackgroundComponent backgroundComponent = new BackgroundComponent(getWindow(), ObjectImmutableList.of(
 		new ObjectObjectImmutablePair<>(ReleasedDynamicTextureRegistry.POPPY_TEXTURE.get(), TranslationProvider.GUI_MTR_RAIL_APPEARANCE.getString()),
@@ -81,6 +89,7 @@ public final class RailModifierScreen extends WindowBase {
 	private final ObjectArrayList<UIComponent> elementsToShow = new ObjectArrayList<>();
 
 	private static final int LEFT_WIDTH = 96;
+	private static final String[] SPEED_LIMIT_KEYS = {"speedLimit1", "speedLimit2"};
 	private static final float COLOR_HOVER_RADIUS = 0.0625F;
 	private static final float COLOR_RADIUS = COLOR_HOVER_RADIUS / 2;
 	private static final Color[] TILT_ANGLE_COLORS = {
@@ -100,6 +109,8 @@ public final class RailModifierScreen extends WindowBase {
 	public RailModifierScreen(Rail rail) {
 		this.rail = rail;
 		shape = rail.railMath.getShape();
+		styles = new ObjectArrayList<>(rail.getStyles());
+		initialSpeed = Math.max(rail.getSpeedLimitKilometersPerHour(false), rail.getSpeedLimitKilometersPerHour(true));
 
 		final ObjectObjectImmutablePair<ScrollComponent, PreviewBoxComponent> mainComponents1 = createMainComponents(0, TranslationProvider.GUI_MTR_RAIL_APPEARANCE);
 		final ScrollComponent scrollComponent1 = mainComponents1.left();
@@ -121,16 +132,7 @@ public final class RailModifierScreen extends WindowBase {
 
 		flipStylesButtonComponent.setText(TranslationProvider.GUI_MTR_FLIP_STYLES.getString());
 		flipStylesButtonComponent.onMouseClickConsumer(clickEvent -> {
-			final ObjectArrayList<String> styles = rail.getStyles().stream().map(style -> {
-				final boolean isForwards = style.endsWith("_1");
-				final boolean isBackwards = style.endsWith("_2");
-				if (isForwards || isBackwards) {
-					return style.substring(0, style.length() - 1) + (isForwards ? "2" : "1");
-				} else {
-					return style;
-				}
-			}).collect(Collectors.toCollection(ObjectArrayList::new));
-			updateRailStyles(styles);
+			updateRailStyles(styles.stream().map(style -> RailResource.getIdWithDirection(RailResource.getIdWithoutDirection(style), !RailResource.isFlipped(style))).collect(Collectors.toCollection(ObjectArrayList::new)));
 			Minecraft.getInstance().gui.setScreen(null);
 		});
 
@@ -142,7 +144,7 @@ public final class RailModifierScreen extends WindowBase {
 				.setY(new SiblingConstraint())
 				.setWidth(new RelativeConstraint());
 
-			speedInputComponent.setValue(Math.max(rail.getSpeedLimitKilometersPerHour(false), rail.getSpeedLimitKilometersPerHour(true)));
+			speedInputComponent.setValue(initialSpeed);
 			speedInputComponent.setSuffix(" km/h");
 		} else {
 			speedInputComponent = null;
@@ -158,7 +160,7 @@ public final class RailModifierScreen extends WindowBase {
 
 			shapeButtonComponent.onClick(() -> {
 				shape = shape == Rail.Shape.QUADRATIC ? Rail.Shape.TWO_RADII : Rail.Shape.QUADRATIC;
-				update(false);
+				updateShapeControls();
 			});
 
 			GuiHelper.createSpacing(scrollComponent1);
@@ -198,7 +200,8 @@ public final class RailModifierScreen extends WindowBase {
 		tiltAngleDegrees2a = createTiltControl(scrollComponent2, TranslationProvider.GUI_MTR_RAIL_TILT_ANGLE_DEGREES_2A, 8, -180, 180, "°", rail.getTiltAngleDegrees2a());
 		tiltAngleDistance2a = createTiltControl(scrollComponent2, TranslationProvider.GUI_MTR_RAIL_TILT_ANGLE_DISTANCE_2A, 9, 0.1, getFlooredRailLength(rail), " m", rail.getTiltAngleDistance2a());
 		tiltAngleDegrees2 = createTiltControl(scrollComponent2, TranslationProvider.GUI_MTR_RAIL_TILT_ANGLE_DEGREES_2, 10, -180, 180, "°", rail.getTiltAngleDegrees2());
-		update(false);
+		updateShapeControls();
+		savedRail = getRailString(createEditedRail());
 	}
 
 	@Override
@@ -210,10 +213,13 @@ public final class RailModifierScreen extends WindowBase {
 		elementsToShow.clear();
 	}
 
+	/**
+	 * This also runs when the style selector opens on top.
+	 */
 	@Override
 	public void onScreenClose() {
 		super.onScreenClose();
-		update(true);
+		save();
 	}
 
 	private void onDrawPreview(PoseStack matrixStack, boolean isStylesTab) {
@@ -322,7 +328,7 @@ public final class RailModifierScreen extends WindowBase {
 		);
 	}
 
-	private void update(boolean sendPacket) {
+	private void updateShapeControls() {
 		if (shapeButtonComponent != null) {
 			shapeButtonComponent.setText((shape == Rail.Shape.QUADRATIC ? TranslationProvider.GUI_MTR_RAIL_SHAPE_QUADRATIC : TranslationProvider.GUI_MTR_RAIL_SHAPE_TWO_RADII).getString());
 		}
@@ -330,9 +336,17 @@ public final class RailModifierScreen extends WindowBase {
 		if (radiusInputComponent != null) {
 			radiusInputComponent.setDisabled(shape != Rail.Shape.TWO_RADII);
 		}
+	}
 
-		if (sendPacket) {
-			RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getInstance()).addRail(createRailCopy())));
+	/**
+	 * Sends the rail with all the changes at once (the server replaces the whole rail), but only if there is something to save and if the rail hasn't been deleted in the meantime.
+	 */
+	private void save() {
+		final Rail editedRail = createEditedRail();
+		final String newRail = getRailString(editedRail);
+		if (!newRail.equals(savedRail) && MinecraftClientData.getInstance().railIdMap.containsKey(rail.getHexId())) {
+			savedRail = newRail;
+			RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getInstance()).addRail(editedRail)));
 		}
 	}
 
@@ -440,26 +454,49 @@ public final class RailModifierScreen extends WindowBase {
 
 	private RailStyleSelectorScreen createRailStyleSelectorScreen() {
 		final ObjectImmutableList<RailResource> allRailsResources = CustomResourceLoader.getRails();
-		final RailStyleSelectorScreen railStyleSelectorScreen = new RailStyleSelectorScreen(railStyles -> updateRailStyles(railStyles.stream().map(RailResource::getId).collect(Collectors.toCollection(ObjectArrayList::new))));
+		final ObjectArrayList<RailResource> selectedRailResources = allRailsResources.stream().filter(railResource -> styles.stream().anyMatch(style -> RailResource.getIdWithoutDirection(style).equals(railResource.getId()))).collect(Collectors.toCollection(ObjectArrayList::new));
+		final RailStyleSelectorScreen railStyleSelectorScreen = new RailStyleSelectorScreen(newRailResources -> {
+			// If nothing was changed, also keep the styles that aren't in the list (from a missing resource pack)
+			final boolean isUnchanged = newRailResources.size() == selectedRailResources.size() && newRailResources.containsAll(selectedRailResources);
+			updateRailStyles(isUnchanged ? styles : newRailResources.stream().map(railResource -> RailResource.getIdWithDirection(railResource.getId(), styles.contains(RailResource.getIdWithDirection(railResource.getId(), true)))).collect(Collectors.toCollection(ObjectArrayList::new)));
+		}, this);
 		railStyleSelectorScreen.setAvailableList(allRailsResources);
-
-		allRailsResources.forEach(railResource -> {
-			if (rail.getStyles().contains(railResource.getId())) {
-				railStyleSelectorScreen.selectData(railResource);
-			}
-		});
-
+		selectedRailResources.forEach(railStyleSelectorScreen::selectData);
 		return railStyleSelectorScreen;
 	}
 
-	private void updateRailStyles(ObjectArrayList<String> styles) {
-		RegistryClient.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getInstance()).addRail(Rail.copy(rail, styles))));
+	private void updateRailStyles(ObjectArrayList<String> newStyles) {
+		styles = newStyles;
+		save();
 		final LocalPlayer clientPlayerEntity = Minecraft.getInstance().player;
 		if (clientPlayerEntity != null) {
 			RegistryClient.sendPacketToServer(new PacketUpdateLastRailStyles(clientPlayerEntity.getUUID(), rail.getTransportMode(), styles));
 		}
 	}
 
+	/**
+	 * @return the rail with the changed styles, speed, shape and tilt
+	 */
+	private Rail createEditedRail() {
+		final Rail editedRail = Rail.copy(createRailCopy(), styles);
+		if (speedInputComponent == null || speedInputComponent.getValue() == initialSpeed) {
+			return editedRail;
+		}
+
+		// There is no other way to change the speed of a rail
+		final JsonObject jsonObject = Utilities.getJsonObjectFromData(editedRail);
+		for (final String key : SPEED_LIMIT_KEYS) {
+			// A speed limit of zero means that this direction can't be used (one-way rail)
+			if (jsonObject.has(key) && jsonObject.get(key).getAsLong() > 0) {
+				jsonObject.addProperty(key, Math.round(speedInputComponent.getValue()));
+			}
+		}
+		return new Rail(new JsonReader(jsonObject));
+	}
+
+	/**
+	 * @return a copy of the rail with the changed shape and tilt, which is everything that the preview needs
+	 */
 	private Rail createRailCopy() {
 		return Rail.copy(
 			rail, shape,
@@ -477,6 +514,10 @@ public final class RailModifierScreen extends WindowBase {
 			tiltAngleDistance2a.right().getValue(),
 			tiltAngleDegrees2.right().getValue()
 		);
+	}
+
+	private static String getRailString(Rail rail) {
+		return Utilities.getJsonObjectFromData(rail).toString();
 	}
 
 	private static Color getColor(int index, int tiltPointsAndAnglesCount) {

@@ -41,6 +41,12 @@
 				"type": "string"
 			}
 		},
+		"omittedResources": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
 		"isMinecraftPaused": {
 			"type": "boolean"
 		},

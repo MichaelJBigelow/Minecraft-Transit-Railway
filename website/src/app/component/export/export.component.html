@@ -1,4 +1,13 @@
-<div class="column gap center wrapper">
+<div class="column gap center content">
+	@if (omittedResources().length > 0) {
+		<div class="row gap-small center fields">
+			<mat-icon color="warn">warning</mat-icon>
+			<div>
+				Some parts of the Resource Pack you uploaded will not be exported. Keep the original file!
+				<div class="omitted">{{ omittedResources().join(", ") }}</div>
+			</div>
+		</div>
+	}
 	<div class="column gap fields">
 		<mat-form-field subscriptSizing="dynamic">
 			<mat-label>Name</mat-label>

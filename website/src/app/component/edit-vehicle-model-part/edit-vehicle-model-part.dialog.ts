@@ -159,7 +159,7 @@ export class EditVehicleModelPartDialog {
 			if (newData.displayOptionCycleLanguages) {
 				modelPropertiesPart.displayOptions.push("CYCLE_LANGUAGES");
 			}
-			this.dataService.update(this.data.vehicleResource.id, true);
+			this.dataService.update(this.data.vehicleResource.id);
 		});
 	}
 
